@@ -125,6 +125,7 @@ export default function CreatorProfile({ params }: { params: Promise<{ id: strin
                                         <Link href="/profile/edit" className="px-4 py-2 bg-white/10 hover:bg-white/20 rounded-full text-sm font-medium transition-colors border border-white/5">
                                             Edit Profile
                                         </Link>
+                                        <ShareButton title={`Check out my profile on Yas Content!`} />
                                     </div>
                                 ) : (
                                     <div className="flex gap-2">
