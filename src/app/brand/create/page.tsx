@@ -104,12 +104,13 @@ export default function CreateCampaignPage() {
             user_id: user.id,
             status: 'open',
             brand_name: formData.brand_name || 'My Brand',
-        });
+        }).select(); // Added .select() to get the inserted data
 
         if (error) {
             alert('Error: ' + error.message);
         } else {
-            router.push('/brand/dashboard');
+            // Assuming data is an array of inserted objects, and we need the ID of the first one
+            router.push(`/checkout/${data[0].id}`); // Redirect to payment
         }
         setLoading(false);
     };
