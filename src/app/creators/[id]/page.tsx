@@ -4,19 +4,21 @@ import { createClient } from '@/utils/supabase/client';
 import NavbarClient from '@/components/navbar-client'; // Using client navbar
 import { useState, useEffect } from 'react';
 import Image from 'next/image';
-import { notFound, redirect } from 'next/navigation';
+import { notFound, useRouter } from 'next/navigation';
 import { Instagram, Globe, Mail, MapPin } from 'lucide-react';
 import Link from 'next/link';
 import PortfolioGrid from '@/components/portfolio-grid';
 import QuickUpload from '@/components/quick-upload';
-
-
+import { toggleFollow, getFollowStatus, startConversation } from '@/actions/social';
 
 export default function CreatorProfile({ params }: { params: Promise<{ id: string }> }) {
     const [activeTab, setActiveTab] = useState<'posts' | 'reels'>('posts');
     const [profile, setProfile] = useState<any>(null);
     const [user, setUser] = useState<any>(null);
     const [loading, setLoading] = useState(true);
+    const [isFollowing, setIsFollowing] = useState(false);
+    const [isConnecting, setIsConnecting] = useState(false);
+    const router = useRouter();
     const supabase = createClient();
 
     useEffect(() => {
@@ -31,24 +33,53 @@ export default function CreatorProfile({ params }: { params: Promise<{ id: strin
                 .eq('id', id)
                 .single();
             setProfile(data);
+
+            if (user && data) {
+                const status = await getFollowStatus(data.id);
+                setIsFollowing(status);
+            }
+
             setLoading(false);
         };
         fetchData();
     }, [params]);
 
+    const handleConnect = async () => {
+        if (!user) return router.push('/login');
+        setIsConnecting(true);
+        try {
+            const newStatus = await toggleFollow(profile.id);
+            setIsFollowing(newStatus);
+        } catch (error) {
+            console.error(error);
+            alert('Failed to update connection status');
+        } finally {
+            setIsConnecting(false);
+        }
+    };
+
+    const handleMessage = async () => {
+        if (!user) return router.push('/login');
+        try {
+            const conversationId = await startConversation(profile.id);
+            router.push(`/messages/${conversationId}`);
+        } catch (error) {
+            console.error(error);
+            alert('Failed to start conversation');
+        }
+    };
+
     if (loading) return <div className="min-h-screen bg-black" />;
 
     if (!profile) return notFound();
 
-    if (!profile) {
-        return notFound();
-    }
-
     // Determine social link (placeholder logic for now if column is empty)
     const socials = profile.social_links || {};
     const portfolio = (profile.portfolio_items as any[]) || [];
+
+    // UPDATED GRID LOGIC: 'posts' shows ALL, 'reels' shows ONLY videos
     const filteredPortfolio = activeTab === 'posts'
-        ? portfolio.filter(p => !p.type || p.type === 'image')
+        ? portfolio
         : portfolio.filter(p => p.type === 'video');
 
     const isOwnProfile = user?.id === profile?.id;
@@ -87,10 +118,17 @@ export default function CreatorProfile({ params }: { params: Promise<{ id: strin
                                     </div>
                                 ) : (
                                     <div className="flex gap-2">
-                                        <button className="px-6 py-1.5 bg-primary text-white hover:bg-primary/90 rounded-lg text-sm font-medium transition-all shadow-lg shadow-primary/25">
-                                            Connect
+                                        <button
+                                            onClick={handleConnect}
+                                            disabled={isConnecting}
+                                            className={`px-6 py-1.5 rounded-lg text-sm font-medium transition-all shadow-lg ${isFollowing ? 'bg-white/10 text-white hover:bg-white/20' : 'bg-primary text-white hover:bg-primary/90 shadow-primary/25'}`}
+                                        >
+                                            {isConnecting ? '...' : isFollowing ? 'Connected' : 'Connect'}
                                         </button>
-                                        <button className="px-4 py-1.5 bg-white/10 hover:bg-white/20 rounded-lg text-sm font-medium transition-colors">
+                                        <button
+                                            onClick={handleMessage}
+                                            className="px-4 py-1.5 bg-white/10 hover:bg-white/20 rounded-lg text-sm font-medium transition-colors"
+                                        >
                                             Message
                                         </button>
                                     </div>

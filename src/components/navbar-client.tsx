@@ -40,6 +40,11 @@ export default function NavbarClient({ user, role }: { user: User | null, role: 
                             Brand Dashboard
                         </Link>
                     )}
+                    {user && role !== 'brand' && (
+                        <Link href="/dashboard" className="text-sm font-bold text-primary hover:text-white transition-colors">
+                            Dashboard
+                        </Link>
+                    )}
 
                     {user ? (
                         <>
