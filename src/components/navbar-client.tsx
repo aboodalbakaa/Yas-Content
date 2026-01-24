@@ -60,10 +60,10 @@ export default function NavbarClient({ user, role }: { user: User | null, role: 
                 <div className="hidden md:flex items-center gap-4">
                     {user ? (
                         <>
-                            <div className="flex items-center gap-2 text-sm text-foreground">
+                            <Link href={`/creators/${user.id}`} className="flex items-center gap-2 text-sm text-foreground hover:text-primary transition-colors">
                                 <UserIcon className="h-4 w-4" />
                                 <span className="hidden lg:inline-block">{user.email}</span>
-                            </div>
+                            </Link>
                             <button
                                 onClick={handleSignOut}
                                 className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors"
@@ -113,6 +113,10 @@ export default function NavbarClient({ user, role }: { user: User | null, role: 
                     </Link>
                     <div className="mt-6 flex flex-col gap-4">
                         {user ? (
+                            <Link href={`/creators/${user.id}`} className="block px-3 py-2 text-base font-medium text-muted-foreground hover:text-primary">
+                                My Profile
+                            </Link>
+
                             <button
                                 onClick={handleSignOut}
                                 className="w-full rounded-lg border border-input bg-transparent px-4 py-2 text-sm font-medium hover:bg-accent hover:text-accent-foreground"
