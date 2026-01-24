@@ -1,3 +1,5 @@
+'use client';
+
 import Image from 'next/image';
 
 import { User } from '@supabase/supabase-js';
