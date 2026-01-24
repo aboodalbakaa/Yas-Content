@@ -1,5 +1,8 @@
-import { createClient } from '@/utils/supabase/server';
-import Navbar from '@/components/navbar';
+'use client';
+
+import { createClient } from '@/utils/supabase/client';
+import NavbarClient from '@/components/navbar-client'; // Using client navbar
+import { useState, useEffect } from 'react';
 import Image from 'next/image';
 import { notFound, redirect } from 'next/navigation';
 import { Instagram, Globe, Mail, MapPin } from 'lucide-react';
@@ -7,16 +10,35 @@ import Link from 'next/link';
 import PortfolioGrid from '@/components/portfolio-grid';
 import QuickUpload from '@/components/quick-upload';
 
-export default async function CreatorProfile({ params }: { params: Promise<{ id: string }> }) {
-    const { id } = await params;
-    const supabase = await createClient();
 
-    // Fetch Profile
-    const { data: profile } = await supabase
-        .from('profiles')
-        .select('*')
-        .eq('id', id)
-        .single();
+
+export default function CreatorProfile({ params }: { params: Promise<{ id: string }> }) {
+    const [activeTab, setActiveTab] = useState<'posts' | 'reels'>('posts');
+    const [profile, setProfile] = useState<any>(null);
+    const [user, setUser] = useState<any>(null);
+    const [loading, setLoading] = useState(true);
+    const supabase = createClient();
+
+    useEffect(() => {
+        const fetchData = async () => {
+            const { id } = await params;
+            const { data: { user } } = await supabase.auth.getUser();
+            setUser(user);
+
+            const { data } = await supabase
+                .from('profiles')
+                .select('*')
+                .eq('id', id)
+                .single();
+            setProfile(data);
+            setLoading(false);
+        };
+        fetchData();
+    }, [params]);
+
+    if (loading) return <div className="min-h-screen bg-black" />;
+
+    if (!profile) return notFound();
 
     if (!profile) {
         return notFound();
@@ -25,14 +47,15 @@ export default async function CreatorProfile({ params }: { params: Promise<{ id:
     // Determine social link (placeholder logic for now if column is empty)
     const socials = profile.social_links || {};
     const portfolio = (profile.portfolio_items as any[]) || [];
+    const filteredPortfolio = activeTab === 'posts'
+        ? portfolio.filter(p => !p.type || p.type === 'image')
+        : portfolio.filter(p => p.type === 'video');
 
-    // Placeholder for "Is this me?" check
-    const { data: { user } } = await supabase.auth.getUser();
-    const isOwnProfile = user?.id === profile.id;
+    const isOwnProfile = user?.id === profile?.id;
 
     return (
         <>
-            <Navbar />
+            <NavbarClient user={user} role={user?.id === profile.id ? 'creator' : 'brand'} />
             <main className="min-h-screen bg-background pt-24 pb-12">
                 <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
 
@@ -116,17 +139,24 @@ export default async function CreatorProfile({ params }: { params: Promise<{ id:
                     <div className="border-t border-white/10 pt-8">
                         {/* Tabs (optional future expansion: Posts, Reels, Tagged) */}
                         <div className="flex justify-center gap-12 mb-8 text-xs font-semibold tracking-widest text-muted-foreground uppercase">
-                            <span className="text-white border-t border-white -mt-[33px] pt-4 flex items-center gap-2">
+                            <button
+                                onClick={() => setActiveTab('posts')}
+                                className={`${activeTab === 'posts' ? 'text-white border-t border-white' : 'border-t border-transparent hover:text-white'} -mt-[33px] pt-4 flex items-center gap-2 transition-all`}
+                            >
                                 <svg aria-label="" className="w-3 h-3" fill="currentColor" height="12" role="img" viewBox="0 0 24 24" width="12"><rect fill="none" height="18" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" width="18" x="3" y="3"></rect><line fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" x1="9.015" x2="9.015" y1="3" y2="21"></line><line fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" x1="14.985" x2="14.985" y1="3" y2="21"></line><line fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" x1="21" x2="3" y1="9.015" y2="9.015"></line><line fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" x1="21" x2="3" y1="14.985" y2="14.985"></line></svg>
                                 Posts
-                            </span>
-                            <span className="border-t border-transparent -mt-[33px] pt-4 flex items-center gap-2 cursor-pointer hover:text-white transition-colors">
+                            </button>
+                            <button
+                                onClick={() => setActiveTab('reels')}
+                                className={`${activeTab === 'reels' ? 'text-white border-t border-white' : 'border-t border-transparent hover:text-white'} -mt-[33px] pt-4 flex items-center gap-2 transition-all`}
+                            >
+                                <svg aria-label="" className="w-3 h-3" fill="currentColor" viewBox="0 0 24 24"><path d="M12.87 1.51l-4.903 0.487c-0.535 0.053-0.897 0.521-0.843 1.056l0.287 2.89L2.943 14.88c-0.218 2.193 1.378 4.148 3.57 4.366l0.298 0.03c2.193 0.218 4.148-1.378 4.366-3.57l3.86-10.224 2.164 0.215 1.147 11.53c0.165 1.658 1.637 2.895 3.32 2.76l0.288-0.023c1.657-0.133 2.894-1.637 2.76-3.32l-1.677-13.623c-0.065-0.534-0.547-0.92-1.082-0.867l-9.087 0.902z" /></svg>
                                 Reels
-                            </span>
+                            </button>
                         </div>
 
-                        {portfolio.length > 0 ? (
-                            <PortfolioGrid items={portfolio} />
+                        {filteredPortfolio.length > 0 ? (
+                            <PortfolioGrid items={filteredPortfolio} />
                         ) : (
                             // Empty State
                             <div className="py-20 text-center border border-dashed border-white/10 rounded-xl bg-white/5">

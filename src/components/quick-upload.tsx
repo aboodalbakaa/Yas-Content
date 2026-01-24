@@ -79,17 +79,22 @@ export default function QuickUpload({ userId, onUploadComplete }: { userId: stri
                 disabled={uploading}
             />
             <button
-                className={`flex items-center gap-2 px-4 py-2 bg-primary text-white text-sm font-bold rounded-full shadow-lg shadow-primary/25 hover:bg-primary/90 transition-all ${uploading ? 'opacity-70 cursor-wait' : ''}`}
+                className={`group relative flex items-center gap-3 pl-4 pr-6 py-3 bg-gradient-to-r from-blue-600 to-purple-600 rounded-full shadow-[0_0_20px_rgba(37,99,235,0.3)] hover:shadow-[0_0_30px_rgba(37,99,235,0.5)] transition-all duration-300 hover:scale-105 border border-white/20 overflow-hidden ${uploading ? 'opacity-70 cursor-wait' : ''}`}
             >
+                {/* Glow Effect */}
+                <div className="absolute inset-0 bg-white/20 translate-y-full group-hover:translate-y-0 transition-transform duration-300 blur-xl"></div>
+
                 {uploading ? (
                     <>
-                        <Loader2 className="w-4 h-4 animate-spin" />
-                        Uploading...
+                        <Loader2 className="w-5 h-5 text-white animate-spin relative z-10" />
+                        <span className="text-white font-bold text-sm tracking-wide relative z-10">UPLOADING...</span>
                     </>
                 ) : (
                     <>
-                        <Plus className="w-4 h-4" />
-                        Add Post
+                        <div className="w-8 h-8 rounded-full bg-white/20 flex items-center justify-center relative z-10 backdrop-blur-sm group-hover:bg-white/30 transition-colors">
+                            <Plus className="w-5 h-5 text-white" />
+                        </div>
+                        <span className="text-white font-bold text-sm tracking-wide relative z-10">ADD POST</span>
                     </>
                 )}
             </button>

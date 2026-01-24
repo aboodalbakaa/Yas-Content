@@ -29,18 +29,28 @@ export default function PortfolioGrid({ items }: { items: PortfolioItem[] }) {
                             <span className="flex items-center gap-1"><MessageCircle className="w-5 h-5 fill-white" /> 21</span>
                         </div>
 
-                        {/* Image */}
-                        {item.thumbnail || item.url ? (
+                        {/* Media */}
+                        {item.type === 'video' ? (
+                            <div className="w-full h-full bg-black">
+                                <video
+                                    src={item.url}
+                                    className="w-full h-full object-cover opacity-80 group-hover:opacity-100 transition-opacity"
+                                    muted
+                                    playsInline
+                                    onMouseOver={e => e.currentTarget.play()}
+                                    onMouseOut={e => { e.currentTarget.pause(); e.currentTarget.currentTime = 0; }}
+                                />
+                                <div className="absolute top-2 right-2 p-1 bg-black/50 rounded-full">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-white"><path d="m22 8-6 4 6 4V8Z" /><rect width="14" height="12" x="2" y="6" rx="2" ry="2" /></svg>
+                                </div>
+                            </div>
+                        ) : (
                             <Image
                                 src={item.thumbnail || item.url}
                                 alt="Portfolio"
                                 fill
                                 className="object-cover transition-transform duration-500 group-hover:scale-105"
                             />
-                        ) : (
-                            <div className="w-full h-full flex items-center justify-center bg-white/5">
-                                <span className="text-xs text-muted-foreground">No Media</span>
-                            </div>
                         )}
                     </div>
                 ))}
