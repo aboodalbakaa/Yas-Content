@@ -5,7 +5,7 @@ import Image from 'next/image';
 import { User } from '@supabase/supabase-js';
 import { createClient } from '@/utils/supabase/client';
 import { useRouter } from 'next/navigation';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { Menu, X, User as UserIcon } from 'lucide-react';
 
@@ -18,6 +18,21 @@ export default function NavbarClient({ user, role }: { user: User | null, role: 
         await supabase.auth.signOut();
         router.refresh();
     };
+
+    const [displayName, setDisplayName] = useState<string | null>(null);
+
+
+
+    useEffect(() => {
+        const fetchProfile = async () => {
+            if (!user) return;
+            const { data } = await supabase.from('profiles').select('full_name, username').eq('id', user.id).single();
+            if (data) {
+                setDisplayName(data.full_name || data.username || user.email);
+            }
+        };
+        fetchProfile();
+    }, [user]);
 
     return (
         <nav className="fixed top-0 z-50 w-full border-b border-white/10 bg-[#0C0C0C]/80 backdrop-blur-xl">
@@ -81,7 +96,7 @@ export default function NavbarClient({ user, role }: { user: User | null, role: 
                         <>
                             <Link href={`/creators/${user.id}`} className="flex items-center gap-2 text-sm text-foreground hover:text-primary transition-colors">
                                 <UserIcon className="h-4 w-4" />
-                                <span className="hidden lg:inline-block">{user.email}</span>
+                                <span className="hidden lg:inline-block font-semibold">{displayName || user.email}</span>
                             </Link>
                             <button
                                 onClick={handleSignOut}

@@ -10,6 +10,25 @@ export default async function ConversationPage({ params }: { params: Promise<{ i
 
     if (!user) redirect('/login');
 
+    // Fetch conversation details to get participants (for header)
+    const { data: conversation } = await supabase
+        .from('conversations')
+        .select(`
+            id,
+            conversation_participants (
+                user_id,
+                profiles (
+                    full_name,
+                    username
+                )
+            )
+        `)
+        .eq('id', id)
+        .single();
+
+    const otherParticipant = conversation?.conversation_participants.find((p: any) => p.user_id !== user.id);
+    const otherName = otherParticipant?.profiles?.full_name || otherParticipant?.profiles?.username || 'User';
+
     // Fetch messages
     const { data: messages } = await supabase
         .from('messages')
@@ -28,7 +47,15 @@ export default async function ConversationPage({ params }: { params: Promise<{ i
         <>
             <Navbar />
             <main className="h-screen bg-background pt-24 pb-6 flex flex-col">
-                <div className="flex-1 mx-auto w-full max-w-4xl px-4 flex flex-col min-h-0">
+                <div className="mx-auto w-full max-w-4xl px-4 flex flex-col min-h-0 flex-1">
+
+                    {/* Header */}
+                    <div className="mb-4 pb-4 border-b border-white/10">
+                        <h2 className="text-xl font-bold text-white">
+                            Conversation with <span className="text-primary">{otherName}</span>
+                        </h2>
+                    </div>
+
                     <div className="flex-1 overflow-y-auto space-y-4 p-4 rounded-xl bg-white/5 border border-white/5 mb-4">
                         {messages?.map((msg: any) => {
                             const isMe = msg.sender_id === user.id;
