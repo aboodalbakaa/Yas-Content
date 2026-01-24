@@ -13,6 +13,16 @@ const nextConfig: NextConfig = {
         hostname: 'plus.unsplash.com',
         port: '',
       },
+      {
+        protocol: 'https',
+        hostname: 'www.yasmarketing.ca',
+        port: '',
+      },
+      {
+        protocol: 'https',
+        hostname: 'edtexszfjbuyblximypo.supabase.co',
+        port: '',
+      },
     ],
   },
 };
