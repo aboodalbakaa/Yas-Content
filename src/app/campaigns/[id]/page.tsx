@@ -91,12 +91,30 @@ export default function CampaignDetailsPage({ params }: { params: Promise<{ id: 
                                     <p>{campaign.description}</p>
                                 </div>
                             </div>
+                            <div className="rounded-2xl border border-white/10 bg-white/5 p-8 backdrop-blur-sm">
+                                <h2 className="text-xl font-semibold text-white mb-4">Requirements & Deliverables</h2>
+                                <div className="prose prose-invert max-w-none text-muted-foreground shadow-none whitespace-pre-line">
+                                    <p>{campaign.requirements || 'No specific requirements listed.'}</p>
+                                </div>
+                            </div>
                         </div>
 
                         <div className="space-y-6">
                             <div className="sticky top-24 rounded-2xl border border-white/10 bg-card p-6 shadow-xl ring-1 ring-white/5">
                                 <div className="mb-6 space-y-4">
                                     <div className="flex items-center justify-between">
+                                        <span className="text-muted-foreground">Platform</span>
+                                        <span className="font-medium text-white">{campaign.platform || 'General'}</span>
+                                    </div>
+                                    <div className="flex items-center justify-between">
+                                        <span className="text-muted-foreground">Content Type</span>
+                                        <span className="font-medium text-white">{campaign.content_type || 'Custom'}</span>
+                                    </div>
+                                    <div className="flex items-center justify-between">
+                                        <span className="text-muted-foreground">Deadline</span>
+                                        <span className="font-medium text-white">{campaign.deadline || 'ASAP'}</span>
+                                    </div>
+                                    <div className="flex items-center justify-between pt-4 border-t border-white/10">
                                         <span className="text-muted-foreground">Budget</span>
                                         <span className="text-xl font-bold text-white flex items-center">
                                             {campaign.budget}

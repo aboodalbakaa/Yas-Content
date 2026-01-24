@@ -83,6 +83,14 @@ export default function ManageCampaignPage() {
                         </div>
                         <div className="flex gap-4">
                             <div className="px-4 py-2 rounded-lg bg-white/5 border border-white/10 text-center">
+                                <p className="text-xs text-muted-foreground uppercase">Platform</p>
+                                <p className="font-semibold text-white">{campaign.platform || 'N/A'}</p>
+                            </div>
+                            <div className="px-4 py-2 rounded-lg bg-white/5 border border-white/10 text-center">
+                                <p className="text-xs text-muted-foreground uppercase">Type</p>
+                                <p className="font-semibold text-white">{campaign.content_type || 'N/A'}</p>
+                            </div>
+                            <div className="px-4 py-2 rounded-lg bg-white/5 border border-white/10 text-center">
                                 <p className="text-xs text-muted-foreground uppercase">Budget</p>
                                 <p className="font-semibold text-white">{campaign.budget}</p>
                             </div>
