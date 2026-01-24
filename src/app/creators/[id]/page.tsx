@@ -159,6 +159,31 @@ export default function CreatorProfile({ params }: { params: Promise<{ id: strin
                                 </p>
                             </div>
 
+                            {/* Creator Hub Widget (Owner Only) */}
+                            {isOwnProfile && (
+                                <div className="mt-6 p-4 rounded-xl bg-gradient-to-r from-primary/10 to-blue-600/10 border border-primary/20 backdrop-blur-sm">
+                                    <div className="flex items-center justify-between mb-3">
+                                        <h3 className="font-bold text-white flex items-center gap-2">
+                                            <span className="flex h-2 w-2 rounded-full bg-green-500 animate-pulse"></span>
+                                            Creator Hub
+                                        </h3>
+                                        <Link href="/dashboard" className="text-xs font-medium text-primary hover:text-white transition-colors">
+                                            View Dashboard →
+                                        </Link>
+                                    </div>
+                                    <div className="grid grid-cols-2 gap-3">
+                                        <Link href="/dashboard" className="p-3 rounded-lg bg-white/5 hover:bg-white/10 transition-colors border border-white/5 group">
+                                            <div className="text-xs text-muted-foreground mb-1">Applications</div>
+                                            <div className="text-lg font-bold text-white group-hover:text-primary transition-colors">Track Status</div>
+                                        </Link>
+                                        <Link href="/campaigns" className="p-3 rounded-lg bg-white/5 hover:bg-white/10 transition-colors border border-white/5 group">
+                                            <div className="text-xs text-muted-foreground mb-1">Opportunities</div>
+                                            <div className="text-lg font-bold text-white group-hover:text-primary transition-colors">Find Work</div>
+                                        </Link>
+                                    </div>
+                                </div>
+                            )}
+
                             {/* Socials / Details */}
                             {socials && Object.keys(socials).length > 0 && (
                                 <div className="flex items-center justify-center md:justify-start gap-4 mt-4 text-primary text-sm font-medium">
