@@ -35,7 +35,7 @@ export default function CreateCampaignPage() {
         const { error } = await supabase.from('campaigns').insert({
             ...formData,
             user_id: user.id,
-            status: 'active',
+            status: 'open',
             // Provide a default if brand_name is empty, or enforce it
             brand_name: formData.brand_name || 'My Brand',
         });
