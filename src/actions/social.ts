@@ -94,15 +94,24 @@ export async function startConversation(targetUserId: string) {
         .select()
         .single();
 
-    if (createError || !newConvo) throw new Error('Failed to create conversation');
+    if (createError) {
+        console.error('Error creating conversation:', createError);
+        throw new Error('Failed to create conversation: ' + createError.message);
+    }
+    if (!newConvo) throw new Error('Failed to create conversation');
 
     // 3. Add participants
-    await supabase
+    const { error: inviteError } = await supabase
         .from('conversation_participants')
         .insert([
             { conversation_id: newConvo.id, user_id: user.id },
             { conversation_id: newConvo.id, user_id: targetUserId }
         ]);
+
+    if (inviteError) {
+        console.error('Error adding participants:', inviteError);
+        throw new Error('Failed to add participants: ' + inviteError.message);
+    }
 
     return newConvo.id;
 }

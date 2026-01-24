@@ -13,6 +13,7 @@ import { User } from '@supabase/supabase-js';
 export default function CampaignDetailsPage({ params }: { params: Promise<{ id: string }> }) {
     const [campaign, setCampaign] = useState<any>(null);
     const [user, setUser] = useState<User | null>(null);
+    const [existingApplication, setExistingApplication] = useState<any>(null);
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [resolvedParams, setResolvedParams] = useState<{ id: string } | null>(null);
 
@@ -27,8 +28,19 @@ export default function CampaignDetailsPage({ params }: { params: Promise<{ id: 
             const supabase = createClient();
             const { data: campaignData } = await supabase.from('campaigns').select('*').eq('id', resolvedParams.id).single();
             const { data: { user } } = await supabase.auth.getUser();
+
             setCampaign(campaignData);
             setUser(user);
+
+            if (user && campaignData) {
+                const { data: application } = await supabase
+                    .from('applications')
+                    .select('*')
+                    .eq('campaign_id', campaignData.id)
+                    .eq('user_id', user.id)
+                    .single();
+                setExistingApplication(application);
+            }
         };
         fetchData();
     }, [resolvedParams]);
@@ -123,12 +135,28 @@ export default function CampaignDetailsPage({ params }: { params: Promise<{ id: 
                                 </div>
 
                                 <div className="space-y-3">
-                                    <button
-                                        onClick={() => setIsModalOpen(true)}
-                                        className="w-full rounded-xl bg-primary py-3.5 text-sm font-semibold text-white shadow-lg shadow-primary/25 transition-all hover:bg-primary/90 hover:scale-[1.02] active:scale-[0.98]"
-                                    >
-                                        Apply Now
-                                    </button>
+                                    {existingApplication ? (
+                                        <div className="w-full rounded-xl bg-green-500/10 border border-green-500/20 p-4 text-center">
+                                            <div className="flex items-center justify-center gap-2 text-green-400 font-bold mb-2">
+                                                <CheckCircle className="w-5 h-5" />
+                                                Application Submitted
+                                            </div>
+                                            <p className="text-sm text-green-400/80 mb-3">
+                                                Status: <span className="uppercase font-semibold">{existingApplication.status}</span>
+                                            </p>
+                                            <div className="text-xs text-muted-foreground bg-black/20 rounded p-2 text-left">
+                                                <div className="mb-1"><span className="text-white">Pitch:</span> "{existingApplication.pitch}"</div>
+                                                <div><span className="text-white">Rate:</span> ${existingApplication.rate || 'N/A'}</div>
+                                            </div>
+                                        </div>
+                                    ) : (
+                                        <button
+                                            onClick={() => setIsModalOpen(true)}
+                                            className="w-full rounded-xl bg-primary py-3.5 text-sm font-semibold text-white shadow-lg shadow-primary/25 transition-all hover:bg-primary/90 hover:scale-[1.02] active:scale-[0.98]"
+                                        >
+                                            Apply Now
+                                        </button>
+                                    )}
                                 </div>
                             </div>
                         </div>

@@ -40,19 +40,27 @@ export default function NavbarClient({ user, role }: { user: User | null, role: 
                             Brand Dashboard
                         </Link>
                     )}
+
                     {user && role !== 'brand' && (
-                        <Link href="/dashboard" className="text-sm font-bold text-primary hover:text-white transition-colors">
-                            Dashboard
-                        </Link>
+                        <>
+                            <Link href="/dashboard" className="text-sm font-bold text-primary hover:text-white transition-colors flex items-center gap-1">
+                                <span>Dashboard</span>
+                            </Link>
+                            <span className="w-1 h-1 rounded-full bg-white/20"></span>
+                        </>
                     )}
 
                     {user ? (
                         <>
                             <Link href="/campaigns" className="text-sm font-medium text-muted-foreground hover:text-primary transition-colors">
-                                Campaigns
+                                Find Work
                             </Link>
                             <Link href="/creators" className="text-sm font-medium text-muted-foreground hover:text-primary transition-colors">
                                 Creators
+                            </Link>
+                            {/* Message Link for quick access */}
+                            <Link href="/messages" className="text-sm font-medium text-muted-foreground hover:text-primary transition-colors">
+                                Messages
                             </Link>
                         </>
                     ) : null}
