@@ -131,9 +131,7 @@ export default function NavbarClient({ user, role }: { user: User | null, role: 
                         )}
                     </div>
                 </div>
-                </div>
-    )
-}
-                </nav >
-            );
+            )}
+        </nav>
+    );
 }
