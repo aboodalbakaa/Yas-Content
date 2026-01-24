@@ -24,44 +24,35 @@
 }
 
 :root {
-  --background: #ffffff;
-  --foreground: #0c0c0c;
-  --card: #fdfdfd;
-  --card-foreground: #0c0c0c;
-  --popover: #fdfdfd;
-  --popover-foreground: #0c0c0c;
+  --background: #0c0c0c;
+  /* Yas Rich Black - ALWAYS DARK */
+  --foreground: #fdfdfd;
+  --card: #1d1d1d;
+  /* Dark Grey Surface */
+  --card-foreground: #fdfdfd;
+  --popover: #1d1d1d;
+  --popover-foreground: #fdfdfd;
   --primary: #3898ec;
   /* Yas Marketing Blue */
   --primary-foreground: #ffffff;
-  --muted: #f5f5f5;
+  --secondary: #2d2d2d;
+  --secondary-foreground: #fdfdfd;
+  --muted: #1d1d1d;
   --muted-foreground: #aeaeae;
-  --accent: #f5f5f5;
-  --accent-foreground: #0c0c0c;
-  --destructive: #ef4444;
+  --accent: #2d2d2d;
+  --accent-foreground: #fdfdfd;
+  --destructive: #7f1d1d;
   --destructive-foreground: #ffffff;
-  --border: #e6e6e6;
-  --input: #e6e6e6;
+  --border: #2d2d2d;
+  --input: #2d2d2d;
   --ring: #3898ec;
   --radius: 0.5rem;
+
+  /* Yas Royal Blue Glow */
+  --glow-primary: rgba(56, 152, 236, 0.15);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --popover-foreground: #fdfdfd;
-    --primary: #3898ec;
-    /* Yas Marketing Blue */
-    --primary-foreground: #ffffff;
-    --muted: #1d1d1d;
-    --muted-foreground: #aeaeae;
-    --accent: #2d2d2d;
-    --accent-foreground: #fdfdfd;
-    --destructive: #7f1d1d;
-    --destructive-foreground: #ffffff;
-    --border: #2d2d2d;
-    --input: #2d2d2d;
-    --ring: #3898ec;
-  }
-}
+/* Remove media query - Force Dark Mode */
 
 body {
   background-color: var(--background);
