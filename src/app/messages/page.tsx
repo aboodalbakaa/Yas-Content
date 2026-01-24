@@ -37,7 +37,7 @@ export default async function MessagesPage() {
     ).map(convo => {
         // Find participant that IS NOT me
         const otherParticipant = convo.conversation_participants.find((p: any) => p.user_id !== user.id);
-        const profile = otherParticipant?.profiles;
+        const profile = Array.isArray(otherParticipant?.profiles) ? otherParticipant?.profiles[0] : otherParticipant?.profiles;
 
         return {
             ...convo,
