@@ -5,7 +5,7 @@ import { useState } from 'react';
 import { Plus, Loader2, Image as ImageIcon } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 
-export default function QuickUpload({ userId, onUploadComplete }: { userId: string, onUploadComplete: () => void }) {
+export default function QuickUpload({ userId, onUploadComplete }: { userId: string, onUploadComplete?: () => void }) {
     const [uploading, setUploading] = useState(false);
     const supabase = createClient();
     const router = useRouter();
@@ -59,7 +59,7 @@ export default function QuickUpload({ userId, onUploadComplete }: { userId: stri
             if (updateError) throw updateError;
 
             // 5. Refresh
-            onUploadComplete();
+            if (onUploadComplete) onUploadComplete();
             router.refresh();
 
         } catch (error: any) {

@@ -57,7 +57,7 @@ export default async function CreatorProfile({ params }: { params: Promise<{ id:
 
                                 {isOwnProfile ? (
                                     <div className="flex items-center gap-3">
-                                        <QuickUpload userId={user!.id} onUploadComplete={() => { }} />
+                                        <QuickUpload userId={user!.id} />
                                         <Link href="/profile/edit" className="px-4 py-2 bg-white/10 hover:bg-white/20 rounded-full text-sm font-medium transition-colors border border-white/5">
                                             Edit Profile
                                         </Link>
