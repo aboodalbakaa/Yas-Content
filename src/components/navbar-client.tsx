@@ -96,45 +96,44 @@ export default function NavbarClient({ user, role }: { user: User | null, role: 
 
             {/* Mobile menu */}
             {isOpen && (
-                <div className="md:hidden border-t border-white/10 bg-background">
-                    <div className="space-y-1 px-4 py-6">
-                        <div className="space-y-1 px-4 py-6">
-                            {user ? (
-                                <>
-                                    <Link href="/campaigns" className="block px-3 py-2 text-base font-medium text-muted-foreground hover:text-primary">
-                                        Campaigns
-                                    </Link>
-                                    <Link href="/creators" className="block px-3 py-2 text-base font-medium text-muted-foreground hover:text-primary">
-                                        Creators
-                                    </Link>
-                                </>
-                            ) : null}
-
-                            <Link href="/how-it-works" className="block px-3 py-2 text-base font-medium text-muted-foreground hover:text-primary">
-                                How it Works
+                <div className="space-y-1 px-4 py-6">
+                    {user ? (
+                        <>
+                            <Link href="/campaigns" className="block px-3 py-2 text-base font-medium text-muted-foreground hover:text-primary">
+                                Campaigns
                             </Link>
-                            <div className="mt-6 flex flex-col gap-4">
-                                {user ? (
-                                    <button
-                                        onClick={handleSignOut}
-                                        className="w-full rounded-lg border border-input bg-transparent px-4 py-2 text-sm font-medium hover:bg-accent hover:text-accent-foreground"
-                                    >
-                                        Sign Out
-                                    </button>
-                                ) : (
-                                    <>
-                                        <Link href="/login" className="block w-full text-center rounded-lg border border-input bg-transparent px-4 py-2 text-sm font-medium hover:bg-accent hover:text-accent-foreground">
-                                            Sign In
-                                        </Link>
-                                        <Link href="/signup" className="block w-full text-center rounded-lg bg-primary px-4 py-2 text-sm font-medium text-white hover:bg-primary/90">
-                                            Get Started
-                                        </Link>
-                                    </>
-                                )}
-                            </div>
-                        </div>
+                            <Link href="/creators" className="block px-3 py-2 text-base font-medium text-muted-foreground hover:text-primary">
+                                Creators
+                            </Link>
+                        </>
+                    ) : null}
+
+                    <Link href="/how-it-works" className="block px-3 py-2 text-base font-medium text-muted-foreground hover:text-primary">
+                        How it Works
+                    </Link>
+                    <div className="mt-6 flex flex-col gap-4">
+                        {user ? (
+                            <button
+                                onClick={handleSignOut}
+                                className="w-full rounded-lg border border-input bg-transparent px-4 py-2 text-sm font-medium hover:bg-accent hover:text-accent-foreground"
+                            >
+                                Sign Out
+                            </button>
+                        ) : (
+                            <>
+                                <Link href="/login" className="block w-full text-center rounded-lg border border-input bg-transparent px-4 py-2 text-sm font-medium hover:bg-accent hover:text-accent-foreground">
+                                    Sign In
+                                </Link>
+                                <Link href="/signup" className="block w-full text-center rounded-lg bg-primary px-4 py-2 text-sm font-medium text-white hover:bg-primary/90">
+                                    Get Started
+                                </Link>
+                            </>
+                        )}
                     </div>
-            )}
-                </nav>
+                </div>
+                </div>
+    )
+}
+                </nav >
             );
 }
