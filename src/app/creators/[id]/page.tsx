@@ -9,6 +9,7 @@ import { Instagram, Globe, Mail, MapPin } from 'lucide-react';
 import Link from 'next/link';
 import PortfolioGrid from '@/components/portfolio-grid';
 import QuickUpload from '@/components/quick-upload';
+import ShareButton from '@/components/share-button';
 import { toggleFollow, getFollowStatus, startConversation } from '@/actions/social';
 
 export default function CreatorProfile({ params }: { params: Promise<{ id: string }> }) {
@@ -38,6 +39,15 @@ export default function CreatorProfile({ params }: { params: Promise<{ id: strin
                 const status = await getFollowStatus(data.id);
                 setIsFollowing(status);
             }
+
+            // Fetch follower count
+            const { count } = await supabase
+                .from('follows')
+                .select('*', { count: 'exact', head: true })
+                .eq('following_id', id);
+
+            // Inject count into profile object temporarily for display
+            setProfile({ ...data, followers_count: count });
 
             setLoading(false);
         };
@@ -131,6 +141,7 @@ export default function CreatorProfile({ params }: { params: Promise<{ id: strin
                                         >
                                             Message
                                         </button>
+                                        <ShareButton title={`Check out ${profile.full_name} on Yas Content!`} />
                                     </div>
                                 )}
                             </div>
@@ -142,13 +153,14 @@ export default function CreatorProfile({ params }: { params: Promise<{ id: strin
                                     <span className="text-muted-foreground">posts</span>
                                 </div>
                                 <div className="text-center md:text-left">
-                                    <span className="font-bold text-white block md:inline md:mr-1">1.2k</span>
+                                    <span className="font-bold text-white block md:inline md:mr-1">{profile.followers_count || 0}</span>
                                     <span className="text-muted-foreground">followers</span>
                                 </div>
-                                <div className="text-center md:text-left">
+                                {/* Rating hidden until implemented */}
+                                {/* <div className="text-center md:text-left">
                                     <span className="font-bold text-white block md:inline md:mr-1">4.8</span>
                                     <span className="text-muted-foreground">rating</span>
-                                </div>
+                                </div> */}
                             </div>
 
                             {/* Bio */}
@@ -235,7 +247,7 @@ export default function CreatorProfile({ params }: { params: Promise<{ id: strin
                     </div>
 
                 </div>
-            </main>
+            </main >
         </>
     );
 }

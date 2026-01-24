@@ -58,12 +58,18 @@ export default function NavbarClient({ user, role }: { user: User | null, role: 
                             <Link href="/creators" className="text-sm font-medium text-muted-foreground hover:text-primary transition-colors">
                                 Creators
                             </Link>
-                            {/* Message Link for quick access */}
+                            <Link href="/explore" className="text-sm font-bold text-transparent bg-clip-text bg-gradient-to-r from-purple-400 to-pink-600 hover:opacity-80 transition-opacity">
+                                Explore
+                            </Link>
                             <Link href="/messages" className="text-sm font-medium text-muted-foreground hover:text-primary transition-colors">
                                 Messages
                             </Link>
                         </>
-                    ) : null}
+                    ) : (
+                        <Link href="/explore" className="text-sm font-bold text-transparent bg-clip-text bg-gradient-to-r from-purple-400 to-pink-600 hover:opacity-80 transition-opacity">
+                            Explore
+                        </Link>
+                    )}
 
                     <Link href="/how-it-works" className="text-sm font-medium text-muted-foreground hover:text-primary transition-colors">
                         How it Works
