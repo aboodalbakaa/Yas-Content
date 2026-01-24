@@ -39,7 +39,7 @@ export default function CampaignDetailsPage({ params }: { params: Promise<{ id: 
 
     return (
         <>
-            <NavbarClient user={user} />
+            <NavbarClient user={user} role={null} />
             <main className="min-h-screen bg-background pb-20">
                 <ApplyModal
                     isOpen={isModalOpen}

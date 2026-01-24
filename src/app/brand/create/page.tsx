@@ -53,7 +53,7 @@ export default function CreateCampaignPage() {
             {/* We pass user=null initially as it fetches on client or we can fetch in useEffect. 
           For simplicity in this client page, we assume auth check happens on submission or we add a useAuth hook. 
       */}
-            <NavbarClient user={null} />
+            <NavbarClient user={null} role="brand" />
 
             <main className="min-h-screen bg-background pt-24 pb-12">
                 <div className="mx-auto max-w-2xl px-4">

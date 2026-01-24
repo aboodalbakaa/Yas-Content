@@ -68,7 +68,7 @@ export default function ManageCampaignPage() {
 
     return (
         <>
-            <NavbarClient user={null} />
+            <NavbarClient user={null} role="brand" />
             <main className="min-h-screen bg-background pt-24 pb-12">
                 <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
                     <Link href="/brand/dashboard" className="mb-6 inline-flex items-center text-sm text-muted-foreground hover:text-white">
@@ -111,8 +111,8 @@ export default function ManageCampaignPage() {
                                             {app.profiles?.full_name || app.profiles?.email || 'Creator'}
                                         </h3>
                                         <span className={`px-2 py-0.5 rounded textxs font-medium border ${app.status === 'approved' ? 'bg-green-500/20 text-green-400 border-green-500/30' :
-                                                app.status === 'rejected' ? 'bg-red-500/20 text-red-400 border-red-500/30' :
-                                                    'bg-yellow-500/20 text-yellow-400 border-yellow-500/30'
+                                            app.status === 'rejected' ? 'bg-red-500/20 text-red-400 border-red-500/30' :
+                                                'bg-yellow-500/20 text-yellow-400 border-yellow-500/30'
                                             }`}>
                                             {app.status.toUpperCase()}
                                         </span>
