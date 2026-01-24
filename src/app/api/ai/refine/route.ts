@@ -50,22 +50,6 @@ export async function POST(req: Request) {
 
     } catch (error: any) {
         console.error('AI Error:', error);
-
-        // Attempt to list models to help debugging
-        try {
-            const genAI = new GoogleGenerativeAI(process.env.GOOGLE_API_KEY || '');
-            const models = await genAI.getGenerativeModel({ model: 'gemini-1.5-flash' }).catch(() => null)
-                ? 'Model lookup skipped'
-                : 'Listing models...'; // This is a placeholder, real list logic below via separate manager if possible, 
-            // but the SDK handles listModels on the *client* or manager usually.
-            // Actually the SDK exposes a GoogleGenerativeAI.getGenerativeModel, doesn't easily expose listModels on the main class in older versions.
-            // Let's rely on a simpler message or check documentation availability. 
-            // Wait, current SDK has no simple global listModels attached to the instance in all docs.
-            // It usually is part of the ModelManager or similar.
-        } catch (e) {
-            // ignore
-        }
-
         return NextResponse.json({
             error: `AI Error: ${error.message}. TIP: Verify your API key has 'Generative Language API' enabled in Google Cloud Console.`
         }, { status: 500 });
