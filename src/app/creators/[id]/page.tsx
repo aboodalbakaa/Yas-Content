@@ -5,6 +5,7 @@ import { notFound, redirect } from 'next/navigation';
 import { Instagram, Globe, Mail, MapPin } from 'lucide-react';
 import Link from 'next/link';
 import PortfolioGrid from '@/components/portfolio-grid';
+import QuickUpload from '@/components/quick-upload';
 
 export default async function CreatorProfile({ params }: { params: Promise<{ id: string }> }) {
     const { id } = await params;
@@ -55,9 +56,12 @@ export default async function CreatorProfile({ params }: { params: Promise<{ id:
                                 <h1 className="text-2xl font-bold text-white">{profile.username || profile.full_name || 'Creator'}</h1>
 
                                 {isOwnProfile ? (
-                                    <Link href="/profile/edit" className="px-4 py-1.5 bg-white/10 hover:bg-white/20 rounded-lg text-sm font-medium transition-colors">
-                                        Edit Profile
-                                    </Link>
+                                    <div className="flex items-center gap-3">
+                                        <QuickUpload userId={user!.id} onUploadComplete={() => { }} />
+                                        <Link href="/profile/edit" className="px-4 py-2 bg-white/10 hover:bg-white/20 rounded-full text-sm font-medium transition-colors border border-white/5">
+                                            Edit Profile
+                                        </Link>
+                                    </div>
                                 ) : (
                                     <div className="flex gap-2">
                                         <button className="px-6 py-1.5 bg-primary text-white hover:bg-primary/90 rounded-lg text-sm font-medium transition-all shadow-lg shadow-primary/25">
