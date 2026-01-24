@@ -43,10 +43,10 @@ export default function NavbarClient({ user, role }: { user: User | null, role: 
                     <Link href="/campaigns" className="text-sm font-medium text-muted-foreground hover:text-primary transition-colors">
                         Campaigns
                     </Link>
-                    <Link href="#" className="text-sm font-medium text-muted-foreground hover:text-primary transition-colors">
+                    <Link href="/creators" className="text-sm font-medium text-muted-foreground hover:text-primary transition-colors">
                         Creators
                     </Link>
-                    <Link href="#" className="text-sm font-medium text-muted-foreground hover:text-primary transition-colors">
+                    <Link href="/how-it-works" className="text-sm font-medium text-muted-foreground hover:text-primary transition-colors">
                         How it Works
                     </Link>
                 </div>
@@ -95,10 +95,10 @@ export default function NavbarClient({ user, role }: { user: User | null, role: 
                         <Link href="/campaigns" className="block px-3 py-2 text-base font-medium text-muted-foreground hover:text-primary">
                             Campaigns
                         </Link>
-                        <Link href="#" className="block px-3 py-2 text-base font-medium text-muted-foreground hover:text-primary">
+                        <Link href="/creators" className="block px-3 py-2 text-base font-medium text-muted-foreground hover:text-primary">
                             Creators
                         </Link>
-                        <Link href="#" className="block px-3 py-2 text-base font-medium text-muted-foreground hover:text-primary">
+                        <Link href="/how-it-works" className="block px-3 py-2 text-base font-medium text-muted-foreground hover:text-primary">
                             How it Works
                         </Link>
                         <div className="mt-6 flex flex-col gap-4">
