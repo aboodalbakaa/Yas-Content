@@ -38,24 +38,33 @@ export default function HowItWorksPage() {
                         </p>
                     </div>
 
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-4xl mx-auto relative">
+                    <div className="relative max-w-4xl mx-auto">
                         {/* Connecting Line (Desktop) */}
-                        <div className="absolute left-1/2 top-0 bottom-0 w-px bg-gradient-to-b from-primary/0 via-primary/50 to-primary/0 hidden md:block" />
+                        <div className="absolute left-[20px] md:left-1/2 top-0 bottom-0 w-px bg-gradient-to-b from-primary/0 via-primary/50 to-primary/0" />
 
-                        {steps.map((step, i) => (
-                            <div key={i} className={`relative flex items-center ${i % 2 === 0 ? 'md:flex-row-reverse md:text-right' : ''}`}>
-                                {/* Dot on line */}
-                                <div className="hidden md:block absolute left-1/2 -translate-x-1/2 w-4 h-4 rounded-full bg-background border-2 border-primary z-10" />
+                        <div className="space-y-12">
+                            {steps.map((step, i) => (
+                                <div key={i} className={`relative flex flex-col md:flex-row items-start md:items-center gap-8 ${i % 2 === 0 ? 'md:flex-row-reverse' : ''}`}>
 
-                                <div className={`flex-1 p-6 rounded-2xl border border-white/10 bg-card hover:bg-white/5 transition-colors ${i % 2 === 0 ? 'md:mr-12' : 'md:ml-12'}`}>
-                                    <div className={`mb-4 inline-flex items-center justify-center w-12 h-12 rounded-xl bg-white/5 border border-white/10 ${i % 2 === 0 ? 'md:ml-auto' : ''}`}>
-                                        {step.icon}
+                                    {/* Dot on line */}
+                                    <div className="absolute left-[20px] md:left-1/2 -translate-x-1/2 w-4 h-4 rounded-full bg-background border-2 border-primary z-10 top-0 md:top-1/2 md:-translate-y-1/2" />
+
+                                    {/* Content Card */}
+                                    <div className={`flex-1 pl-12 md:pl-0 w-full md:w-[calc(50%-2rem)]`}>
+                                        <div className={`p-6 rounded-2xl border border-white/10 bg-card hover:bg-white/5 transition-colors ${i % 2 === 0 ? 'md:text-right' : 'md:text-left'}`}>
+                                            <div className={`mb-4 inline-flex items-center justify-center w-12 h-12 rounded-xl bg-white/5 border border-white/10 ${i % 2 === 0 ? 'md:ml-auto' : ''}`}>
+                                                {step.icon}
+                                            </div>
+                                            <h3 className="text-xl font-bold text-white mb-2">{step.title}</h3>
+                                            <p className="text-muted-foreground">{step.desc}</p>
+                                        </div>
                                     </div>
-                                    <h3 className="text-xl font-bold text-white mb-2">{step.title}</h3>
-                                    <p className="text-muted-foreground">{step.desc}</p>
+
+                                    {/* Spacer for opposite side */}
+                                    <div className="hidden md:block flex-1" />
                                 </div>
-                            </div>
-                        ))}
+                            ))}
+                        </div>
                     </div>
 
                     <div className="mt-20 text-center">
