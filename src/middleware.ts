@@ -41,7 +41,19 @@ export async function middleware(request: NextRequest) {
 
     // Refresh session if expired - required for Server Components
     // https://supabase.com/docs/guides/auth/server-side/nextjs
-    await supabase.auth.getUser()
+    const {
+        data: { user },
+    } = await supabase.auth.getUser()
+
+    // Protected Routes Logic
+    const protectedRoutes = ['/campaigns', '/creators', '/brand', '/admin'];
+    const isProtectedRoute = protectedRoutes.some(path => request.nextUrl.pathname.startsWith(path));
+
+    if (isProtectedRoute && !user) {
+        const redirectUrl = new URL('/login', request.url);
+        // Clean redirect - user can just log in
+        return NextResponse.redirect(redirectUrl);
+    }
 
     return supabaseResponse
 }

@@ -35,17 +35,23 @@ export default function NavbarClient({ user, role }: { user: User | null, role: 
                 </Link>
 
                 <div className="hidden md:flex items-center gap-6">
-                    {role === 'brand' && (
+                    {user && role === 'brand' && (
                         <Link href="/brand/dashboard" className="text-sm font-bold text-primary hover:text-white transition-colors">
                             Brand Dashboard
                         </Link>
                     )}
-                    <Link href="/campaigns" className="text-sm font-medium text-muted-foreground hover:text-primary transition-colors">
-                        Campaigns
-                    </Link>
-                    <Link href="/creators" className="text-sm font-medium text-muted-foreground hover:text-primary transition-colors">
-                        Creators
-                    </Link>
+
+                    {user ? (
+                        <>
+                            <Link href="/campaigns" className="text-sm font-medium text-muted-foreground hover:text-primary transition-colors">
+                                Campaigns
+                            </Link>
+                            <Link href="/creators" className="text-sm font-medium text-muted-foreground hover:text-primary transition-colors">
+                                Creators
+                            </Link>
+                        </>
+                    ) : null}
+
                     <Link href="/how-it-works" className="text-sm font-medium text-muted-foreground hover:text-primary transition-colors">
                         How it Works
                     </Link>
@@ -92,37 +98,43 @@ export default function NavbarClient({ user, role }: { user: User | null, role: 
             {isOpen && (
                 <div className="md:hidden border-t border-white/10 bg-background">
                     <div className="space-y-1 px-4 py-6">
-                        <Link href="/campaigns" className="block px-3 py-2 text-base font-medium text-muted-foreground hover:text-primary">
-                            Campaigns
-                        </Link>
-                        <Link href="/creators" className="block px-3 py-2 text-base font-medium text-muted-foreground hover:text-primary">
-                            Creators
-                        </Link>
-                        <Link href="/how-it-works" className="block px-3 py-2 text-base font-medium text-muted-foreground hover:text-primary">
-                            How it Works
-                        </Link>
-                        <div className="mt-6 flex flex-col gap-4">
+                        <div className="space-y-1 px-4 py-6">
                             {user ? (
-                                <button
-                                    onClick={handleSignOut}
-                                    className="w-full rounded-lg border border-input bg-transparent px-4 py-2 text-sm font-medium hover:bg-accent hover:text-accent-foreground"
-                                >
-                                    Sign Out
-                                </button>
-                            ) : (
                                 <>
-                                    <Link href="/login" className="block w-full text-center rounded-lg border border-input bg-transparent px-4 py-2 text-sm font-medium hover:bg-accent hover:text-accent-foreground">
-                                        Sign In
+                                    <Link href="/campaigns" className="block px-3 py-2 text-base font-medium text-muted-foreground hover:text-primary">
+                                        Campaigns
                                     </Link>
-                                    <Link href="/signup" className="block w-full text-center rounded-lg bg-primary px-4 py-2 text-sm font-medium text-white hover:bg-primary/90">
-                                        Get Started
+                                    <Link href="/creators" className="block px-3 py-2 text-base font-medium text-muted-foreground hover:text-primary">
+                                        Creators
                                     </Link>
                                 </>
-                            )}
+                            ) : null}
+
+                            <Link href="/how-it-works" className="block px-3 py-2 text-base font-medium text-muted-foreground hover:text-primary">
+                                How it Works
+                            </Link>
+                            <div className="mt-6 flex flex-col gap-4">
+                                {user ? (
+                                    <button
+                                        onClick={handleSignOut}
+                                        className="w-full rounded-lg border border-input bg-transparent px-4 py-2 text-sm font-medium hover:bg-accent hover:text-accent-foreground"
+                                    >
+                                        Sign Out
+                                    </button>
+                                ) : (
+                                    <>
+                                        <Link href="/login" className="block w-full text-center rounded-lg border border-input bg-transparent px-4 py-2 text-sm font-medium hover:bg-accent hover:text-accent-foreground">
+                                            Sign In
+                                        </Link>
+                                        <Link href="/signup" className="block w-full text-center rounded-lg bg-primary px-4 py-2 text-sm font-medium text-white hover:bg-primary/90">
+                                            Get Started
+                                        </Link>
+                                    </>
+                                )}
+                            </div>
                         </div>
                     </div>
-                </div>
             )}
-        </nav>
-    );
+                </nav>
+            );
 }
