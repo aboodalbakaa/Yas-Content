@@ -1,0 +1,116 @@
+'use client';
+
+import Link from 'next/link';
+import { Menu, X, User as UserIcon } from 'lucide-react';
+import { useState } from 'react';
+import { User } from '@supabase/supabase-js';
+import { createClient } from '@/utils/supabase/client';
+import { useRouter } from 'next/navigation';
+
+export default function NavbarClient({ user }: { user: User | null }) {
+    const [isOpen, setIsOpen] = useState(false);
+    const supabase = createClient();
+    const router = useRouter();
+
+    const handleSignOut = async () => {
+        await supabase.auth.signOut();
+        router.refresh();
+    };
+
+    return (
+        <nav className="fixed top-0 z-50 w-full border-b border-white/10 bg-background/50 backdrop-blur-xl">
+            <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
+                <Link href="/" className="flex items-center gap-2">
+                    <div className="h-8 w-8 rounded-lg bg-primary flex items-center justify-center">
+                        <span className="text-lg font-bold text-white">Y</span>
+                    </div>
+                    <span className="text-xl font-bold tracking-tight">Yas Content</span>
+                </Link>
+
+                <div className="hidden md:flex items-center gap-6">
+                    <Link href="/campaigns" className="text-sm font-medium text-muted-foreground hover:text-primary transition-colors">
+                        Campaigns
+                    </Link>
+                    <Link href="#" className="text-sm font-medium text-muted-foreground hover:text-primary transition-colors">
+                        Creators
+                    </Link>
+                    <Link href="#" className="text-sm font-medium text-muted-foreground hover:text-primary transition-colors">
+                        How it Works
+                    </Link>
+                </div>
+
+                <div className="hidden md:flex items-center gap-4">
+                    {user ? (
+                        <>
+                            <div className="flex items-center gap-2 text-sm text-foreground">
+                                <UserIcon className="h-4 w-4" />
+                                <span className="hidden lg:inline-block">{user.email}</span>
+                            </div>
+                            <button
+                                onClick={handleSignOut}
+                                className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors"
+                            >
+                                Sign Out
+                            </button>
+                        </>
+                    ) : (
+                        <>
+                            <Link href="/login" className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors">
+                                Sign In
+                            </Link>
+                            <Link href="/signup" className="rounded-full bg-primary px-4 py-2 text-sm font-medium text-white hover:bg-primary/90 transition-colors shadow-lg shadow-primary/25">
+                                Get Started
+                            </Link>
+                        </>
+                    )}
+                </div>
+
+                {/* Mobile menu button */}
+                <div className="md:hidden">
+                    <button
+                        onClick={() => setIsOpen(!isOpen)}
+                        className="p-2 text-muted-foreground hover:text-foreground"
+                    >
+                        {isOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
+                    </button>
+                </div>
+            </div>
+
+            {/* Mobile menu */}
+            {isOpen && (
+                <div className="md:hidden border-t border-white/10 bg-background">
+                    <div className="space-y-1 px-4 py-6">
+                        <Link href="/campaigns" className="block px-3 py-2 text-base font-medium text-muted-foreground hover:text-primary">
+                            Campaigns
+                        </Link>
+                        <Link href="#" className="block px-3 py-2 text-base font-medium text-muted-foreground hover:text-primary">
+                            Creators
+                        </Link>
+                        <Link href="#" className="block px-3 py-2 text-base font-medium text-muted-foreground hover:text-primary">
+                            How it Works
+                        </Link>
+                        <div className="mt-6 flex flex-col gap-4">
+                            {user ? (
+                                <button
+                                    onClick={handleSignOut}
+                                    className="w-full rounded-lg border border-input bg-transparent px-4 py-2 text-sm font-medium hover:bg-accent hover:text-accent-foreground"
+                                >
+                                    Sign Out
+                                </button>
+                            ) : (
+                                <>
+                                    <Link href="/login" className="block w-full text-center rounded-lg border border-input bg-transparent px-4 py-2 text-sm font-medium hover:bg-accent hover:text-accent-foreground">
+                                        Sign In
+                                    </Link>
+                                    <Link href="/signup" className="block w-full text-center rounded-lg bg-primary px-4 py-2 text-sm font-medium text-white hover:bg-primary/90">
+                                        Get Started
+                                    </Link>
+                                </>
+                            )}
+                        </div>
+                    </div>
+                </div>
+            )}
+        </nav>
+    );
+}
