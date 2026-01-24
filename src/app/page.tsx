@@ -1,4 +1,5 @@
 import Image from "next/image";
+import Link from 'next/link';
 
 import Navbar from "@/components/navbar";
 
@@ -28,12 +29,12 @@ export default function Home() {
             </p>
 
             <div className="mt-4 flex flex-col gap-4 sm:flex-row">
-              <button className="rounded-full bg-primary px-8 py-3 text-lg font-medium text-white hover:bg-primary/90 transition-all shadow-lg shadow-primary/25 hover:shadow-primary/40">
+              <Link href="/brand/create" className="rounded-full bg-primary px-8 py-3 text-lg font-medium text-white hover:bg-primary/90 transition-all shadow-lg shadow-primary/25 hover:shadow-primary/40 text-center">
                 Start a Campaign
-              </button>
-              <button className="rounded-full border border-white/10 bg-white/5 px-8 py-3 text-lg font-medium text-white hover:bg-white/10 transition-all backdrop-blur-sm">
+              </Link>
+              <Link href="/signup?role=creator" className="rounded-full border border-white/10 bg-white/5 px-8 py-3 text-lg font-medium text-white hover:bg-white/10 transition-all backdrop-blur-sm text-center">
                 Join as Creator
-              </button>
+              </Link>
             </div>
           </div>
         </section>
