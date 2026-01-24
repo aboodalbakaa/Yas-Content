@@ -23,6 +23,11 @@ const nextConfig: NextConfig = {
         hostname: 'edtexszfjbuyblximypo.supabase.co',
         port: '',
       },
+      {
+        protocol: 'https',
+        hostname: 'cdn.prod.website-files.com',
+        port: '',
+      },
     ],
   },
 };

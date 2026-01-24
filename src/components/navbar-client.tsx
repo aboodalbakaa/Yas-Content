@@ -1,11 +1,6 @@
-'use client';
+import Image from 'next/image';
 
-import Link from 'next/link';
-import { Menu, X, User as UserIcon } from 'lucide-react';
-import { useState } from 'react';
-import { User } from '@supabase/supabase-js';
-import { createClient } from '@/utils/supabase/client';
-import { useRouter } from 'next/navigation';
+// ... imports
 
 export default function NavbarClient({ user, role }: { user: User | null, role: string | null }) {
     const [isOpen, setIsOpen] = useState(false);
@@ -18,13 +13,18 @@ export default function NavbarClient({ user, role }: { user: User | null, role: 
     };
 
     return (
-        <nav className="fixed top-0 z-50 w-full border-b border-white/10 bg-background/50 backdrop-blur-xl">
+        <nav className="fixed top-0 z-50 w-full border-b border-white/10 bg-[#0C0C0C]/80 backdrop-blur-xl">
             <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
                 <Link href="/" className="flex items-center gap-2">
-                    <div className="h-8 w-8 rounded-lg bg-primary flex items-center justify-center">
-                        <span className="text-lg font-bold text-white">Y</span>
+                    <div className="relative h-8 w-24">
+                        <Image
+                            src="https://cdn.prod.website-files.com/68326d63cb787ed246b586d0/683520049967589be80eaf20_YAS!Marketing.png"
+                            alt="Yas Marketing"
+                            fill
+                            className="object-contain"
+                            priority
+                        />
                     </div>
-                    <span className="text-xl font-bold tracking-tight">Yas Content</span>
                 </Link>
 
                 <div className="hidden md:flex items-center gap-6">

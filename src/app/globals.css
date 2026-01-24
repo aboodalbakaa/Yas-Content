@@ -47,13 +47,6 @@
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #0c0c0c;
-    /* Yas Rich Black */
-    --foreground: #fdfdfd;
-    --card: #1d1d1d;
-    /* Dark Grey Surface */
-    --card-foreground: #fdfdfd;
-    --popover: #1d1d1d;
     --popover-foreground: #fdfdfd;
     --primary: #3898ec;
     /* Yas Marketing Blue */
