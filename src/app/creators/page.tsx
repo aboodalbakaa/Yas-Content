@@ -1,13 +1,17 @@
+import { createClient } from '@/utils/supabase/server';
 import Navbar from '@/components/navbar';
 import Link from 'next/link';
+import Image from 'next/image';
 
-export default function CreatorsPage() {
-    const creators = [
-        { name: "Sarah J.", handle: "@sarah.content", niche: "Lifestyle & Beauty", img: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&q=80&w=200&h=200" },
-        { name: "Mike T.", handle: "@techmike", niche: "Tech Reviews", img: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&q=80&w=200&h=200" },
-        { name: "Jessica L.", handle: "@jess.fitt", niche: "Fitness", img: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&q=80&w=200&h=200" },
-        { name: "David R.", handle: "@chef.dave", niche: "Food & Cooking", img: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&q=80&w=200&h=200" },
-    ];
+export default async function CreatorsPage() {
+    const supabase = await createClient();
+
+    // Fetch creators (profiles that have updated their avatar or bio)
+    const { data: creators } = await supabase
+        .from('profiles')
+        .select('*')
+        //.not('avatar_url', 'is', null) // Commented out to ensure user sees themselves even if no avatar yet
+        .limit(12);
 
     return (
         <>
@@ -22,24 +26,31 @@ export default function CreatorsPage() {
                     </div>
 
                     <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-8">
-                        {creators.map((c, i) => (
-                            <div key={i} className="group relative overflow-hidden rounded-2xl bg-card border border-white/10 hover:border-primary/50 transition-all duration-300">
-                                <div className="aspect-square w-full overflow-hidden">
-                                    <img
-                                        src={c.img}
-                                        alt={c.name}
-                                        className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-                                    />
-                                </div>
-                                <div className="p-4 relative z-10 bg-gradient-to-t from-black/90 to-transparent -mt-12 pt-12">
-                                    <h3 className="text-lg font-bold text-white">{c.name}</h3>
-                                    <p className="text-sm text-primary mb-1">{c.handle}</p>
-                                    <span className="inline-block px-2 py-0.5 rounded-full bg-white/10 text-xs text-muted-foreground border border-white/10">
-                                        {c.niche}
-                                    </span>
-                                </div>
+                        {creators && creators.length > 0 ? (
+                            creators.map((c) => (
+                                <Link key={c.id} href={`/creators/${c.id}`} className="group relative overflow-hidden rounded-2xl bg-card border border-white/10 hover:border-primary/50 transition-all duration-300">
+                                    <div className="aspect-square w-full overflow-hidden bg-white/5 relative">
+                                        <Image
+                                            src={c.avatar_url || "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&q=80&w=200&h=200"}
+                                            alt={c.full_name || 'Creator'}
+                                            fill
+                                            className="object-cover transition-transform duration-500 group-hover:scale-105"
+                                        />
+                                    </div>
+                                    <div className="p-4 relative z-10 bg-gradient-to-t from-black/90 to-transparent -mt-12 pt-12">
+                                        <h3 className="text-lg font-bold text-white truncate">{c.full_name || c.username || 'Creator'}</h3>
+                                        <p className="text-sm text-primary mb-1">@{c.username || 'user'}</p>
+                                        <span className="inline-block px-2 py-0.5 rounded-full bg-white/10 text-xs text-muted-foreground border border-white/10">
+                                            UGC Creator
+                                        </span>
+                                    </div>
+                                </Link>
+                            ))
+                        ) : (
+                            <div className="col-span-full text-center py-12">
+                                <p className="text-muted-foreground">No creators found yet. Be the first!</p>
                             </div>
-                        ))}
+                        )}
                     </div>
 
                     <div className="mt-16 text-center">
