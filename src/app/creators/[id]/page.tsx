@@ -4,6 +4,7 @@ import Image from 'next/image';
 import { notFound, redirect } from 'next/navigation';
 import { Instagram, Globe, Mail, MapPin } from 'lucide-react';
 import Link from 'next/link';
+import PortfolioGrid from '@/components/portfolio-grid';
 
 export default async function CreatorProfile({ params }: { params: Promise<{ id: string }> }) {
     const { id } = await params;
@@ -121,25 +122,7 @@ export default async function CreatorProfile({ params }: { params: Promise<{ id:
                         </div>
 
                         {portfolio.length > 0 ? (
-                            <div className="grid grid-cols-3 gap-1 md:gap-8">
-                                {portfolio.map((item: any, i: number) => (
-                                    <div key={i} className="aspect-square relative group bg-card cursor-pointer overflow-hidden">
-                                        {/* Overlay */}
-                                        <div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity z-10 flex items-center justify-center text-white font-bold gap-4">
-                                            <span className="flex items-center gap-1"><span className="text-lg">♥</span> 154</span>
-                                            <span className="flex items-center gap-1"><span className="text-lg">💬</span> 21</span>
-                                        </div>
-
-                                        {item.thumbnail || item.url ? (
-                                            <img src={item.thumbnail || item.url} alt="Portfolio" className="object-cover w-full h-full" />
-                                        ) : (
-                                            <div className="w-full h-full flex items-center justify-center bg-white/5">
-                                                <span className="text-xs text-muted-foreground">No Media</span>
-                                            </div>
-                                        )}
-                                    </div>
-                                ))}
-                            </div>
+                            <PortfolioGrid items={portfolio} />
                         ) : (
                             // Empty State
                             <div className="py-20 text-center border border-dashed border-white/10 rounded-xl bg-white/5">

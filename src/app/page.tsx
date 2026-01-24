@@ -1,9 +1,18 @@
-import Image from "next/image";
 import Link from 'next/link';
-
 import Navbar from "@/components/navbar";
+import { createClient } from "@/utils/supabase/server";
+import { ArrowRight } from "lucide-react";
 
-export default function Home() {
+export default async function Home() {
+  const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+
+  let role = null;
+  if (user) {
+    const { data: profile } = await supabase.from('profiles').select('role').eq('id', user.id).single();
+    role = profile?.role;
+  }
+
   return (
     <>
       <Navbar />
@@ -28,13 +37,25 @@ export default function Home() {
               The all-in-one platform for authentic brand storytelling.
             </p>
 
-            <div className="mt-4 flex flex-col gap-4 sm:flex-row">
-              <Link href="/brand/create" className="rounded-full bg-primary px-8 py-3 text-lg font-medium text-white hover:bg-primary/90 transition-all shadow-lg shadow-primary/25 hover:shadow-primary/40 text-center">
-                Start a Campaign
-              </Link>
-              <Link href="/signup?role=creator" className="rounded-full border border-white/10 bg-white/5 px-8 py-3 text-lg font-medium text-white hover:bg-white/10 transition-all backdrop-blur-sm text-center">
-                Join as Creator
-              </Link>
+            <div className="mt-8 flex flex-col gap-4 sm:flex-row">
+              {!user ? (
+                <>
+                  <Link href="/signup?role=brand" className="rounded-full bg-primary px-8 py-3 text-lg font-medium text-white hover:bg-primary/90 transition-all shadow-lg shadow-primary/25 hover:shadow-primary/40 text-center flex items-center justify-center gap-2">
+                    Hire Creators <ArrowRight className="w-5 h-5" />
+                  </Link>
+                  <Link href="/signup?role=creator" className="rounded-full border border-white/10 bg-white/5 px-8 py-3 text-lg font-medium text-white hover:bg-white/10 transition-all backdrop-blur-sm text-center">
+                    Join as Creator
+                  </Link>
+                </>
+              ) : role === 'brand' ? (
+                <Link href="/brand/dashboard" className="rounded-full bg-primary px-8 py-3 text-lg font-medium text-white hover:bg-primary/90 transition-all shadow-lg shadow-primary/25 hover:shadow-primary/40 text-center flex items-center justify-center gap-2">
+                  Go to Dashboard <ArrowRight className="w-5 h-5" />
+                </Link>
+              ) : (
+                <Link href={`/creators/${user.id}`} className="rounded-full bg-primary px-8 py-3 text-lg font-medium text-white hover:bg-primary/90 transition-all shadow-lg shadow-primary/25 hover:shadow-primary/40 text-center flex items-center justify-center gap-2">
+                  My Profile <ArrowRight className="w-5 h-5" />
+                </Link>
+              )}
             </div>
           </div>
         </section>

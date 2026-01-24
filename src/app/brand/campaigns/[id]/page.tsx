@@ -1,74 +1,66 @@
-'use client';
-
-import { createClient } from '@/utils/supabase/client';
-import { useEffect, useState } from 'react';
-import NavbarClient from '@/components/navbar-client';
+import { createClient } from '@/utils/supabase/server';
+import { redirect } from 'next/navigation';
 import Link from 'next/link';
-import { ArrowLeft, Check, X } from 'lucide-react';
-import { useParams } from 'next/navigation';
+import Image from 'next/image';
+import { ArrowLeft, CheckCircle2, XCircle, Clock, ExternalLink, Calendar, DollarSign, MessageSquare } from 'lucide-react';
+import NavbarClient from '@/components/navbar-client';
+import ApplicationStatusBadge from './application-status-badge'; // We'll create this small client component for interactivity
 
-export default function ManageCampaignPage() {
-    const params = useParams();
-    const id = params?.id as string;
-    const supabase = createClient();
+export default async function ManageCampaignPage({ params }: { params: Promise<{ id: string }> }) {
+    const { id } = await params;
+    const supabase = await createClient();
 
-    const [campaign, setCampaign] = useState<any>(null);
-    const [applications, setApplications] = useState<any[]>([]);
-    const [loading, setLoading] = useState(true);
+    const { data: { user } } = await supabase.auth.getUser();
 
-    const fetchData = async () => {
-        if (!id) return;
-        setLoading(true);
+    if (!user) {
+        redirect('/login');
+    }
 
-        const { data: campaignData, error: campError } = await supabase
-            .from('campaigns')
-            .select('*')
-            .eq('id', id)
-            .single();
+    // specific role check
+    const { data: profile } = await supabase
+        .from('profiles')
+        .select('*')
+        .eq('id', user.id)
+        .single();
 
-        if (campError) {
-            alert('Error fetching campaign');
-            setLoading(false);
-            return;
-        }
-        setCampaign(campaignData);
+    if (!profile || profile.role !== 'brand') {
+        redirect('/');
+    }
 
-        const { data: appsData, error: appsError } = await supabase
-            .from('applications')
-            .select('*, profiles:user_id(email, full_name)') // We need to check if profiles table has full_name usage or not
-            .eq('campaign_id', id)
-            .order('created_at', { ascending: false });
+    // Fetch Campaign Details
+    const { data: campaign } = await supabase
+        .from('campaigns')
+        .select('*')
+        .eq('id', id)
+        .single();
 
-        // Note: If RLS prevents seeing profiles, we might need to adjust policies.
-        // For now assuming public profiles or brands can read basic profile info.
-        setApplications(appsData || []);
-        setLoading(false);
-    };
+    if (!campaign) {
+        return <div>Campaign not found</div>;
+    }
 
-    useEffect(() => {
-        fetchData();
-    }, [id]);
+    if (campaign.user_id !== user.id) {
+        return <div>Unauthorized</div>;
+    }
 
-    const updateStatus = async (appId: string, status: string) => {
-        const { error } = await supabase
-            .from('applications')
-            .update({ status })
-            .eq('id', appId);
-
-        if (error) {
-            alert('Error updating status: ' + error.message);
-        } else {
-            // Optimistic update
-            setApplications(prev => prev.map(a => a.id === appId ? { ...a, status } : a));
-        }
-    };
-
-    if (loading) return <div className="min-h-screen bg-background pt-24 text-center text-white">Loading...</div>;
-    if (!campaign) return <div className="min-h-screen bg-background pt-24 text-center text-white">Campaign not found</div>;
+    // Fetch Applications
+    const { data: applications } = await supabase
+        .from('applications')
+        .select(`
+            *,
+            profiles:user_id (
+                id,
+                full_name,
+                username,
+                avatar_url,
+                social_links
+            )
+        `)
+        .eq('campaign_id', id)
+        .order('created_at', { ascending: false });
 
     return (
         <>
-            <NavbarClient user={null} role="brand" />
+            <NavbarClient user={user} role="brand" />
             <main className="min-h-screen bg-background pt-24 pb-12">
                 <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
                     <Link href="/brand/dashboard" className="mb-6 inline-flex items-center text-sm text-muted-foreground hover:text-white">
@@ -76,80 +68,93 @@ export default function ManageCampaignPage() {
                         Back to Dashboard
                     </Link>
 
-                    <div className="flex flex-col md:flex-row md:items-center justify-between mb-8 gap-4">
-                        <div>
-                            <span className="text-sm font-medium text-primary mb-1 block">Managing Campaign</span>
-                            <h1 className="text-3xl font-bold text-white">{campaign.title}</h1>
+                    {/* Campaign Header */}
+                    <div className="bg-card border border-white/10 rounded-2xl p-8 mb-8 flex flex-col md:flex-row gap-8">
+                        <div className="relative w-full md:w-64 aspect-video rounded-xl overflow-hidden shrink-0">
+                            <Image
+                                src={campaign.image_url || 'https://images.unsplash.com/photo-1557804506-669a67965ba0?w=800&q=80'}
+                                alt={campaign.title}
+                                fill
+                                className="object-cover"
+                            />
                         </div>
-                        <div className="flex gap-4">
-                            <div className="px-4 py-2 rounded-lg bg-white/5 border border-white/10 text-center">
-                                <p className="text-xs text-muted-foreground uppercase">Platform</p>
-                                <p className="font-semibold text-white">{campaign.platform || 'N/A'}</p>
-                            </div>
-                            <div className="px-4 py-2 rounded-lg bg-white/5 border border-white/10 text-center">
-                                <p className="text-xs text-muted-foreground uppercase">Type</p>
-                                <p className="font-semibold text-white">{campaign.content_type || 'N/A'}</p>
-                            </div>
-                            <div className="px-4 py-2 rounded-lg bg-white/5 border border-white/10 text-center">
-                                <p className="text-xs text-muted-foreground uppercase">Budget</p>
-                                <p className="font-semibold text-white">{campaign.budget}</p>
-                            </div>
-                            <div className="px-4 py-2 rounded-lg bg-white/5 border border-white/10 text-center">
-                                <p className="text-xs text-muted-foreground uppercase">Applicants</p>
-                                <p className="font-semibold text-white">{applications.length}</p>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div className="space-y-4">
-                        <h2 className="text-xl font-semibold text-white mb-4">Applications</h2>
-
-                        {applications.length === 0 && (
-                            <div className="p-8 text-center border border-white/10 rounded-xl bg-white/5 text-muted-foreground">
-                                No applications yet.
-                            </div>
-                        )}
-
-                        {applications.map((app) => (
-                            <div key={app.id} className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 rounded-xl border border-white/10 bg-card p-6 shadow-sm">
-                                <div className="flex-1">
-                                    <div className="flex items-center gap-3 mb-2">
-                                        <h3 className="font-semibold text-white">
-                                            {/* @ts-ignore */}
-                                            {app.profiles?.full_name || app.profiles?.email || 'Creator'}
-                                        </h3>
-                                        <span className={`px-2 py-0.5 rounded textxs font-medium border ${app.status === 'approved' ? 'bg-green-500/20 text-green-400 border-green-500/30' :
-                                            app.status === 'rejected' ? 'bg-red-500/20 text-red-400 border-red-500/30' :
-                                                'bg-yellow-500/20 text-yellow-400 border-yellow-500/30'
-                                            }`}>
-                                            {app.status.toUpperCase()}
-                                        </span>
-                                    </div>
-                                    <p className="text-sm text-muted-foreground mb-2">"{app.pitch}"</p>
-                                    <p className="text-xs text-muted-foreground">Proposed Rate: <span className="text-white">{app.rate || 'N/A'}</span></p>
+                        <div className="flex-1">
+                            <div className="flex items-center justify-between mb-4">
+                                <div>
+                                    <h1 className="text-3xl font-bold text-white mb-2">{campaign.title}</h1>
+                                    <p className="text-muted-foreground line-clamp-2">{campaign.description}</p>
                                 </div>
-
-                                {app.status === 'pending' && (
-                                    <div className="flex items-center gap-2 w-full sm:w-auto">
-                                        <button
-                                            onClick={() => updateStatus(app.id, 'rejected')}
-                                            className="flex-1 sm:flex-none flex items-center justify-center gap-2 px-4 py-2 rounded-lg border border-red-500/30 text-red-400 hover:bg-red-500/10 text-sm font-medium transition-colors"
-                                        >
-                                            <X className="h-4 w-4" />
-                                            Reject
-                                        </button>
-                                        <button
-                                            onClick={() => updateStatus(app.id, 'approved')}
-                                            className="flex-1 sm:flex-none flex items-center justify-center gap-2 px-4 py-2 rounded-lg bg-green-600 text-white hover:bg-green-700 text-sm font-medium transition-colors shadow-lg shadow-green-900/20"
-                                        >
-                                            <Check className="h-4 w-4" />
-                                            Accept
-                                        </button>
-                                    </div>
-                                )}
+                                <div className={`px-4 py-2 rounded-full text-sm font-bold border ${campaign.status === 'active'
+                                        ? 'bg-green-500/10 text-green-500 border-green-500/20'
+                                        : 'bg-muted text-muted-foreground border-white/10'
+                                    }`}>
+                                    {campaign.status.toUpperCase()}
+                                </div>
                             </div>
-                        ))}
+
+                            <div className="flex flex-wrap gap-6 text-sm text-muted-foreground pt-4 border-t border-white/10 mt-4">
+                                <div className="flex items-center gap-2">
+                                    <DollarSign className="w-4 h-4 text-primary" />
+                                    <span className="text-white font-medium">${campaign.budget}</span> Budget
+                                </div>
+                                <div className="flex items-center gap-2">
+                                    <Calendar className="w-4 h-4 text-primary" />
+                                    Due <span className="text-white font-medium">{new Date(campaign.deadline).toLocaleDateString()}</span>
+                                </div>
+                                <div className="flex items-center gap-2">
+                                    <MessageSquare className="w-4 h-4 text-primary" />
+                                    <span className="text-white font-medium">{applications?.length || 0}</span> Applications
+                                </div>
+                            </div>
+                        </div>
                     </div>
+
+                    {/* Applications List */}
+                    <h2 className="text-xl font-bold text-white mb-6">Applications</h2>
+
+                    {applications && applications.length > 0 ? (
+                        <div className="space-y-4">
+                            {applications.map((app) => (
+                                <div key={app.id} className="bg-card border border-white/10 rounded-xl p-6 flex flex-col md:flex-row items-center gap-6 hover:border-white/20 transition-colors">
+
+                                    {/* Creator Info */}
+                                    <div className="flex items-center gap-4 min-w-[250px]">
+                                        <div className="relative w-12 h-12 rounded-full overflow-hidden bg-white/10">
+                                            {app.profiles?.avatar_url && (
+                                                <Image src={app.profiles.avatar_url} alt={app.profiles.username} fill className="object-cover" />
+                                            )}
+                                        </div>
+                                        <div>
+                                            <Link href={`/creators/${app.profiles?.id}`} className="text-white font-bold hover:underline">
+                                                {app.profiles?.full_name || 'Anonymous Creator'}
+                                            </Link>
+                                            <p className="text-sm text-muted-foreground">@{app.profiles?.username}</p>
+                                        </div>
+                                    </div>
+
+                                    {/* Pitch */}
+                                    <div className="flex-1 text-sm bg-white/5 p-4 rounded-lg">
+                                        <p className="text-muted-foreground italic">"{app.pitch}"</p>
+                                        <div className="flex items-center gap-4 mt-2 text-xs text-muted-foreground">
+                                            <span>Proposed Rate: <strong className="text-white">${app.proposed_rate}</strong></span>
+                                            <span>•</span>
+                                            <span>Turnaround: <strong className="text-white">{app.turnaround_time} days</strong></span>
+                                        </div>
+                                    </div>
+
+                                    {/* Action Buttons (Client Component) */}
+                                    <div className="flex flex-col gap-2 min-w-[140px]">
+                                        <ApplicationStatusBadge applicationId={app.id} initialStatus={app.status} />
+                                    </div>
+
+                                </div>
+                            ))}
+                        </div>
+                    ) : (
+                        <div className="text-center py-12 rounded-2xl border border-dashed border-white/10 bg-white/5 text-muted-foreground">
+                            No applications yet.
+                        </div>
+                    )}
                 </div>
             </main>
         </>
