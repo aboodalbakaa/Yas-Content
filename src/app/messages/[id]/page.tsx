@@ -27,7 +27,8 @@ export default async function ConversationPage({ params }: { params: Promise<{ i
         .single();
 
     const otherParticipant = conversation?.conversation_participants.find((p: any) => p.user_id !== user.id);
-    const otherName = otherParticipant?.profiles?.full_name || otherParticipant?.profiles?.username || 'User';
+    const profile = Array.isArray(otherParticipant?.profiles) ? otherParticipant?.profiles[0] : otherParticipant?.profiles;
+    const otherName = profile?.full_name || profile?.username || 'User';
 
     // Fetch messages
     const { data: messages } = await supabase
