@@ -113,16 +113,18 @@ export default function NavbarClient({ user, role }: { user: User | null, role: 
                     </Link>
                     <div className="mt-6 flex flex-col gap-4">
                         {user ? (
-                            <Link href={`/creators/${user.id}`} className="block px-3 py-2 text-base font-medium text-muted-foreground hover:text-primary">
-                                My Profile
-                            </Link>
+                            <>
+                                <Link href={`/creators/${user.id}`} className="block px-3 py-2 text-base font-medium text-muted-foreground hover:text-primary">
+                                    My Profile
+                                </Link>
 
-                            <button
-                                onClick={handleSignOut}
-                                className="w-full rounded-lg border border-input bg-transparent px-4 py-2 text-sm font-medium hover:bg-accent hover:text-accent-foreground"
-                            >
-                                Sign Out
-                            </button>
+                                <button
+                                    onClick={handleSignOut}
+                                    className="w-full rounded-lg border border-input bg-transparent px-4 py-2 text-sm font-medium hover:bg-accent hover:text-accent-foreground"
+                                >
+                                    Sign Out
+                                </button>
+                            </>
                         ) : (
                             <>
                                 <Link href="/login" className="block w-full text-center rounded-lg border border-input bg-transparent px-4 py-2 text-sm font-medium hover:bg-accent hover:text-accent-foreground">
