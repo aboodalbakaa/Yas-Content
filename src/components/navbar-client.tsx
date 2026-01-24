@@ -1,6 +1,11 @@
 import Image from 'next/image';
 
-// ... imports
+import { User } from '@supabase/supabase-js';
+import { createClient } from '@/utils/supabase/client';
+import { useRouter } from 'next/navigation';
+import { useState } from 'react';
+import Link from 'next/link';
+import { Menu, X, User as UserIcon } from 'lucide-react';
 
 export default function NavbarClient({ user, role }: { user: User | null, role: string | null }) {
     const [isOpen, setIsOpen] = useState(false);
