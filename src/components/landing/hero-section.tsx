@@ -1,7 +1,7 @@
 'use client';
 
-import { motion, useScroll, useTransform, useSpring, useMotionValue, useMotionTemplate } from 'framer-motion';
-import { MouseEvent } from 'react';
+import { motion, useScroll, useTransform, useSpring, useMotionValue, useMotionTemplate, useInView } from 'framer-motion';
+import { MouseEvent, useRef, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { ArrowRight, Play } from 'lucide-react';
 
@@ -24,7 +24,7 @@ export default function HeroSection({ user, role }: { user: any, role: any }) {
             <div className="absolute inset-0 z-0">
                 <div className="absolute inset-0 bg-[linear-gradient(to_right,#8080800a_1px,transparent_1px),linear-gradient(to_bottom,#8080800a_1px,transparent_1px)] bg-[size:14px_24px]" />
                 <motion.div
-                    className="pointer-events-none absolute -inset-px opacity-0 transition-opacity duration-300 group-hover:opacity-100"
+                    className="pointer-events-none absolute -inset-px transition-opacity duration-300 opacity-100"
                     style={{
                         background: useMotionTemplate`
                             radial-gradient(
@@ -120,9 +120,9 @@ export default function HeroSection({ user, role }: { user: any, role: any }) {
                     transition={{ duration: 1, delay: 0.5 }}
                     className="mt-16 grid grid-cols-3 gap-8 md:gap-16 border-t border-white/5 pt-8"
                 >
-                    <StatBox number="1.2k+" label="Creators" />
-                    <StatBox number="$50k+" label="Paid Out" />
-                    <StatBox number="98%" label="Satisfaction" />
+                    <StatBox value={1200} suffix="+" label="Creators" />
+                    <StatBox value={50000} prefix="$" suffix="+" label="Paid Out" />
+                    <StatBox value={98} suffix="%" label="Satisfaction" />
                 </motion.div>
             </div>
         </section>
@@ -148,11 +148,36 @@ function FloatingShape({ className, delay }: { className: string, delay: number 
     );
 }
 
-function StatBox({ number, label }: { number: string, label: string }) {
+function StatBox({ value, label, prefix = "", suffix = "" }: { value: number, label: string, prefix?: string, suffix?: string }) {
+    const ref = useRef(null);
+    const isInView = useInView(ref, { once: true });
+    const springValue = useSpring(0, { duration: 2000 });
+    const [displayValue, setDisplayValue] = useState("0");
+
+    useEffect(() => {
+        if (isInView) {
+            springValue.set(value);
+        }
+    }, [isInView, value, springValue]);
+
+    useEffect(() => {
+        return springValue.on("change", (latest) => {
+            if (value > 1000 && value < 1000000 && prefix !== "$") {
+                // Format 1.2k for creators
+                setDisplayValue((latest / 1000).toFixed(1) + "k");
+            } else if (prefix === "$") {
+                // Format $50k
+                setDisplayValue((latest / 1000).toFixed(0) + "k");
+            } else {
+                setDisplayValue(Math.floor(latest).toString());
+            }
+        });
+    }, [springValue, value, prefix]);
+
     return (
-        <div className="flex flex-col items-center">
+        <div ref={ref} className="flex flex-col items-center">
             <span className="text-3xl font-bold text-white bg-clip-text text-transparent bg-gradient-to-b from-white to-white/60">
-                {number}
+                {prefix}{displayValue}{suffix}
             </span>
             <span className="text-sm font-medium text-gray-500 uppercase tracking-widest mt-1">
                 {label}
