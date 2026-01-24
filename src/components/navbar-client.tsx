@@ -7,7 +7,7 @@ import { User } from '@supabase/supabase-js';
 import { createClient } from '@/utils/supabase/client';
 import { useRouter } from 'next/navigation';
 
-export default function NavbarClient({ user }: { user: User | null }) {
+export default function NavbarClient({ user, role }: { user: User | null, role: string | null }) {
     const [isOpen, setIsOpen] = useState(false);
     const supabase = createClient();
     const router = useRouter();
@@ -28,6 +28,11 @@ export default function NavbarClient({ user }: { user: User | null }) {
                 </Link>
 
                 <div className="hidden md:flex items-center gap-6">
+                    {role === 'brand' && (
+                        <Link href="/brand/dashboard" className="text-sm font-bold text-primary hover:text-white transition-colors">
+                            Brand Dashboard
+                        </Link>
+                    )}
                     <Link href="/campaigns" className="text-sm font-medium text-muted-foreground hover:text-primary transition-colors">
                         Campaigns
                     </Link>
