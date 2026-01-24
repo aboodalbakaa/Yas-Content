@@ -31,10 +31,9 @@ export default async function MessagesPage() {
     // Filter to only my conversations (since RLS might return others if not strict, but my RLS is strict)
     // Actually, simply filtering by RLS is safer. But I need to filter the *display*.
 
-    // Process conversations to find "the other person"
-    const myConversations = conversations?.filter(c =>
-        c.conversation_participants.some((p: any) => p.user_id === user.id)
-    ).map(convo => {
+    // console.log('Conversations fetched:', JSON.stringify(conversations, null, 2));
+
+    const myConversations = conversations?.map(convo => {
         // Find participant that IS NOT me
         const otherParticipant = convo.conversation_participants.find((p: any) => p.user_id !== user.id);
         const profile = Array.isArray(otherParticipant?.profiles) ? otherParticipant?.profiles[0] : otherParticipant?.profiles;
