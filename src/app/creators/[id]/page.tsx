@@ -33,6 +33,23 @@ export default function CreatorProfile({ params }: { params: Promise<{ id: strin
                 .select('*')
                 .eq('id', id)
                 .single();
+
+            // Fetch real posts with computed likes count
+            // Note: Supabase returns count as an array of objects
+            const { data: realPosts } = await supabase
+                .from('posts')
+                .select('*, post_likes(count)')
+                .eq('user_id', id)
+                .order('created_at', { ascending: false });
+
+            if (data && realPosts) {
+                // Map the ugly Supabase count response to a clean number
+                data.portfolio_items = realPosts.map((p: any) => ({
+                    ...p,
+                    likes_count: p.post_likes?.[0]?.count || 0
+                }));
+            }
+
             setProfile(data);
 
             if (user && data) {
