@@ -8,6 +8,7 @@ import { useRouter } from 'next/navigation';
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { Menu, X, User as UserIcon } from 'lucide-react';
+import NotificationBell from './notification-bell';
 
 export default function NavbarClient({ user, role }: { user: User | null, role: string | null }) {
     const [isOpen, setIsOpen] = useState(false);
@@ -94,6 +95,7 @@ export default function NavbarClient({ user, role }: { user: User | null, role: 
                 <div className="hidden md:flex items-center gap-4">
                     {user ? (
                         <>
+                            <NotificationBell userId={user.id} />
                             <Link href={`/creators/${user.id}`} className="flex items-center gap-2 text-sm text-foreground hover:text-primary transition-colors">
                                 <UserIcon className="h-4 w-4" />
                                 <span className="hidden lg:inline-block font-semibold">{displayName || user.email}</span>
@@ -138,6 +140,9 @@ export default function NavbarClient({ user, role }: { user: User | null, role: 
                             </Link>
                             <Link href="/creators" className="block px-3 py-2 text-base font-medium text-muted-foreground hover:text-primary">
                                 Creators
+                            </Link>
+                            <Link href="/notifications" className="block px-3 py-2 text-base font-medium text-muted-foreground hover:text-primary">
+                                Notifications
                             </Link>
                         </>
                     ) : null}
