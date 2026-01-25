@@ -44,10 +44,10 @@ export default function ApplyModal({ campaignId, campaignTitle, campaignOwnerId,
             // Send Notification to Campaign Owner
             await supabase.from('notifications').insert({
                 user_id: campaignOwnerId,
-                type: 'application_received',
+                type: 'application',
                 title: 'New Application',
-                message: `You have a new application for ${campaignTitle}`,
-                data: { campaign_id: campaignId },
+                content: `You have a new application for ${campaignTitle}`,
+                link: `/dashboard`, // Link to dashboard where they can approve
                 is_read: false
             });
 
