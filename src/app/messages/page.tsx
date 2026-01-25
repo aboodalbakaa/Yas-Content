@@ -75,7 +75,7 @@ export default async function MessagesPage() {
                 avatar: profile.avatar_url
             } : { name: 'Unknown User', avatar: null }
         };
-    });
+    }) || [];
 
     return (
         <>
