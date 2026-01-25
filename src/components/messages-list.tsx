@@ -121,7 +121,7 @@ export default function MessagesList({
                                 </div>
                                 <div className="flex items-center gap-2 ml-2">
                                     <div className="text-xs text-muted-foreground whitespace-nowrap">
-                                        {formatDistanceToNow(new Date(convo.updated_at), { addSuffix: true })}
+                                        {formatDistanceToNow(new Date(convo.updated_at.includes('Z') || convo.updated_at.includes('+') ? convo.updated_at : convo.updated_at + 'Z'), { addSuffix: true })}
                                     </div>
                                     {convo.unreadCount > 0 && (
                                         <div className="bg-red-500 text-white text-[10px] font-bold h-5 min-w-5 flex items-center justify-center px-1.5 rounded-full">
