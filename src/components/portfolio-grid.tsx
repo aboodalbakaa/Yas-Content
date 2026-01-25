@@ -2,10 +2,13 @@
 
 import { useState } from 'react';
 import Image from 'next/image';
-import { X, Heart, MessageCircle, Share2, Globe } from 'lucide-react';
+import { X, Heart, MessageCircle, Share2, Globe, Pencil, Check, Loader2 } from 'lucide-react';
+import { createClient } from '@/utils/supabase/client';
+import { useRouter } from 'next/navigation';
 
 interface PortfolioItem {
     id: string;
+    user_id: string;
     type: 'image' | 'video';
     url: string;
     thumbnail?: string;
@@ -13,8 +16,45 @@ interface PortfolioItem {
     likes_count?: number;
 }
 
-export default function PortfolioGrid({ items }: { items: PortfolioItem[] }) {
+export default function PortfolioGrid({ items, currentUserId }: { items: PortfolioItem[], currentUserId?: string }) {
     const [selectedItem, setSelectedItem] = useState<PortfolioItem | null>(null);
+    const [isEditing, setIsEditing] = useState(false);
+    const [editDescription, setEditDescription] = useState('');
+    const [saving, setSaving] = useState(false);
+
+    const supabase = createClient();
+    const router = useRouter();
+
+    const handleSelect = (item: PortfolioItem) => {
+        setSelectedItem(item);
+        setEditDescription(item.description || '');
+        setIsEditing(false);
+    };
+
+    const handleSaveDescription = async () => {
+        if (!selectedItem) return;
+        try {
+            setSaving(true);
+            const { error } = await supabase
+                .from('posts')
+                .update({ description: editDescription })
+                .eq('id', selectedItem.id);
+
+            if (error) throw error;
+
+            // Update local state immediately
+            setSelectedItem({ ...selectedItem, description: editDescription });
+            setIsEditing(false);
+
+            // Refresh server data
+            router.refresh();
+        } catch (error) {
+            console.error('Failed to update description:', error);
+            alert('Failed to save description');
+        } finally {
+            setSaving(false);
+        }
+    };
 
     return (
         <>
@@ -23,7 +63,7 @@ export default function PortfolioGrid({ items }: { items: PortfolioItem[] }) {
                     <div
                         key={i}
                         className="aspect-square relative group bg-card cursor-pointer overflow-hidden rounded-md"
-                        onClick={() => setSelectedItem(item)}
+                        onClick={() => handleSelect(item)}
                     >
                         {/* Overlay */}
                         <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity z-10 flex items-center justify-center text-white font-bold gap-4 backdrop-blur-sm">
@@ -103,17 +143,53 @@ export default function PortfolioGrid({ items }: { items: PortfolioItem[] }) {
                                 </button>
                             </div>
 
-                            {/* Description Area (No Comments) */}
+                            {/* Description Area */}
                             <div className="flex-1 p-4 overflow-y-auto">
-                                {selectedItem.description && (
-                                    <div className="text-sm text-white mb-4 leading-relaxed">
-                                        <span className="font-semibold block text-primary mb-1">Description</span>
-                                        {selectedItem.description}
+                                <div className="mb-4">
+                                    <div className="flex items-center justify-between mb-2">
+                                        <span className="font-semibold text-primary text-sm">Description</span>
+                                        {currentUserId === selectedItem.user_id && !isEditing && (
+                                            <button
+                                                onClick={() => setIsEditing(true)}
+                                                className="text-xs text-muted-foreground hover:text-white flex items-center gap-1 hover:bg-white/10 px-2 py-1 rounded transition-colors"
+                                            >
+                                                <Pencil className="w-3 h-3" /> Edit
+                                            </button>
+                                        )}
                                     </div>
-                                )}
-                                {!selectedItem.description && (
-                                    <p className="text-sm text-muted-foreground italic">No description provided.</p>
-                                )}
+
+                                    {isEditing ? (
+                                        <div className="space-y-3">
+                                            <textarea
+                                                value={editDescription}
+                                                onChange={(e) => setEditDescription(e.target.value)}
+                                                className="w-full bg-white/5 border border-white/10 rounded-lg p-3 text-white text-sm focus:outline-none focus:border-primary min-h-[100px]"
+                                                placeholder="Enter description..."
+                                            />
+                                            <div className="flex gap-2 justify-end">
+                                                <button
+                                                    onClick={() => setIsEditing(false)}
+                                                    className="px-3 py-1.5 text-xs font-medium text-muted-foreground hover:text-white transition-colors"
+                                                    disabled={saving}
+                                                >
+                                                    Cancel
+                                                </button>
+                                                <button
+                                                    onClick={handleSaveDescription}
+                                                    disabled={saving}
+                                                    className="flex items-center gap-1 px-3 py-1.5 bg-primary text-white text-xs font-bold rounded hover:bg-primary/90 transition-colors"
+                                                >
+                                                    {saving ? <Loader2 className="w-3 h-3 animate-spin" /> : <Check className="w-3 h-3" />}
+                                                    Save
+                                                </button>
+                                            </div>
+                                        </div>
+                                    ) : (
+                                        <div className="text-sm text-white leading-relaxed whitespace-pre-wrap">
+                                            {selectedItem.description || <span className="text-muted-foreground italic">No description provided.</span>}
+                                        </div>
+                                    )}
+                                </div>
                             </div>
 
                             {/* Actions */}
