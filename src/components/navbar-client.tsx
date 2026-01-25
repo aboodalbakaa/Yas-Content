@@ -65,7 +65,8 @@ export default function NavbarClient({ user, role }: { user: User | null, role: 
                 },
                 (payload) => {
                     const newMsg = payload.new as any;
-                    if (newMsg.sender_id !== user.id) {
+                    // Only process messages NOT sent by me
+                    if (user && newMsg.sender_id !== user.id) {
                         setUnreadMessages(prev => prev + 1);
                     }
                 }

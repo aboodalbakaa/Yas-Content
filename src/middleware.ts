@@ -33,7 +33,7 @@ export async function middleware(request: NextRequest) {
     // 2. Rate Limiting (Only for API routes or critical paths)
     // We skip if Redis is not configured (to avoid crashing)
     if (ratelimit && request.nextUrl.pathname.startsWith('/api')) {
-        const ip = request.ip ?? '127.0.0.1';
+        const ip = (request as any).ip ?? request.headers.get('x-forwarded-for') ?? '127.0.0.1';
         const { success, limit, reset, remaining } = await ratelimit.limit(ip);
 
         if (!success) {
