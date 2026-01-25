@@ -149,6 +149,10 @@ export default function CampaignDetailsPage({ params }: { params: Promise<{ id: 
                                                 <div><span className="text-white">Rate:</span> ${existingApplication.rate || 'N/A'}</div>
                                             </div>
                                         </div>
+                                    ) : campaign?.user_id === user?.id ? (
+                                        <div className="w-full rounded-xl bg-primary/10 border border-primary/20 p-4 text-center text-primary font-medium">
+                                            You are the owner of this campaign.
+                                        </div>
                                     ) : (
                                         <button
                                             onClick={() => setIsModalOpen(true)}

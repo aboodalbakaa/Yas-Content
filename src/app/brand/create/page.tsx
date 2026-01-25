@@ -83,6 +83,15 @@ export default function CreateCampaignPage() {
             const { data: { user } } = await supabase.auth.getUser();
             if (!user) throw new Error('Not authenticated');
 
+            // Fetch profile for brand name
+            const { data: profile } = await supabase
+                .from('profiles')
+                .select('full_name, username')
+                .eq('id', user.id)
+                .single();
+
+            const brandName = profile?.full_name || profile?.username || 'Brand';
+
             const { error } = await supabase
                 .from('campaigns')
                 .insert({
@@ -95,6 +104,7 @@ export default function CreateCampaignPage() {
                     content_type: formData.content_type,
                     requirements: formData.requirements,
                     user_id: user.id,
+                    brand_name: brandName,
                     status: 'active'
                 });
 

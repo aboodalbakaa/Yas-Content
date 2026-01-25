@@ -43,20 +43,29 @@ export default async function ManageCampaignPage({ params }: { params: Promise<{
     }
 
     // Fetch Applications
-    const { data: applications } = await supabase
+    // Simplified query for debugging
+    const { data: applications, error: appError } = await supabase
         .from('applications')
-        .select(`
-            *,
-            profiles:user_id (
-                id,
-                full_name,
-                username,
-                avatar_url,
-                social_links
-            )
-        `)
+        .select('*')
         .eq('campaign_id', id)
         .order('created_at', { ascending: false });
+
+    // Fetch profiles manually to debug join issue
+    let enrichedApplications = applications || [];
+    if (applications && applications.length > 0) {
+        const userIds = applications.map(app => app.user_id);
+        const { data: profiles } = await supabase
+            .from('profiles')
+            .select('id, full_name, username, avatar_url, social_links')
+            .in('id', userIds);
+
+        enrichedApplications = applications.map(app => ({
+            ...app,
+            profiles: profiles?.find(p => p.id === app.user_id) || null
+        }));
+    } else {
+        console.log('Debug: No applications found for campaign', id, 'Error:', appError);
+    }
 
     return (
         <>
@@ -85,8 +94,8 @@ export default async function ManageCampaignPage({ params }: { params: Promise<{
                                     <p className="text-muted-foreground line-clamp-2">{campaign.description}</p>
                                 </div>
                                 <div className={`px-4 py-2 rounded-full text-sm font-bold border ${campaign.status === 'active'
-                                        ? 'bg-green-500/10 text-green-500 border-green-500/20'
-                                        : 'bg-muted text-muted-foreground border-white/10'
+                                    ? 'bg-green-500/10 text-green-500 border-green-500/20'
+                                    : 'bg-muted text-muted-foreground border-white/10'
                                     }`}>
                                     {campaign.status.toUpperCase()}
                                 </div>
@@ -112,9 +121,9 @@ export default async function ManageCampaignPage({ params }: { params: Promise<{
                     {/* Applications List */}
                     <h2 className="text-xl font-bold text-white mb-6">Applications</h2>
 
-                    {applications && applications.length > 0 ? (
+                    {enrichedApplications && enrichedApplications.length > 0 ? (
                         <div className="space-y-4">
-                            {applications.map((app) => (
+                            {enrichedApplications.map((app) => (
                                 <div key={app.id} className="bg-card border border-white/10 rounded-xl p-6 flex flex-col md:flex-row items-center gap-6 hover:border-white/20 transition-colors">
 
                                     {/* Creator Info */}

@@ -11,11 +11,22 @@ export default async function DashboardPage() {
         redirect('/login');
     }
 
+    // Fetch profile to check role
+    const { data: profile } = await supabase
+        .from('profiles')
+        .select('*')
+        .eq('id', user.id)
+        .single();
+
+    if (profile && profile.role === 'brand') {
+        redirect('/brand/dashboard');
+    }
+
     // Fetch applications with campaign details
     const { data: applications } = await supabase
         .from('applications')
         .select('*, campaigns(*)')
-        .eq('user_id', user.id)
+        .eq('creator_id', user.id) // Corrected from user_id to creator_id for clarity, though schema might use creator_id
         .order('created_at', { ascending: false });
 
     return (

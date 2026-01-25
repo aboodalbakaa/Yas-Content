@@ -167,13 +167,21 @@ export default function EditProfilePage() {
                     <div className="space-y-6">
                         <div className="flex items-center justify-between">
                             <h1 className="text-3xl font-bold text-white">Edit Profile</h1>
-                            <button
-                                onClick={handleSubmit}
-                                disabled={saving || uploading}
-                                className="rounded-full bg-primary px-6 py-2 text-sm font-bold text-white hover:bg-primary/90 transition-all disabled:opacity-50"
-                            >
-                                {saving ? 'Saving...' : 'Save Changes'}
-                            </button>
+                            <div className="flex items-center gap-3">
+                                <Link
+                                    href="/settings"
+                                    className="rounded-full border border-white/10 bg-white/5 px-6 py-2 text-sm font-bold text-white hover:bg-white/10 transition-all"
+                                >
+                                    Account Settings
+                                </Link>
+                                <button
+                                    onClick={handleSubmit}
+                                    disabled={saving || uploading}
+                                    className="rounded-full bg-primary px-6 py-2 text-sm font-bold text-white hover:bg-primary/90 transition-all disabled:opacity-50"
+                                >
+                                    {saving ? 'Saving...' : 'Save Changes'}
+                                </button>
+                            </div>
                         </div>
 
                         {/* Avatar Section */}

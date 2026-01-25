@@ -36,7 +36,7 @@ export default async function CampaignsPage() {
                                 title={campaign.title}
                                 brand_name={campaign.brand_name}
                                 budget={campaign.budget || 'TBD'}
-                                cover_image={campaign.cover_image || 'https://images.unsplash.com/photo-1557804506-669a67965ba0?w=800&q=80'}
+                                cover_image={campaign.image_url || 'https://images.unsplash.com/photo-1557804506-669a67965ba0?w=800&q=80'}
                                 status={campaign.status as any}
                             />
                         ))}

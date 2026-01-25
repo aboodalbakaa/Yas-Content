@@ -9,8 +9,8 @@ interface AuroraBackgroundProps extends React.HTMLProps<HTMLDivElement> {
     showRadialGradient?: boolean;
 }
 
-// Sumerian/Cuneiform-like characters for the "futuristic ancient" vibe
-const GLYPHS = ["ⴰ", "ⴱ", "ⴳ", "ⴷ", "ⴹ", "ⴻ", "ⴼ", "ⴽ", "ⵊ", "ⵍ", "ⵎ", "ⵏ", "ⵥ", "ⵕ", "ⵖ", "ⵜ", "ⵡ", "ⵢ", "ⵣ"];
+// Geometric/Tech characters to avoid language misdetection
+const GLYPHS = ["0", "1", "+", "×", "=", "<", ">", "_", "∆", "∇", "○", "□", "⚡", "◈", "◇"];
 
 export const AuroraBackground = ({
     className,
