@@ -3,8 +3,9 @@
 import { createClient } from '@/utils/supabase/client';
 import { useEffect, useState, useRef } from 'react';
 import { sendMessage } from '@/actions/social';
-import { Send } from 'lucide-react';
+import { Send, User } from 'lucide-react';
 import { useRouter } from 'next/navigation';
+import Image from 'next/image';
 
 interface Message {
     id: string;
@@ -19,13 +20,15 @@ interface ConversationClientProps {
     initialMessages: Message[];
     currentUserId: string;
     otherUserName: string;
+    otherUserAvatar: string | null;
 }
 
 export default function ConversationClient({
     conversationId,
     initialMessages,
     currentUserId,
-    otherUserName
+    otherUserName,
+    otherUserAvatar
 }: ConversationClientProps) {
     const [messages, setMessages] = useState<Message[]>(initialMessages);
     const [input, setInput] = useState('');
@@ -94,9 +97,21 @@ export default function ConversationClient({
     return (
         <div className="flex flex-col h-full">
             {/* Header */}
-            <div className="mb-4 pb-4 border-b border-white/10">
+            <div className="mb-4 pb-4 border-b border-white/10 flex items-center gap-3">
+                <div className="relative w-10 h-10 rounded-full overflow-hidden bg-white/10 flex items-center justify-center border border-white/10">
+                    {otherUserAvatar ? (
+                        <Image
+                            src={otherUserAvatar}
+                            alt={otherUserName}
+                            fill
+                            className="object-cover"
+                        />
+                    ) : (
+                        <User className="w-5 h-5 text-white/50" />
+                    )}
+                </div>
                 <h2 className="text-xl font-bold text-white">
-                    Conversation with <span className="text-primary">{otherUserName}</span>
+                    <span className="text-primary">{otherUserName}</span>
                 </h2>
             </div>
 
@@ -116,8 +131,8 @@ export default function ConversationClient({
                         <div key={msg.id} className={`flex ${isMe ? 'justify-end' : 'justify-start'}`}>
                             <div
                                 className={`max-w-[70%] px-4 py-2 rounded-xl text-sm md:text-base ${isMe
-                                        ? 'bg-primary text-white rounded-br-none'
-                                        : 'bg-white/10 text-white rounded-bl-none'
+                                    ? 'bg-primary text-white rounded-br-none'
+                                    : 'bg-white/10 text-white rounded-bl-none'
                                     }`}
                             >
                                 {msg.content}

@@ -22,16 +22,18 @@ export default async function ConversationPage({ params }: { params: Promise<{ i
 
     const otherParticipant = conversation?.conversation_participants.find((p: any) => p.user_id !== user.id);
     let otherName = 'User';
+    let otherAvatar = null;
 
     if (otherParticipant) {
         const { data: profile } = await supabase
             .from('profiles')
-            .select('full_name, username')
+            .select('full_name, username, avatar_url')
             .eq('id', otherParticipant.user_id)
             .single();
 
         if (profile) {
             otherName = profile.full_name || profile.username || 'User';
+            otherAvatar = profile.avatar_url;
         }
     }
 
@@ -52,6 +54,7 @@ export default async function ConversationPage({ params }: { params: Promise<{ i
                         initialMessages={messages || []}
                         currentUserId={user.id}
                         otherUserName={otherName}
+                        otherUserAvatar={otherAvatar}
                     />
                 </div>
             </main>
