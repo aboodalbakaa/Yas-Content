@@ -68,33 +68,37 @@ export const AuroraBackground = ({
                     )}
                 ></div>
 
-                {/* Floating Glyphs (Sumerian Style) */}
-                <div className="absolute inset-0 z-0 opacity-10">
-                    {GLYPHS.map((glyph, i) => (
+                {/* Falling Glyphs (Sumerian Matrix Style) */}
+                <div className="absolute inset-0 z-0 overflow-hidden pointer-events-auto">
+                    {Array.from({ length: 40 }).map((_, i) => (
                         <motion.div
                             key={i}
-                            className="absolute text-white font-mono text-2xl select-none"
+                            className="absolute text-white/20 font-mono text-2xl select-none cursor-pointer hover:text-white hover:opacity-100 transition-colors"
                             initial={{
-                                x: Math.random() * 100 + "%",
-                                y: Math.random() * 100 + "%",
-                                rotate: Math.random() * 360
+                                x: Math.random() * 100 + "vw",
+                                y: -100,
+                                opacity: Math.random() * 0.5 + 0.1,
                             }}
                             animate={{
-                                y: [null, Math.random() * 100 + "%"],
-                                x: [null, Math.random() * 100 + "%"],
-                                rotate: [null, Math.random() * 360]
+                                y: ["-10vh", "110vh"],
                             }}
                             transition={{
-                                duration: Math.random() * 100 + 50,
+                                duration: Math.random() * 10 + 10, // 10-20s fall speed
                                 repeat: Infinity,
-                                ease: "linear"
+                                ease: "linear",
+                                delay: Math.random() * 10, // Random start delay
+                            }}
+                            whileHover={{
+                                scale: 1.5,
+                                textShadow: "0 0 10px rgba(255,255,255,0.8)",
+                                opacity: 1
                             }}
                             style={{
-                                left: `${(i * 7) % 100}%`,
-                                top: `${(i * 13) % 100}%`,
+                                left: `${Math.random() * 100}%`,
+                                fontSize: `${Math.random() * 20 + 14}px`, // Varied sizes
                             }}
                         >
-                            {glyph}
+                            {GLYPHS[i % GLYPHS.length]}
                         </motion.div>
                     ))}
                 </div>
