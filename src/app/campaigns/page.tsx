@@ -9,7 +9,7 @@ export default async function CampaignsPage() {
     return (
         <>
             <Navbar />
-            <main className="min-h-screen bg-background pt-24 pb-12">
+            <main className="min-h-screen bg-transparent pt-24 pb-12">
                 <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
                     <div className="mb-8 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
                         <div>

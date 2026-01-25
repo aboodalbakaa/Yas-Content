@@ -21,7 +21,7 @@ export default async function DashboardPage() {
     return (
         <>
             <Navbar />
-            <main className="min-h-screen bg-background pt-24 pb-12">
+            <main className="min-h-screen bg-transparent pt-24 pb-12">
                 <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
                     <h1 className="text-3xl font-bold text-white mb-2">Creator Dashboard</h1>
                     <p className="text-muted-foreground mb-8">Manage your campaign applications.</p>
