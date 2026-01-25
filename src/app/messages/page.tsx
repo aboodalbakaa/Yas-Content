@@ -79,17 +79,13 @@ export default async function MessagesPage() {
 
     return (
         <>
-            return (
-            <>
-                <Navbar />
-                <main className="min-h-screen bg-background pt-24 pb-12">
-                    <div className="mx-auto max-w-4xl px-4">
-                        <h1 className="text-3xl font-bold text-white mb-8">Messages</h1>
-                        <MessagesList initialConversations={myConversations} currentUserId={user.id} />
-                    </div>
-                </main>
-            </>
-            );
+            <Navbar />
+            <main className="min-h-screen bg-background pt-24 pb-12">
+                <div className="mx-auto max-w-4xl px-4">
+                    <h1 className="text-3xl font-bold text-white mb-8">Messages</h1>
+                    <MessagesList initialConversations={myConversations} currentUserId={user.id} />
+                </div>
+            </main>
         </>
     );
 }
