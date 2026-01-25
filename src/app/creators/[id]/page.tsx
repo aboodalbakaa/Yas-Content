@@ -249,7 +249,7 @@ export default function CreatorProfile({ params }: { params: Promise<{ id: strin
                         </div>
 
                         {filteredPortfolio.length > 0 ? (
-                            <PortfolioGrid items={filteredPortfolio} currentUserId={user?.id} />
+                            <PortfolioGrid items={filteredPortfolio} currentUserId={user?.id} creatorProfile={profile} />
                         ) : (
                             // Empty State
                             <div className="py-20 text-center border border-dashed border-white/10 rounded-xl bg-white/5">

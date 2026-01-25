@@ -16,7 +16,7 @@ interface PortfolioItem {
     likes_count?: number;
 }
 
-export default function PortfolioGrid({ items, currentUserId }: { items: PortfolioItem[], currentUserId?: string }) {
+export default function PortfolioGrid({ items, currentUserId, creatorProfile }: { items: PortfolioItem[], currentUserId?: string, creatorProfile?: any }) {
     const [selectedItem, setSelectedItem] = useState<PortfolioItem | null>(null);
     const [isEditing, setIsEditing] = useState(false);
     const [editDescription, setEditDescription] = useState('');
@@ -132,11 +132,21 @@ export default function PortfolioGrid({ items, currentUserId }: { items: Portfol
                             {/* Header */}
                             <div className="p-4 border-b border-white/10 flex items-center justify-between">
                                 <div className="flex items-center gap-3">
-                                    <div className="w-8 h-8 rounded-full bg-white/10 overflow-hidden relative">
-                                        {/* Avatar placeholder - ideally passed in prop */}
-                                        <div className="absolute inset-0 bg-gradient-to-tr from-primary to-blue-600"></div>
+                                    <div className="w-8 h-8 rounded-full bg-white/10 overflow-hidden relative border border-white/10">
+                                        {creatorProfile?.avatar_url ? (
+                                            <Image
+                                                src={creatorProfile.avatar_url}
+                                                alt={creatorProfile.full_name || 'Creator'}
+                                                fill
+                                                className="object-cover"
+                                            />
+                                        ) : (
+                                            <div className="absolute inset-0 bg-gradient-to-tr from-primary to-blue-600"></div>
+                                        )}
                                     </div>
-                                    <span className="font-semibold text-white text-sm">Creator Post</span>
+                                    <span className="font-semibold text-white text-sm">
+                                        {creatorProfile?.full_name || creatorProfile?.username || 'Creator Post'}
+                                    </span>
                                 </div>
                                 <button className="text-muted-foreground hover:text-white">
                                     <Share2 className="w-4 h-4" />
