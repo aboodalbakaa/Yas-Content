@@ -13,6 +13,8 @@ export default async function CreatorsPage() {
         //.not('avatar_url', 'is', null) // Commented out to ensure user sees themselves even if no avatar yet
         .limit(12);
 
+    const { data: { user } } = await supabase.auth.getUser();
+
     return (
         <>
             <Navbar />
@@ -53,12 +55,14 @@ export default async function CreatorsPage() {
                         )}
                     </div>
 
-                    <div className="mt-16 text-center">
-                        <p className="text-muted-foreground mb-6">Ready to join them?</p>
-                        <Link href="/signup?role=creator" className="rounded-full bg-white/10 border border-white/10 px-8 py-3 text-white font-medium hover:bg-white/20 transition-all">
-                            Become a Creator
-                        </Link>
-                    </div>
+                    {!user && (
+                        <div className="mt-16 text-center">
+                            <p className="text-muted-foreground mb-6">Ready to join them?</p>
+                            <Link href="/signup?role=creator" className="rounded-full bg-white/10 border border-white/10 px-8 py-3 text-white font-medium hover:bg-white/20 transition-all">
+                                Become a Creator
+                            </Link>
+                        </div>
+                    )}
                 </div>
             </main>
         </>
