@@ -10,8 +10,8 @@ export default async function CreatorsPage() {
     const { data: creators } = await supabase
         .from('profiles')
         .select('*')
-        //.not('avatar_url', 'is', null) // Commented out to ensure user sees themselves even if no avatar yet
-        .neq('role', 'brand') // Exclude brands
+        //.not('avatar_url', 'is', null) 
+        .or('role.eq.creator,role.is.null') // Include creators and legacy (null) accounts
         .limit(100);
 
     const { data: { user } } = await supabase.auth.getUser();

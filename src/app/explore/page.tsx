@@ -9,40 +9,41 @@ export default async function ExplorePage() {
     const supabase = await createClient();
     const { data: { user } } = await supabase.auth.getUser();
 
-    // 1. Fetch all profiles that have portfolio items
-    // In a real app we would paginate this, but for MVP fetching all (limit 50) is fine.
-    const { data: profiles } = await supabase
-        .from('profiles')
-        .select('id, username, full_name, avatar_url, portfolio_items')
-        .not('portfolio_items', 'is', null)
-        .limit(50);
+    // Fetch posts with owner profile
+    const { data: posts } = await supabase
+        .from('posts')
+        .select(`
+            id,
+            type,
+            url,
+            thumbnail,
+            description,
+            created_at,
+            profiles (
+                id,
+                username,
+                full_name,
+                avatar_url
+            )
+        `)
+        .order('created_at', { ascending: false })
+        .limit(100);
 
-    // 2. Flatten into a single feed
-    let feedItems: any[] = [];
-    if (profiles) {
-        profiles.forEach(profile => {
-            const items = (profile.portfolio_items as any[]) || [];
-            items.forEach((item, index) => {
-                feedItems.push({
-                    id: `${profile.id}-${index}`, // Synthetic ID
-                    ...item,
-                    created_at: new Date().toISOString(), // Mock date if missing
-                    owner: {
-                        id: profile.id,
-                        username: profile.username || 'unknown',
-                        full_name: profile.full_name || 'Creator',
-                        avatar_url: profile.avatar_url
-                    }
-                });
-            });
-        });
-    }
-
-    // 3. Shuffle (Fisher-Yates) for discovery
-    for (let i = feedItems.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [feedItems[i], feedItems[j]] = [feedItems[j], feedItems[i]];
-    }
+    // Map to ExploreItem format
+    const feedItems = (posts || []).map((post: any) => ({
+        id: post.id,
+        type: post.type,
+        url: post.url,
+        thumbnail: post.thumbnail,
+        description: post.description,
+        created_at: post.created_at,
+        owner: {
+            id: post.profiles?.id,
+            username: post.profiles?.username || 'unknown',
+            full_name: post.profiles?.full_name || 'Creator',
+            avatar_url: post.profiles?.avatar_url
+        }
+    }));
 
     return (
         <>
