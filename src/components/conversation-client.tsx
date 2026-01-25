@@ -57,23 +57,41 @@ export default function ConversationClient({
                     table: 'messages',
                     filter: `conversation_id=eq.${conversationId}`
                 },
-                (payload) => {
+                async (payload) => {
                     const newMessage = payload.new as Message;
                     // Only add if not already present (optimistic updates might duplicate)
                     setMessages((prev) => {
                         if (prev.some(m => m.id === newMessage.id)) return prev;
                         return [...prev, newMessage];
                     });
-                    // Refresh server data in background to keep consistent
+
+                    // Mark as read immediately if I am viewing
+                    if (newMessage.sender_id !== currentUserId) {
+                        await supabase.rpc('mark_conversation_read', {
+                            p_conversation_id: conversationId,
+                            p_user_id: currentUserId
+                        });
+                    }
+
                     router.refresh();
                 }
             )
             .subscribe();
 
+        // Initial mark as read
+        const markInitialRead = async () => {
+            await supabase.rpc('mark_conversation_read', {
+                p_conversation_id: conversationId,
+                p_user_id: currentUserId
+            });
+            router.refresh();
+        };
+        markInitialRead();
+
         return () => {
             supabase.removeChannel(channel);
         };
-    }, [conversationId, supabase, router]);
+    }, [conversationId, supabase, router, currentUserId]);
 
     const handleSend = async (e: React.FormEvent) => {
         e.preventDefault();
