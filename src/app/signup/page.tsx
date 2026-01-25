@@ -17,12 +17,14 @@ export default function SignupPage() {
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState<string | null>(null);
 
+    const [success, setSuccess] = useState(false);
+
     const handleSignup = async (e: React.FormEvent) => {
         e.preventDefault();
         setLoading(true);
         setError(null);
 
-        const { error } = await supabase.auth.signUp({
+        const { data, error } = await supabase.auth.signUp({
             email,
             password,
             options: {
@@ -37,10 +39,38 @@ export default function SignupPage() {
             setError(error.message);
             setLoading(false);
         } else {
-            router.push('/');
-            router.refresh();
+            // Check if email confirmation is required (session is null)
+            if (data.user && !data.session) {
+                setSuccess(true);
+            } else {
+                // Auto-confirmed or no confirmation required
+                router.push('/');
+                router.refresh();
+            }
         }
     };
+
+    if (success) {
+        return (
+            <div className="flex min-h-screen items-center justify-center bg-background px-4 py-12">
+                <div className="w-full max-w-md text-center space-y-6 rounded-2xl border border-white/10 bg-card p-8 shadow-xl">
+                    <div className="mx-auto w-16 h-16 bg-primary/20 rounded-full flex items-center justify-center">
+                        <Briefcase className="w-8 h-8 text-primary" />
+                    </div>
+                    <h2 className="text-2xl font-bold text-white">Check your email</h2>
+                    <p className="text-muted-foreground">
+                        We've sent a confirmation link to <strong>{email}</strong>.
+                        Please check your inbox to activate your account.
+                    </p>
+                    <div className="pt-4">
+                        <Link href="/login" className="text-primary hover:underline font-medium">
+                            Back to Sign In
+                        </Link>
+                    </div>
+                </div>
+            </div>
+        );
+    }
 
     return (
         <div className="flex min-h-screen items-center justify-center bg-background px-4 py-12">
@@ -64,8 +94,8 @@ export default function SignupPage() {
                             type="button"
                             onClick={() => setRole('creator')}
                             className={`flex flex-col items-center justify-center rounded-xl border p-4 transition-all ${role === 'creator'
-                                    ? 'border-primary bg-primary/10 text-primary ring-1 ring-primary'
-                                    : 'border-white/10 bg-white/5 text-muted-foreground hover:bg-white/10'
+                                ? 'border-primary bg-primary/10 text-primary ring-1 ring-primary'
+                                : 'border-white/10 bg-white/5 text-muted-foreground hover:bg-white/10'
                                 }`}
                         >
                             <User className="mb-2 h-6 w-6" />
@@ -75,8 +105,8 @@ export default function SignupPage() {
                             type="button"
                             onClick={() => setRole('brand')}
                             className={`flex flex-col items-center justify-center rounded-xl border p-4 transition-all ${role === 'brand'
-                                    ? 'border-primary bg-primary/10 text-primary ring-1 ring-primary'
-                                    : 'border-white/10 bg-white/5 text-muted-foreground hover:bg-white/10'
+                                ? 'border-primary bg-primary/10 text-primary ring-1 ring-primary'
+                                : 'border-white/10 bg-white/5 text-muted-foreground hover:bg-white/10'
                                 }`}
                         >
                             <Briefcase className="mb-2 h-6 w-6" />
