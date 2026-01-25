@@ -6,6 +6,7 @@ import { sendMessage } from '@/actions/social';
 import { Send, User } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import Image from 'next/image';
+import { format } from 'date-fns';
 
 interface Message {
     id: string;
@@ -136,6 +137,9 @@ export default function ConversationClient({
                                     }`}
                             >
                                 {msg.content}
+                                <div className={`text-[10px] mt-1 text-right ${isMe ? 'text-white/70' : 'text-white/50'}`}>
+                                    {format(new Date(msg.created_at), 'p')}
+                                </div>
                             </div>
                         </div>
                     );
