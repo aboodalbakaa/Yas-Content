@@ -34,9 +34,13 @@ export const AuroraBackground = ({
     return (
         <div
             className={cn(
-                "relative flex flex-col items-center justify-center min-h-screen w-full bg-gradient-to-br from-indigo-950 via-purple-950 to-slate-950 text-slate-950 transition-colors overflow-hidden",
+                "relative flex flex-col items-center justify-center min-h-screen w-full text-slate-950 transition-colors overflow-hidden",
                 className
             )}
+            style={{
+                background: 'linear-gradient(135deg, #020617 0%, #1e1b4b 50%, #4c1d95 100%)',
+                backgroundColor: '#020617'
+            }}
             {...props}
         >
             <div className="absolute inset-0 overflow-hidden pointer-events-none">

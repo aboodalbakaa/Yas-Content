@@ -19,6 +19,7 @@ export default function HeroSection({ user, role }: { user: any, role: any }) {
         <section
             className="relative min-h-screen flex flex-col items-center justify-center overflow-hidden bg-transparent py-24 lg:py-48"
             onMouseMove={handleMouseMove}
+            style={{ backgroundColor: 'transparent' }}
         >
             {/* Interactive Background */}
             <div className="absolute inset-0 z-0">
