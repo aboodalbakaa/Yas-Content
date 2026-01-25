@@ -69,7 +69,7 @@ export const AuroraBackground = ({
                 ></div>
 
                 {/* Falling Glyphs (Sumerian Matrix Style) */}
-                <div className="absolute inset-0 z-0 overflow-hidden pointer-events-auto">
+                <div className="absolute inset-0 z-0 overflow-hidden pointer-events-auto notranslate" translate="no">
                     {Array.from({ length: 40 }).map((_, i) => (
                         <motion.div
                             key={i}

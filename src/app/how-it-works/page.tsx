@@ -29,7 +29,7 @@ export default function HowItWorksPage() {
     return (
         <>
             <Navbar />
-            <main className="min-h-screen bg-background pt-24 pb-12">
+            <main className="min-h-screen bg-transparent pt-24 pb-12">
                 <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
                     <div className="text-center mb-16">
                         <h1 className="text-4xl font-bold text-white mb-4">How Yas Content Works</h1>

@@ -47,7 +47,7 @@ export default async function ExplorePage() {
     return (
         <>
             <NavbarClient user={user} role={null} />
-            <main className="min-h-screen bg-background pt-24 pb-12">
+            <main className="min-h-screen bg-transparent pt-24 pb-12">
                 <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
 
                     {/* Header */}

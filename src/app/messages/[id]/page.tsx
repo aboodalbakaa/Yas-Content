@@ -47,7 +47,7 @@ export default async function ConversationPage({ params }: { params: Promise<{ i
     return (
         <>
             <Navbar />
-            <main className="h-screen bg-background pt-24 pb-6 flex flex-col">
+            <main className="h-screen bg-transparent pt-24 pb-6 flex flex-col">
                 <div className="mx-auto w-full max-w-4xl px-4 flex flex-col min-h-0 flex-1">
                     <ConversationClient
                         conversationId={id}
