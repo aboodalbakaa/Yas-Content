@@ -36,6 +36,7 @@ export default function ConversationClient({
     const [isSending, setIsSending] = useState(false);
     const supabase = createClient();
     const scrollRef = useRef<HTMLDivElement>(null);
+    const inputRef = useRef<HTMLInputElement>(null);
     const router = useRouter();
 
     // Auto-scroll to bottom
@@ -110,6 +111,9 @@ export default function ConversationClient({
             alert('Failed to send message');
         } finally {
             setIsSending(false);
+            setTimeout(() => {
+                inputRef.current?.focus();
+            }, 10);
         }
     };
 
@@ -167,12 +171,12 @@ export default function ConversationClient({
             {/* Input Form */}
             <form onSubmit={handleSend} className="flex gap-2">
                 <input
+                    ref={inputRef}
                     value={input}
                     onChange={(e) => setInput(e.target.value)}
                     className="flex-1 bg-white/5 border border-white/10 rounded-lg px-4 py-3 text-white focus:outline-none focus:ring-2 focus:ring-primary placeholder:text-white/30"
                     placeholder="Type a message..."
                     autoComplete="off"
-                    disabled={isSending}
                 />
                 <button
                     type="submit"
