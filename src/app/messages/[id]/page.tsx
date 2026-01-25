@@ -15,20 +15,25 @@ export default async function ConversationPage({ params }: { params: Promise<{ i
         .from('conversations')
         .select(`
             id,
-            conversation_participants (
-                user_id,
-                profiles (
-                    full_name,
-                    username
-                )
-            )
+            conversation_participants (user_id)
         `)
         .eq('id', id)
         .single();
 
     const otherParticipant = conversation?.conversation_participants.find((p: any) => p.user_id !== user.id);
-    const profile = Array.isArray(otherParticipant?.profiles) ? otherParticipant?.profiles[0] : otherParticipant?.profiles;
-    const otherName = profile?.full_name || profile?.username || 'User';
+    let otherName = 'User';
+
+    if (otherParticipant) {
+        const { data: profile } = await supabase
+            .from('profiles')
+            .select('full_name, username')
+            .eq('id', otherParticipant.user_id)
+            .single();
+
+        if (profile) {
+            otherName = profile.full_name || profile.username || 'User';
+        }
+    }
 
     // Fetch messages
     const { data: messages } = await supabase

@@ -11,32 +11,42 @@ export default async function MessagesPage() {
         redirect('/login');
     }
 
-    // Fetch conversations with participant details
+    // Fetch conversations with basic participant IDs
     const { data: conversations } = await supabase
         .from('conversations')
         .select(`
             id, 
             updated_at,
-            conversation_participants (
-                user_id,
-                profiles (
-                    full_name,
-                    username,
-                    avatar_url
-                )
-            )
+            conversation_participants (user_id)
         `)
         .order('updated_at', { ascending: false });
 
-    // Filter to only my conversations (since RLS might return others if not strict, but my RLS is strict)
-    // Actually, simply filtering by RLS is safer. But I need to filter the *display*.
+    // Helper to extract the "other" user ID
+    const getOtherUserId = (convo: any) => {
+        return convo.conversation_participants.find((p: any) => p.user_id !== user.id)?.user_id;
+    };
 
-    // console.log('Conversations fetched:', JSON.stringify(conversations, null, 2));
+    // Collect all unique other user IDs
+    const otherUserIds = Array.from(new Set(
+        conversations?.map(c => getOtherUserId(c)).filter(Boolean)
+    ));
+
+    // Fetch details for these users directly
+    let profilesMap: Record<string, any> = {};
+    if (otherUserIds.length > 0) {
+        const { data: profiles } = await supabase
+            .from('profiles')
+            .select('id, full_name, username, avatar_url')
+            .in('id', otherUserIds);
+
+        profiles?.forEach(p => {
+            profilesMap[p.id] = p;
+        });
+    }
 
     const myConversations = conversations?.map(convo => {
-        // Find participant that IS NOT me
-        const otherParticipant = convo.conversation_participants.find((p: any) => p.user_id !== user.id);
-        const profile = Array.isArray(otherParticipant?.profiles) ? otherParticipant?.profiles[0] : otherParticipant?.profiles;
+        const otherId = getOtherUserId(convo);
+        const profile = profilesMap[otherId];
 
         return {
             ...convo,
