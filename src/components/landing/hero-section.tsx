@@ -17,7 +17,7 @@ export default function HeroSection({ user, role }: { user: any, role: any }) {
 
     return (
         <section
-            className="relative min-h-screen flex flex-col items-center justify-center overflow-hidden bg-[#0C0C0C] py-24 lg:py-48"
+            className="relative min-h-screen flex flex-col items-center justify-center overflow-hidden bg-transparent py-24 lg:py-48"
             onMouseMove={handleMouseMove}
         >
             {/* Interactive Background */}
