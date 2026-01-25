@@ -21,7 +21,7 @@ type Application = {
 };
 
 export default function ApplicationList({ applications }: { applications: Application[] }) {
-    const [filter, setFilter] = useState<'all' | 'pending' | 'accepted' | 'rejected'>('all');
+    const [filter, setFilter] = useState<'all' | 'pending' | 'approved' | 'rejected'>('all');
 
     const filteredApps = applications.filter(app =>
         filter === 'all' ? true : app.status === filter
@@ -29,7 +29,7 @@ export default function ApplicationList({ applications }: { applications: Applic
 
     const getStatusColor = (status: string) => {
         switch (status) {
-            case 'accepted': return 'bg-green-500/10 text-green-400 border-green-500/20';
+            case 'approved': return 'bg-green-500/10 text-green-400 border-green-500/20';
             case 'rejected': return 'bg-red-500/10 text-red-400 border-red-500/20';
             default: return 'bg-yellow-500/10 text-yellow-400 border-yellow-500/20';
         }
@@ -37,7 +37,7 @@ export default function ApplicationList({ applications }: { applications: Applic
 
     const getStatusIcon = (status: string) => {
         switch (status) {
-            case 'accepted': return <CheckCircle className="h-3.5 w-3.5 mr-1.5" />;
+            case 'approved': return <CheckCircle className="h-3.5 w-3.5 mr-1.5" />;
             case 'rejected': return <XCircle className="h-3.5 w-3.5 mr-1.5" />;
             default: return <Clock className="h-3.5 w-3.5 mr-1.5" />;
         }
@@ -47,7 +47,7 @@ export default function ApplicationList({ applications }: { applications: Applic
         <div className="space-y-6">
             {/* Tabs / Filter */}
             <div className="flex items-center gap-2 p-1 bg-white/5 rounded-xl border border-white/10 w-fit">
-                {['all', 'pending', 'accepted', 'rejected'].map((tab) => (
+                {['all', 'pending', 'approved', 'rejected'].map((tab) => (
                     <button
                         key={tab}
                         onClick={() => setFilter(tab as any)}

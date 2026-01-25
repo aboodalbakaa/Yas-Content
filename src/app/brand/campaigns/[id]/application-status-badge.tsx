@@ -21,7 +21,7 @@ export default function ApplicationStatusBadge({ applicationId, initialStatus }:
             setStatus(newStatus);
         } catch (error) {
             console.error('Error updating status:', error);
-            alert('Failed to update status');
+            alert(`Failed to update status: ${(error as any).message || error}`);
         } finally {
             setLoading(false);
         }
@@ -31,11 +31,11 @@ export default function ApplicationStatusBadge({ applicationId, initialStatus }:
         return <Loader2 className="w-5 h-5 text-muted-foreground animate-spin" />;
     }
 
-    if (status === 'accepted') {
+    if (status === 'approved') {
         return (
             <div className="flex items-center gap-2 text-green-500 font-bold bg-green-500/10 px-4 py-2 rounded-full justify-center">
                 <CheckCircle2 className="w-5 h-5" />
-                Accepted
+                Approved
             </div>
         );
     }
@@ -58,10 +58,10 @@ export default function ApplicationStatusBadge({ applicationId, initialStatus }:
                 <XCircle className="w-4 h-4" /> Reject
             </button>
             <button
-                onClick={() => updateStatus('accepted')}
+                onClick={() => updateStatus('approved')}
                 className="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-lg bg-green-500 text-white hover:bg-green-600 transition-colors text-xs font-bold shadow-lg shadow-green-500/20"
             >
-                <CheckCircle2 className="w-4 h-4" /> Accept
+                <CheckCircle2 className="w-4 h-4" /> Approve
             </button>
         </div>
     );
