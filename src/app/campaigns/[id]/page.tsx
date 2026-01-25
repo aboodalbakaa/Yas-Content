@@ -13,6 +13,7 @@ import { User } from '@supabase/supabase-js';
 export default function CampaignDetailsPage({ params }: { params: Promise<{ id: string }> }) {
     const [campaign, setCampaign] = useState<any>(null);
     const [user, setUser] = useState<User | null>(null);
+    const [userRole, setUserRole] = useState<string | null>(null);
     const [existingApplication, setExistingApplication] = useState<any>(null);
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [resolvedParams, setResolvedParams] = useState<{ id: string } | null>(null);
@@ -32,14 +33,23 @@ export default function CampaignDetailsPage({ params }: { params: Promise<{ id: 
             setCampaign(campaignData);
             setUser(user);
 
-            if (user && campaignData) {
-                const { data: application } = await supabase
-                    .from('applications')
-                    .select('*')
-                    .eq('campaign_id', campaignData.id)
-                    .eq('user_id', user.id)
-                    .single();
-                setExistingApplication(application);
+            setCampaign(campaignData);
+            setUser(user);
+
+            if (user) {
+                // Fetch profile to get role
+                const { data: profile } = await supabase.from('profiles').select('role').eq('id', user.id).single();
+                setUserRole(profile?.role || null);
+
+                if (campaignData) {
+                    const { data: application } = await supabase
+                        .from('applications')
+                        .select('*')
+                        .eq('campaign_id', campaignData.id)
+                        .eq('user_id', user.id)
+                        .single();
+                    setExistingApplication(application);
+                }
             }
         };
         fetchData();
@@ -150,8 +160,20 @@ export default function CampaignDetailsPage({ params }: { params: Promise<{ id: 
                                             </div>
                                         </div>
                                     ) : campaign?.user_id === user?.id ? (
-                                        <div className="w-full rounded-xl bg-primary/10 border border-primary/20 p-4 text-center text-primary font-medium">
-                                            You are the owner of this campaign.
+                                        <div className="space-y-3">
+                                            <div className="w-full rounded-xl bg-primary/10 border border-primary/20 p-4 text-center text-primary font-medium">
+                                                You are the owner of this campaign.
+                                            </div>
+                                            <Link
+                                                href={`/brand/campaigns/${campaign.id}`}
+                                                className="block w-full rounded-xl bg-white/10 border border-white/10 py-3 text-sm font-semibold text-white text-center transition-all hover:bg-white/20"
+                                            >
+                                                Manage Campaign
+                                            </Link>
+                                        </div>
+                                    ) : userRole === 'brand' && campaign?.user_id !== user?.id ? (
+                                        <div className="w-full rounded-xl bg-muted/50 border border-border p-4 text-center text-muted-foreground font-medium">
+                                            Brands cannot apply to campaigns.
                                         </div>
                                     ) : (
                                         <button

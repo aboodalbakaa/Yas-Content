@@ -12,7 +12,7 @@ export default async function CreatorsPage() {
         .select('*')
         //.not('avatar_url', 'is', null) // Commented out to ensure user sees themselves even if no avatar yet
         .neq('role', 'brand') // Exclude brands
-        .limit(12);
+        .limit(100);
 
     const { data: { user } } = await supabase.auth.getUser();
 
