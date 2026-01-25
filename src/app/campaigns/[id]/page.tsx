@@ -68,6 +68,7 @@ export default function CampaignDetailsPage({ params }: { params: Promise<{ id: 
                     onClose={() => setIsModalOpen(false)}
                     campaignId={campaign.id}
                     campaignTitle={campaign.title}
+                    campaignOwnerId={campaign.user_id}
                     userId={user?.id}
                 />
 

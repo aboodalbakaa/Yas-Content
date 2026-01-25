@@ -8,12 +8,13 @@ import { X } from 'lucide-react';
 interface ApplyModalProps {
     campaignId: string;
     campaignTitle: string;
+    campaignOwnerId: string;
     isOpen: boolean;
     onClose: () => void;
     userId?: string;
 }
 
-export default function ApplyModal({ campaignId, campaignTitle, isOpen, onClose, userId }: ApplyModalProps) {
+export default function ApplyModal({ campaignId, campaignTitle, campaignOwnerId, isOpen, onClose, userId }: ApplyModalProps) {
     const [pitch, setPitch] = useState('');
     const [rate, setRate] = useState('');
     const [loading, setLoading] = useState(false);
@@ -40,6 +41,16 @@ export default function ApplyModal({ campaignId, campaignTitle, isOpen, onClose,
         if (error) {
             alert('Error applying: ' + error.message);
         } else {
+            // Send Notification to Campaign Owner
+            await supabase.from('notifications').insert({
+                user_id: campaignOwnerId,
+                type: 'application_received',
+                title: 'New Application',
+                message: `You have a new application for ${campaignTitle}`,
+                data: { campaign_id: campaignId },
+                is_read: false
+            });
+
             alert('Application sent!');
             onClose();
             router.push('/dashboard');
