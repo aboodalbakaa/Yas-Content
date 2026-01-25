@@ -9,7 +9,7 @@ export default async function ExplorePage() {
     const supabase = await createClient();
     const { data: { user } } = await supabase.auth.getUser();
 
-    // Fetch posts with owner profile
+    // 1. Fetch official posts
     const { data: posts } = await supabase
         .from('posts')
         .select(`
@@ -27,23 +27,60 @@ export default async function ExplorePage() {
             )
         `)
         .order('created_at', { ascending: false })
-        .limit(100);
+        .limit(50);
 
-    // Map to ExploreItem format
-    const feedItems = (posts || []).map((post: any) => ({
-        id: post.id,
-        type: post.type,
-        url: post.url,
-        thumbnail: post.thumbnail,
-        description: post.description,
-        created_at: post.created_at,
-        owner: {
-            id: post.profiles?.id,
-            username: post.profiles?.username || 'unknown',
-            full_name: post.profiles?.full_name || 'Creator',
-            avatar_url: post.profiles?.avatar_url
-        }
-    }));
+    // 2. Fetch profiles with legacy portfolio items
+    const { data: profiles } = await supabase
+        .from('profiles')
+        .select('id, username, full_name, avatar_url, portfolio_items')
+        .not('portfolio_items', 'is', null)
+        .limit(50);
+
+    let feedItems: any[] = [];
+
+    // Add Posts
+    if (posts) {
+        feedItems = posts.map((post: any) => ({
+            id: post.id,
+            type: post.type,
+            url: post.url,
+            thumbnail: post.thumbnail,
+            description: post.description,
+            created_at: post.created_at,
+            owner: {
+                id: post.profiles?.id,
+                username: post.profiles?.username || 'unknown',
+                full_name: post.profiles?.full_name || 'Creator',
+                avatar_url: post.profiles?.avatar_url
+            }
+        }));
+    }
+
+    // Add Legacy Portfolio Items
+    if (profiles) {
+        profiles.forEach(profile => {
+            const items = (profile.portfolio_items as any[]) || [];
+            items.forEach((item, index) => {
+                feedItems.push({
+                    id: `legacy-${profile.id}-${index}`, // Unique legacy ID
+                    ...item,
+                    created_at: new Date().toISOString(), // Mock date
+                    owner: {
+                        id: profile.id,
+                        username: profile.username || 'unknown',
+                        full_name: profile.full_name || 'Creator',
+                        avatar_url: profile.avatar_url
+                    }
+                });
+            });
+        });
+    }
+
+    // 3. Shuffle (Fisher-Yates) for discovery
+    for (let i = feedItems.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [feedItems[i], feedItems[j]] = [feedItems[j], feedItems[i]];
+    }
 
     return (
         <>

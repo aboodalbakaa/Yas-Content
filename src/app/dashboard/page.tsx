@@ -26,7 +26,7 @@ export default async function DashboardPage() {
     const { data: applications } = await supabase
         .from('applications')
         .select('*, campaigns(*)')
-        .eq('creator_id', user.id) // Corrected from user_id to creator_id for clarity, though schema might use creator_id
+        .eq('user_id', user.id)
         .order('created_at', { ascending: false });
 
     return (
