@@ -22,8 +22,7 @@ export default function NavbarClient({ user, role }: { user: User | null, role: 
 
     const [displayName, setDisplayName] = useState<string | null>(null);
     const [avatarUrl, setAvatarUrl] = useState<string | null>(null);
-
-
+    const [unreadMessages, setUnreadMessages] = useState(0);
 
     useEffect(() => {
         const fetchProfile = async () => {
@@ -35,7 +34,49 @@ export default function NavbarClient({ user, role }: { user: User | null, role: 
             }
         };
         fetchProfile();
-    }, [user]);
+
+        // Fetch unread messages count
+        const fetchUnreadMessages = async () => {
+            if (!user) return;
+
+            // We need to find conversations I am in first? 
+            // Or just query messages directly if RLS allows.
+            // RLS allows viewing messages I am part of.
+
+            const { count } = await supabase
+                .from('messages')
+                .select('*', { count: 'exact', head: true })
+                .neq('sender_id', user.id)
+                .is('read_at', null);
+
+            setUnreadMessages(count || 0);
+        };
+        fetchUnreadMessages();
+
+        // Subscribe to new messages
+        const channel = supabase
+            .channel('navbar-messages')
+            .on(
+                'postgres_changes',
+                {
+                    event: 'INSERT',
+                    schema: 'public',
+                    table: 'messages'
+                },
+                (payload) => {
+                    const newMsg = payload.new as any;
+                    if (newMsg.sender_id !== user.id) {
+                        setUnreadMessages(prev => prev + 1);
+                    }
+                }
+            )
+            .subscribe();
+
+        return () => {
+            supabase.removeChannel(channel);
+        };
+
+    }, [user, supabase]); // Supabase client is stable
 
     return (
         <nav className="fixed top-0 z-50 w-full border-b border-white/10 bg-[#0C0C0C]/80 backdrop-blur-xl">
@@ -79,8 +120,14 @@ export default function NavbarClient({ user, role }: { user: User | null, role: 
                             <Link href="/explore" className="text-sm font-bold text-transparent bg-clip-text bg-gradient-to-r from-purple-400 to-pink-600 hover:opacity-80 transition-opacity">
                                 Explore
                             </Link>
-                            <Link href="/messages" className="text-sm font-medium text-muted-foreground hover:text-primary transition-colors">
+                            <Link href="/messages" className="relative text-sm font-medium text-muted-foreground hover:text-primary transition-colors">
                                 Messages
+                                {unreadMessages > 0 && (
+                                    <span className="absolute -top-1 -right-2 flex h-2.5 w-2.5">
+                                        <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75"></span>
+                                        <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-red-500"></span>
+                                    </span>
+                                )}
                             </Link>
                         </>
                     ) : (
