@@ -21,15 +21,17 @@ export default function NavbarClient({ user, role }: { user: User | null, role: 
     };
 
     const [displayName, setDisplayName] = useState<string | null>(null);
+    const [avatarUrl, setAvatarUrl] = useState<string | null>(null);
 
 
 
     useEffect(() => {
         const fetchProfile = async () => {
             if (!user) return;
-            const { data } = await supabase.from('profiles').select('full_name, username').eq('id', user.id).single();
+            const { data } = await supabase.from('profiles').select('full_name, username, avatar_url').eq('id', user.id).single();
             if (data) {
                 setDisplayName(data.full_name || data.username || user.email);
+                setAvatarUrl(data.avatar_url);
             }
         };
         fetchProfile();
@@ -97,7 +99,15 @@ export default function NavbarClient({ user, role }: { user: User | null, role: 
                         <>
                             <NotificationBell userId={user.id} />
                             <Link href={`/creators/${user.id}`} className="flex items-center gap-2 text-sm text-foreground hover:text-primary transition-colors">
-                                <UserIcon className="h-4 w-4" />
+                                {avatarUrl ? (
+                                    <div className="relative w-8 h-8 rounded-full overflow-hidden border border-white/10">
+                                        <Image src={avatarUrl} alt="User" fill className="object-cover" />
+                                    </div>
+                                ) : (
+                                    <div className="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center border border-white/10">
+                                        <UserIcon className="h-4 w-4" />
+                                    </div>
+                                )}
                                 <span className="hidden lg:inline-block font-semibold">{displayName || user.email}</span>
                             </Link>
                             <button
