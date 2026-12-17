@@ -52,7 +52,7 @@ export function LoginForm({ demo }: { demo: boolean }) {
 
   return (
     <form onSubmit={onSubmit} className="space-y-4">
-      {error ? <p className="rounded-xl border border-red-500/30 bg-red-500/10 p-3 text-sm text-red-200">{error}</p> : null}
+      {error ? <p className="rounded-[6px] border border-line p-3 text-sm text-negative">{error}</p> : null}
       <Field label="Email">
         <input className={inputClass} type="email" required value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" />
       </Field>
@@ -61,12 +61,18 @@ export function LoginForm({ demo }: { demo: boolean }) {
       </Field>
       <Button type="submit" className="w-full" disabled={loading}>{loading ? "Signing in…" : "Sign in"}</Button>
       {demo ? (
-        <div className="grid gap-2 sm:grid-cols-2">
-          <Button type="button" variant="ghost" data-testid="demo-login-admin" onClick={() => demoLogin("admin")}>Enter as YAS Admin</Button>
-          <Button type="button" variant="ghost" data-testid="demo-login-influencer" onClick={() => demoLogin("influencer")}>Enter as Influencer</Button>
+        <div className="grid gap-2">
+          <Button type="button" variant="ghost" data-testid="demo-login-admin" onClick={() => demoLogin("admin")}>
+            <span>Demo admin</span>
+            <span className="num ml-2 text-xs text-faint">admin@yas-demo.example</span>
+          </Button>
+          <Button type="button" variant="ghost" data-testid="demo-login-influencer" onClick={() => demoLogin("influencer")}>
+            <span>Demo influencer</span>
+            <span className="num ml-2 text-xs text-faint">maya@yas-demo.example</span>
+          </Button>
         </div>
       ) : null}
-      <p className="text-center text-sm text-white/55">New creator? <Link className="text-[#8ec8ff]" href="/signup">Create an account</Link></p>
+      <p className="text-center text-sm text-muted">New creator? <Link className="text-accent" href="/signup">Create an account</Link></p>
     </form>
   );
 }
@@ -95,12 +101,12 @@ export function SignupForm() {
 
   return (
     <form onSubmit={onSubmit} className="space-y-4">
-      {error ? <p className="rounded-xl border border-red-500/30 bg-red-500/10 p-3 text-sm text-red-200">{error}</p> : null}
+      {error ? <p className="rounded-[6px] border border-line p-3 text-sm text-negative">{error}</p> : null}
       <Field label="Name"><input className={inputClass} required value={name} onChange={(e) => setName(e.target.value)} /></Field>
       <Field label="Email"><input className={inputClass} type="email" required value={email} onChange={(e) => setEmail(e.target.value)} /></Field>
       <Field label="Password"><input className={inputClass} type="password" required minLength={10} value={password} onChange={(e) => setPassword(e.target.value)} /></Field>
       <Button type="submit" className="w-full" disabled={loading}>{loading ? "Creating…" : "Join as an influencer"}</Button>
-      <p className="text-center text-sm text-white/55">Already in? <Link className="text-[#8ec8ff]" href="/login">Sign in</Link></p>
+      <p className="text-center text-sm text-muted">Already in? <Link className="text-accent" href="/login">Sign in</Link></p>
     </form>
   );
 }

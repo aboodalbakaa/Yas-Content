@@ -20,14 +20,14 @@ export default async function BrandDetail({ params }: { params: Promise<{ id: st
   const origin = process.env.NEXT_PUBLIC_APP_URL || "";
   return (
     <div className="space-y-4">
-      <h1 className="text-2xl font-semibold">{brand.name}</h1>
+      <h1 className="h-app">{brand.name}</h1>
       <Card>
         <p>Master code {brand.masterDiscountCode}</p>
         <p>YAS rate {bpsToPercent(brand.defaultYasRateBps)} of net sales</p>
         <p>Status {brand.status} · {brand.currency}</p>
       </Card>
       <Card>
-        <p className="text-sm text-white/55">Webhook</p>
+        <p className="text-sm text-muted">Webhook</p>
         <p className="mt-1 break-all font-mono text-xs">{origin}/api/webhooks/sales</p>
         <p className="mt-2 text-sm">Header X-YAS-Brand: {brand.slug}</p>
         <p className="mt-2 break-all font-mono text-xs">Secret v{brand.webhookSecretVersion}: {secret}</p>

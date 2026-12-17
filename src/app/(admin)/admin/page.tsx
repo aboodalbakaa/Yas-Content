@@ -1,4 +1,4 @@
-import { sql } from "drizzle-orm";
+import { and, eq, sql } from "drizzle-orm";
 import Link from "next/link";
 import { TrendChart } from "@/components/trend-chart";
 import { Card, Stat } from "@/components/ui";
@@ -31,35 +31,51 @@ export default async function AdminHome() {
     day: sql<string>`to_char(${salesEvents.occurredAt}, 'YYYY-MM-DD')`,
     sales: sql<string>`coalesce(sum(case when ${salesEvents.eventType} = 'sale' then ${salesEvents.amountMinor} else -${salesEvents.amountMinor} end),0)::bigint`,
   }).from(salesEvents).groupBy(sql`1`).orderBy(sql`1`).limit(30);
-  const top = await db.select({ id: campaigns.id, title: campaigns.title }).from(campaigns).limit(6);
+  const [activeCount] = await db.select({ total: sql<number>`count(*)::int` }).from(campaigns).where(eq(campaigns.status, "active"));
+  const pending = await db.select({
+    currency: payoutLedger.currency,
+    total: sql<string>`coalesce(sum(${payoutLedger.amountMinor}),0)::bigint`,
+  }).from(payoutLedger).where(and(eq(payoutLedger.entryType, "influencer_commission"), eq(payoutLedger.status, "pending"))).groupBy(payoutLedger.currency);
+  const currency = (sales[0]?.currency ?? "USD").trim();
+  const money = (rows: { currency: string; total?: string; net?: string }[], key: "total" | "net") => {
+    const row = rows.find((item) => item.currency.trim() === currency);
+    return formatMoney(Number(row?.[key] ?? 0), currency);
+  };
+  const yasNet = commission.filter((row) => row.type === "yas_net");
+  const top = await db.select({ id: campaigns.id, title: campaigns.title, status: campaigns.status, slug: campaigns.slug }).from(campaigns).limit(8);
   return (
     <div className="space-y-6">
-      <div>
-        <p className="text-xs uppercase tracking-[0.2em] text-[#8ec8ff]">Brand proof</p>
-        <h1 className="text-3xl font-semibold">YAS ops</h1>
-      </div>
+      <h1 className="h-app">Overview</h1>
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-        {sales.map((row) => <Stat key={`net-${row.currency}`} label={`Net sales ${row.currency.trim()}`} value={formatMoney(Number(row.net), row.currency)} />)}
-        {commission.filter((row) => row.type === "brand_commission").map((row) => <Stat key={`brand-${row.currency}`} label={`Brand owes YAS ${row.currency.trim()}`} value={formatMoney(Number(row.total), row.currency)} />)}
-        {commission.filter((row) => row.type === "influencer_commission").map((row) => <Stat key={`inf-${row.currency}`} label={`Influencer payable ${row.currency.trim()}`} value={formatMoney(Number(row.total), row.currency)} />)}
-        {commission.filter((row) => row.type === "yas_net").map((row) => <Stat key={`yas-${row.currency}`} label={`YAS keeps ${row.currency.trim()}`} value={formatMoney(Number(row.total), row.currency)} />)}
-        <Stat label="Reach views" value={Number(kpis?.views ?? 0).toLocaleString()} />
-        <Stat label="Likes" value={Number(kpis?.likes ?? 0).toLocaleString()} />
-        <Stat label="Tracked clicks" value={Number(clicks?.clicks ?? 0).toLocaleString()} />
-        <Stat label="Peak followers" value={Number(kpis?.followers ?? 0).toLocaleString()} />
+        <Stat label="GMV" value={money(sales, "net")} hint={`${Number(kpis?.views ?? 0).toLocaleString()} views · ${Number(clicks?.clicks ?? 0).toLocaleString()} clicks`} />
+        <Stat label="YAS net margin" value={money(yasNet, "total")} />
+        <Stat label="Pending influencer payouts" value={money(pending, "total")} />
+        <Stat label="Active campaigns" value={String(activeCount?.total ?? 0)} />
       </div>
       <Card>
         <h2 className="mb-3 font-medium">Sales, last periods</h2>
         <TrendChart data={daily.map((row) => ({ day: row.day, sales: Number(row.sales) }))} />
       </Card>
-      <div className="grid gap-3 sm:grid-cols-2">
-        {top.map((campaign) => (
-          <Link key={campaign.id} href={`/admin/campaigns/${campaign.id}/report`} className="rounded-2xl border border-white/10 p-4 hover:border-[#3898ec]">
-            <p className="font-medium">{campaign.title}</p>
-            <p className="text-sm text-[#8ec8ff]">Open brand proof</p>
-          </Link>
-        ))}
-      </div>
+      <Card className="overflow-x-auto p-0">
+        <table className="w-full text-left text-sm">
+          <thead className="text-faint">
+            <tr className="border-b border-line">
+              <th className="px-4 py-2 font-medium">Campaign</th>
+              <th className="px-4 py-2 font-medium">Status</th>
+              <th className="px-4 py-2 font-medium">Slug</th>
+            </tr>
+          </thead>
+          <tbody>
+            {top.map((campaign) => (
+              <tr key={campaign.id} className="border-b border-line last:border-0">
+                <td className="px-4 py-2"><Link href={`/admin/campaigns/${campaign.id}/report`} className="hover:text-accent">{campaign.title}</Link></td>
+                <td className="px-4 py-2 text-muted">{campaign.status}</td>
+                <td className="num px-4 py-2 text-muted">{campaign.slug}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </Card>
     </div>
   );
 }

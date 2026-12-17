@@ -12,10 +12,10 @@ export default async function SalesPage() {
   const review = events.filter((event) => event.attributionStatus === "needs_review");
   return (
     <div className="space-y-5">
-      <h1 className="text-2xl font-semibold">Sales</h1>
+      <h1 className="h-app">Sales</h1>
       <Card><SalesImport brands={brands.map((brand) => ({ id: brand.id, name: brand.name }))} /></Card>
       <h2 className="font-medium">Needs review</h2>
-      {review.length === 0 ? <p className="text-sm text-white/50">Queue is clear.</p> : review.map((event) => <Card key={event.id}><p>{event.externalOrderId}</p><p className="text-sm text-amber-200">{event.reviewReason}</p></Card>)}
+      {review.length === 0 ? <p className="text-sm text-faint">Queue is clear.</p> : review.map((event) => <Card key={event.id}><p>{event.externalOrderId}</p><p className="text-sm text-warning">{event.reviewReason}</p></Card>)}
       <h2 className="font-medium">Recent events</h2>
       {events.map((event) => (
         <Card key={event.id}><div className="flex justify-between"><p>{event.externalOrderId} · {event.eventType}</p><Badge>{event.attributionStatus}</Badge></div></Card>

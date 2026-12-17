@@ -37,9 +37,9 @@ export default async function PayoutsPage() {
   return (
     <div className="space-y-5">
       <div>
-        <p className="text-xs uppercase tracking-[0.2em] text-[#8ec8ff]">Waterfall</p>
-        <h1 className="text-3xl font-semibold">Payout ledger</h1>
-        <p className="text-sm text-white/60">Brand owner → YAS Marketing → influencers. Amounts never change. Only status moves pending, approved, paid.</p>
+        <p className="text-xs uppercase tracking-[0.2em] text-accent">Waterfall</p>
+        <h1 className="h-app">Payout ledger</h1>
+        <p className="text-sm text-muted">Brand owner → YAS Marketing → influencers. Amounts never change. Only status moves pending, approved, paid.</p>
       </div>
       <div className="grid gap-3 sm:grid-cols-3">
         {brandSide.map((row) => <Stat key={`${row.status}-${row.currency}`} label={`Brand → YAS ${row.status} ${row.currency.trim()}`} value={formatMoney(Number(row.total), row.currency)} />)}

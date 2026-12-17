@@ -19,13 +19,13 @@ async function demoReady() {
 export default async function LoginPage() {
   const demo = await demoReady();
   return (
-    <main className="mx-auto flex min-h-screen max-w-md flex-col justify-center px-4 py-10">
-      <p className="text-sm font-semibold tracking-[0.18em] text-[#8ec8ff]">YAS MARKETING</p>
-      <h1 className="mt-3 text-3xl font-semibold">Sign in</h1>
-      <p className="mt-2 text-sm text-white/60">Creators land in the campaign desk. YAS admins land in ops.</p>
+    <main className="mx-auto flex min-h-screen max-w-md flex-col justify-center bg-bg px-4 py-16">
+      <p className="num text-xs text-faint">YAS Content</p>
+      <h1 className="h-app mt-3">Sign in</h1>
+      <p className="mt-2 text-sm text-muted">Creators open the campaign desk. YAS admins open operations.</p>
       <Card className="mt-6">
         <LoginForm demo={demo} />
-        {demo ? <p className="mt-4 text-xs text-white/45">Demo access uses the seeded YAS Admin and Influencer accounts. Passwords stay on the server.</p> : null}
+        {demo ? <p className="mt-4 text-xs text-faint">Demo accounts are seeded. Passwords stay on the server.</p> : null}
       </Card>
     </main>
   );

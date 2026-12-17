@@ -38,7 +38,7 @@ export default async function EarningsPage({ searchParams }: { searchParams: Pro
   const shown = currencies.length ? currencies : ["USD"];
   return (
     <div className="space-y-4">
-      <h1 className="text-2xl font-semibold">Earnings</h1>
+      <h1 className="h-app">Earnings</h1>
       {shown.map((currency) => {
         const bucket = { pending: 0, approved: 0, paid: 0 };
         for (const row of totals.filter((item) => item.currency === currency)) bucket[row.status] = row.total;
@@ -55,7 +55,7 @@ export default async function EarningsPage({ searchParams }: { searchParams: Pro
           <div className="flex items-center justify-between">
             <div>
               <p className="font-medium">{formatMoney(row.entry.amountMinor, row.entry.currency)}</p>
-              <p className="text-sm text-white/55">{row.title ?? "Campaign"} {row.entry.payoutReference ? `· ${row.entry.payoutReference}` : ""}</p>
+              <p className="text-sm text-muted">{row.title ?? "Campaign"} {row.entry.payoutReference ? `· ${row.entry.payoutReference}` : ""}</p>
             </div>
             <Badge tone={row.entry.status === "paid" ? "green" : row.entry.status === "approved" ? "blue" : "amber"}>{row.entry.status}</Badge>
           </div>

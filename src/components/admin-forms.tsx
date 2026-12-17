@@ -36,7 +36,7 @@ export function BrandForm() {
   }
   return (
     <form onSubmit={onSubmit} className="space-y-3">
-      {error ? <p className="text-sm text-red-300">{error}</p> : null}
+      {error ? <p className="text-sm text-negative">{error}</p> : null}
       <Field label="Brand name"><input name="name" required className={inputClass} /></Field>
       <Field label="Master discount code"><input name="master" required className={inputClass} /></Field>
       <Field label="YAS rate % of net sales"><input name="rate" required type="number" min="0" max="100" step="0.01" defaultValue="15" className={inputClass} /></Field>
@@ -101,7 +101,7 @@ export function CampaignForm({ brands }: { brands: { id: string; name: string; d
 
   return (
     <form onSubmit={onSubmit} className="space-y-3">
-      {error ? <p className="text-sm text-red-300">{error}</p> : null}
+      {error ? <p className="text-sm text-negative">{error}</p> : null}
       <Field label="Brand">
         <select name="brand" className={inputClass} required>{brands.map((brand) => <option key={brand.id} value={brand.id}>{brand.name}</option>)}</select>
       </Field>
@@ -117,7 +117,7 @@ export function CampaignForm({ brands }: { brands: { id: string; name: string; d
       </Field>
       <Field label="Brief"><textarea className={inputClass} rows={5} value={brief} onChange={(e) => setBrief(e.target.value)} required /></Field>
       <Button type="button" variant="ghost" onClick={refine}>Refine brief</Button>
-      {source ? <p className="text-xs text-white/50">Brief source: {source}</p> : null}
+      {source ? <p className="text-xs text-faint">Brief source: {source}</p> : null}
       <Field label="Key messages"><textarea className={inputClass} rows={3} value={messages} onChange={(e) => setMessages(e.target.value)} /></Field>
       <Field label="Do"><textarea className={inputClass} rows={2} value={dos} onChange={(e) => setDos(e.target.value)} /></Field>
       <Field label="Don't"><textarea className={inputClass} rows={2} value={donts} onChange={(e) => setDonts(e.target.value)} /></Field>
@@ -139,7 +139,7 @@ export function AssignForm({ campaignId, influencers }: { campaignId: string; in
         {influencers.map((influencer) => (
           <label key={influencer.id} className="flex min-h-11 items-center gap-2 text-sm">
             <input type="checkbox" checked={selected.includes(influencer.id)} onChange={(e) => setSelected((current) => e.target.checked ? [...current, influencer.id] : current.filter((id) => id !== influencer.id))} />
-            {influencer.displayName} <span className="text-white/45">@{influencer.handle}</span>
+            {influencer.displayName} <span className="text-faint">@{influencer.handle}</span>
           </label>
         ))}
       </div>
@@ -168,7 +168,7 @@ export function SalesImport({ brands }: { brands: { id: string; name: string }[]
         </select>
       </Field>
       <Button type="submit">Upload</Button>
-      {result ? <pre className="overflow-auto rounded-xl bg-black/40 p-3 text-xs">{result}</pre> : null}
+      {result ? <pre className="overflow-auto rounded-xl bg-bg p-3 text-xs">{result}</pre> : null}
     </form>
   );
 }
@@ -212,7 +212,7 @@ export function PayoutDesk({ rows }: { rows: { id: string; influencerId: string 
         <input className={inputClass + " max-w-xs"} value={reference} onChange={(e) => setReference(e.target.value)} aria-label="Payout reference" />
         <Button variant="ghost" onClick={() => pay(selected)} disabled={!selected.length}>Mark selected paid</Button>
       </div>
-      {error ? <p className="text-sm text-red-300">{error}</p> : null}
+      {error ? <p className="text-sm text-negative">{error}</p> : null}
       {[...groups.entries()].map(([key, group]) => (
         <Card key={key}>
           <div className="mb-3 flex flex-wrap items-center justify-between gap-2">

@@ -37,8 +37,8 @@ export default async function InfluencerHome() {
   return (
     <div className="space-y-5">
       <div>
-        <h1 className="text-2xl font-semibold">Hello, {profile.displayName}</h1>
-        <p className="text-sm text-white/55">{profile.totalFollowers.toLocaleString()} followers · {(profile.avgEngagementBps / 100).toFixed(2)}% engagement</p>
+        <h1 className="h-app">Hello, {profile.displayName}</h1>
+        <p className="text-sm text-muted">{profile.totalFollowers.toLocaleString()} followers · {(profile.avgEngagementBps / 100).toFixed(2)}% engagement</p>
       </div>
       <div className="grid grid-cols-2 gap-3">
         <Stat label="Clicks" value={String(clicks)} />
@@ -52,11 +52,11 @@ export default async function InfluencerHome() {
         <Empty title="No campaigns yet" body="When YAS pushes a campaign, it will show up here." />
       ) : rows.map((row) => (
         <Link key={row.assignment.id} href={`/app/campaigns/${row.campaign.id}`}>
-          <Card className="hover:border-[#3898ec]/50">
+          <Card className="hover:border-accent/50">
             <div className="flex items-center justify-between gap-3">
               <div>
                 <p className="font-medium">{row.campaign.title}</p>
-                <p className="text-sm text-white/55">{row.campaign.productName}</p>
+                <p className="num text-sm text-muted">{row.code?.code ?? row.campaign.productName}</p>
               </div>
               <Badge tone={row.assignment.status === "joined" ? "green" : "amber"}>{row.assignment.status}</Badge>
             </div>

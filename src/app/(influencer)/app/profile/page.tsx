@@ -10,12 +10,12 @@ export default async function ProfilePage() {
   const profile = await db.query.influencerProfiles.findFirst({ where: eq(influencerProfiles.userId, session.user.id) });
   return (
     <div className="space-y-4">
-      <h1 className="text-2xl font-semibold">Profile</h1>
+      <h1 className="h-app">Profile</h1>
       {profile ? (
         <Card>
           <p className="font-medium">{profile.displayName}</p>
-          <p className="text-sm text-white/55">@{profile.handle} · {profile.niches.join(", ")}</p>
-          <p className="mt-2 text-sm text-white/70">{profile.bio}</p>
+          <p className="text-sm text-muted">@{profile.handle} · {profile.niches.join(", ")}</p>
+          <p className="mt-2 text-sm text-muted">{profile.bio}</p>
         </Card>
       ) : null}
       <OnboardingForm />

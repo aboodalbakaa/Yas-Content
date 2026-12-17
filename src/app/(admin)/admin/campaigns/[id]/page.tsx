@@ -27,21 +27,21 @@ export default async function CampaignAdmin({ params, searchParams }: { params: 
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div><h1 className="text-2xl font-semibold">{campaign.title}</h1><p className="text-sm text-white/55">{campaign.productName} · {campaign.status}</p></div>
-        <Link className="inline-flex min-h-11 items-center text-sm text-[#8ec8ff]" href={`/admin/campaigns/${id}/report`}>Brand proof</Link>
+        <div><h1 className="h-app">{campaign.title}</h1><p className="text-sm text-muted">{campaign.productName} · {campaign.status}</p></div>
+        <Link className="inline-flex min-h-11 items-center text-sm text-accent" href={`/admin/campaigns/${id}/report`}>Brand proof</Link>
       </div>
       <div className="flex gap-2 overflow-x-auto text-sm">
-        {tabs.map((item) => <Link key={item} className={`inline-flex min-h-11 items-center rounded-full px-3 ${tab === item ? "bg-[#3898ec]" : "bg-white/5"}`} href={`?tab=${item}`}>{item}</Link>)}
+        {tabs.map((item) => <Link key={item} className={`inline-flex min-h-11 items-center rounded-full px-3 ${tab === item ? "bg-accent" : "bg-card"}`} href={`?tab=${item}`}>{item}</Link>)}
       </div>
       {tab === "overview" ? <Card><p className="whitespace-pre-wrap text-sm">{campaign.brief}</p></Card> : null}
       {tab === "influencers" ? <Card><AssignForm campaignId={id} influencers={influencers.map((row) => ({ id: row.id, displayName: row.displayName, handle: row.handle }))} /></Card> : null}
       {tab === "codes" ? (
         <div className="space-y-3">
-          <a className="inline-flex min-h-11 items-center rounded-full bg-white/10 px-4 text-sm" href={`/api/campaigns/${id}/codes.csv`}>Export codes CSV</a>
+          <a className="inline-flex min-h-11 items-center rounded-full bg-card px-4 text-sm" href={`/api/campaigns/${id}/codes.csv`}>Export codes CSV</a>
           {assigned.filter((row) => row.code).map((row) => (
             <Card key={row.code!.id}>
               <p className="font-mono">{row.code!.code}</p>
-              <p className="text-sm text-white/55">@{row.profile.handle} · master {row.code!.masterDiscountCode}</p>
+              <p className="text-sm text-muted">@{row.profile.handle} · master {row.code!.masterDiscountCode}</p>
               {row.code!.provisionedInStoreAt ? <Badge tone="green">Provisioned</Badge> : <ProvisionButton id={row.code!.id} />}
             </Card>
           ))}

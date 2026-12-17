@@ -28,13 +28,13 @@ export default async function CampaignDetail({ params }: { params: Promise<{ id:
     <div className="space-y-4">
       <div>
         <Badge>{assignment.status}</Badge>
-        <h1 className="mt-2 text-2xl font-semibold">{campaign.title}</h1>
-        <p className="text-white/60">{campaign.productName} · {campaign.customerDiscountPct}% off · you earn {bpsToPercent(code?.influencerSplitBps ?? assignment.influencerSplitBpsOverride ?? campaign.influencerSplitBps)} of YAS commission</p>
+        <h1 className="mt-2 h-app">{campaign.title}</h1>
+        <p className="text-muted">{campaign.productName} · {campaign.customerDiscountPct}% off · you earn {bpsToPercent(code?.influencerSplitBps ?? assignment.influencerSplitBpsOverride ?? campaign.influencerSplitBps)} of YAS commission</p>
       </div>
       <Card>
-        <p className="whitespace-pre-wrap text-sm leading-6 text-white/80">{campaign.brief}</p>
-        <p className="mt-3 text-sm"><span className="text-emerald-300">Do:</span> {campaign.dos.join(" · ")}</p>
-        <p className="text-sm"><span className="text-red-300">Don&apos;t:</span> {campaign.donts.join(" · ")}</p>
+        <p className="whitespace-pre-wrap text-sm leading-6 text-ink">{campaign.brief}</p>
+        <p className="mt-3 text-sm"><span className="text-positive">Do:</span> {campaign.dos.join(" · ")}</p>
+        <p className="text-sm"><span className="text-negative">Don&apos;t:</span> {campaign.donts.join(" · ")}</p>
       </Card>
       <JoinActions campaignId={campaign.id} joined={assignment.status === "joined"} />
       {code ? (
@@ -42,14 +42,14 @@ export default async function CampaignDetail({ params }: { params: Promise<{ id:
           {code.provisionedInStoreAt ? <Badge tone="green">Code active</Badge> : <Badge tone="amber">Code being activated</Badge>}
           <CopyBlock label="Your code" value={code.code} />
           <OriginLink path={`/r/${code.code}`} label="Tracking link" />
-          <p className="text-xs text-white/45">Linked to master code {code.masterDiscountCode}. Clicks {code.clickCount}.</p>
+          <p className="text-xs text-faint">Linked to master code {code.masterDiscountCode}. Clicks {code.clickCount}.</p>
         </div>
       ) : null}
       <Card>
-        <p className="text-sm text-white/60">Post views {views.toLocaleString()} · likes {likes.toLocaleString()}</p>
+        <p className="text-sm text-muted">Post views {views.toLocaleString()} · likes {likes.toLocaleString()}</p>
         <ul className="mt-3 space-y-2 text-sm">
           {submissions.map((submission) => <li key={submission.id}>{submission.title ?? submission.platform} · {submission.status}</li>)}
-          {submissions.length === 0 ? <li className="text-white/45">No submissions yet. Use the studio to draft one.</li> : null}
+          {submissions.length === 0 ? <li className="text-faint">No submissions yet. Use the studio to draft one.</li> : null}
         </ul>
       </Card>
     </div>

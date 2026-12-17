@@ -26,7 +26,7 @@ export function JoinActions({ campaignId, joined }: { campaignId: string; joined
   if (joined) return null;
   return (
     <div className="space-y-2">
-      {error ? <p className="text-sm text-red-300">{error}</p> : null}
+      {error ? <p className="text-sm text-negative">{error}</p> : null}
       <div className="flex gap-2">
         <Button data-testid="join-campaign" disabled={pending} onClick={() => act("join")}>Join & get my code</Button>
         <Button variant="ghost" disabled={pending} onClick={() => act("decline")}>Decline</Button>
@@ -51,8 +51,8 @@ export function OriginLink({ path, label }: { path: string; label: string }) {
 export function CopyBlock({ label, value }: { label: string; value: string }) {
   const [copied, setCopied] = useState(false);
   return (
-    <div className="rounded-xl border border-white/10 bg-black/30 p-3">
-      <p className="text-xs uppercase tracking-wide text-white/45">{label}</p>
+    <div className="rounded-xl border border-line bg-bg p-3">
+      <p className="text-xs uppercase tracking-wide text-faint">{label}</p>
       <p className="mt-1 break-all font-mono text-sm" data-testid={label === "Tracking link" ? "tracking-link" : "discount-code"}>{value}</p>
       <Button
         className="mt-3"
@@ -134,8 +134,8 @@ export function OnboardingForm() {
 
   return (
     <div className="space-y-4">
-      <p className="text-sm text-white/55">Step {step + 1} of 3</p>
-      {error ? <p className="text-sm text-red-300">{error}</p> : null}
+      <p className="text-sm text-muted">Step {step + 1} of 3</p>
+      {error ? <p className="text-sm text-negative">{error}</p> : null}
       {step === 0 ? (
         <div className="space-y-3">
           <Field label="Display name"><input className={inputClass} value={form.displayName} onChange={(e) => set("displayName", e.target.value)} /></Field>
@@ -239,23 +239,23 @@ export function StudioClient({ campaigns }: { campaigns: { id: string; title: st
         </Field>
       </div>
       <Button data-testid="studio-generate" onClick={generate} disabled={loading || !campaignId}>{loading ? "Writing…" : "Generate"}</Button>
-      {error ? <p className="text-sm text-red-300">{error}</p> : null}
+      {error ? <p className="text-sm text-negative">{error}</p> : null}
       {result ? (
-        <div className="space-y-3 rounded-2xl border border-white/10 p-4">
-          {result.source === "fallback" ? <span data-testid="template-mode-badge" className="rounded-full bg-amber-400/15 px-2 py-1 text-xs text-amber-100">Template mode</span> : <span className="text-xs text-emerald-200">Gemini</span>}
+        <div className="space-y-3 rounded-xl border border-line p-4">
+          {result.source === "fallback" ? <span data-testid="template-mode-badge" className="rounded-full bg-amber-400/15 px-2 py-1 text-xs text-warning">Template mode</span> : <span className="text-xs text-positive">Gemini</span>}
           <h3 className="font-medium">Hooks</h3>
-          <ul className="list-disc space-y-1 pl-5 text-sm text-white/80">{(result.hooks as string[]).map((hook) => <li key={hook}>{hook}</li>)}</ul>
+          <ul className="list-disc space-y-1 pl-5 text-sm text-ink">{(result.hooks as string[]).map((hook) => <li key={hook}>{hook}</li>)}</ul>
           <h3 className="font-medium">Script</h3>
           <ol className="space-y-2 text-sm">
             {((result.script as { beats: { label: string; line: string; visual: string }[] }).beats).map((beat) => (
-              <li key={beat.label}><span className="text-[#8ec8ff]">{beat.label}.</span> {beat.line} <span className="text-white/45">({beat.visual})</span></li>
+              <li key={beat.label}><span className="text-accent">{beat.label}.</span> {beat.line} <span className="text-faint">({beat.visual})</span></li>
             ))}
           </ol>
           <p className="text-sm">{(result.script as { cta: string }).cta}</p>
           <h3 className="font-medium">Captions</h3>
-          {(result.captions as string[]).map((caption) => <p key={caption} className="text-sm text-white/75">{caption}</p>)}
-          <p className="text-sm text-white/60">{(result.hashtags as string[]).join(" ")}</p>
-          <p className="text-xs text-white/45">{String(result.disclosure)}</p>
+          {(result.captions as string[]).map((caption) => <p key={caption} className="text-sm text-ink">{caption}</p>)}
+          <p className="text-sm text-muted">{(result.hashtags as string[]).join(" ")}</p>
+          <p className="text-xs text-faint">{String(result.disclosure)}</p>
           <Button variant="ghost" onClick={saveDraft}>Save as draft</Button>
         </div>
       ) : null}
@@ -293,7 +293,7 @@ export function SettingsActions() {
         router.push("/");
         router.refresh();
       }}>Delete account</Button>
-      {message ? <p className="text-sm text-white/70">{message}</p> : null}
+      {message ? <p className="text-sm text-muted">{message}</p> : null}
     </div>
   );
 }

@@ -17,8 +17,8 @@ export default async function StudioPage() {
     .where(and(eq(campaignAssignments.influencerId, profile.id), eq(campaignAssignments.status, "joined")));
   return (
     <div className="space-y-4">
-      <h1 className="text-2xl font-semibold">AI Content Studio</h1>
-      <p className="text-sm text-white/60">Scripts, hooks, and captions from the campaign brief. Without a Gemini key, YAS uses a fixed template.</p>
+      <h1 className="h-app">AI Content Studio</h1>
+      <p className="text-sm text-muted">Scripts, hooks, and captions from the campaign brief. Without a Gemini key, YAS uses a fixed template.</p>
       {rows.length === 0 ? <Empty title="Join a campaign first" body="The studio only writes for campaigns you have joined." /> : (
         <StudioClient campaigns={rows.map((row) => ({ id: row.campaign.id, title: row.campaign.title, platforms: row.campaign.platforms }))} />
       )}
