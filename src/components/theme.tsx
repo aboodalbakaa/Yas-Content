@@ -25,7 +25,11 @@ export function ThemeToggle({ className = "" }: { className?: string }) {
       onClick={() => {
         const next = theme === "dark" ? "light" : "dark";
         document.documentElement.dataset.theme = next;
-        localStorage.setItem("yas-theme", next);
+        try {
+          localStorage.setItem("yas-theme", next);
+        } catch {
+          /* storage can be blocked */
+        }
         window.dispatchEvent(new Event("yas-theme"));
       }}
       aria-label={theme === "dark" ? "Switch to light theme" : "Switch to dark theme"}

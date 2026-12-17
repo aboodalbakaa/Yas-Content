@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { formatMoney } from "@/lib/money";
-import { Button, Card, Field, inputClass } from "./ui";
+import { Button, Card, Field, inputClass, textareaClass } from "./ui";
 
 async function post(url: string, body: unknown) {
   const res = await fetch(url, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
@@ -115,12 +115,12 @@ export function CampaignForm({ brands }: { brands: { id: string; name: string; d
       <Field label="Status">
         <select name="status" className={inputClass} defaultValue="draft"><option>draft</option><option>active</option><option>paused</option><option>ended</option></select>
       </Field>
-      <Field label="Brief"><textarea className={inputClass} rows={5} value={brief} onChange={(e) => setBrief(e.target.value)} required /></Field>
+      <Field label="Brief"><textarea className={textareaClass} rows={5} value={brief} onChange={(e) => setBrief(e.target.value)} required /></Field>
       <Button type="button" variant="ghost" onClick={refine}>Refine brief</Button>
       {source ? <p className="text-xs text-faint">Brief source: {source}</p> : null}
-      <Field label="Key messages"><textarea className={inputClass} rows={3} value={messages} onChange={(e) => setMessages(e.target.value)} /></Field>
-      <Field label="Do"><textarea className={inputClass} rows={2} value={dos} onChange={(e) => setDos(e.target.value)} /></Field>
-      <Field label="Don't"><textarea className={inputClass} rows={2} value={donts} onChange={(e) => setDonts(e.target.value)} /></Field>
+      <Field label="Key messages"><textarea className={textareaClass} rows={3} value={messages} onChange={(e) => setMessages(e.target.value)} /></Field>
+      <Field label="Do"><textarea className={textareaClass} rows={2} value={dos} onChange={(e) => setDos(e.target.value)} /></Field>
+      <Field label="Don't"><textarea className={textareaClass} rows={2} value={donts} onChange={(e) => setDonts(e.target.value)} /></Field>
       <Button type="submit">Create campaign</Button>
     </form>
   );

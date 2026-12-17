@@ -8,8 +8,8 @@ export function TrendChart({ data }: { data: { day: string; sales: number }[] })
     <div className="h-56 w-full">
       <ResponsiveContainer width="100%" height="100%">
         <BarChart data={rows}>
-          <XAxis dataKey="day" stroke="currentColor" fontSize={12} className="text-faint" />
-          <YAxis stroke="currentColor" fontSize={12} className="text-faint" />
+          <XAxis dataKey="day" stroke="var(--faint)" fontSize={12} />
+          <YAxis stroke="var(--faint)" fontSize={12} />
           <Tooltip />
           <Bar dataKey="sales" fill="var(--accent)" radius={2} />
         </BarChart>

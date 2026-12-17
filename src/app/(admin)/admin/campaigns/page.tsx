@@ -10,7 +10,7 @@ export default async function CampaignsAdminPage() {
   const rows = await db.select({ campaign: campaigns, brand: brandPartners.name }).from(campaigns).innerJoin(brandPartners, eq(campaigns.brandPartnerId, brandPartners.id)).orderBy(desc(campaigns.createdAt));
   return (
     <div className="space-y-4">
-      <div className="flex items-center justify-between"><h1 className="h-app">Campaigns</h1><Link className="inline-flex min-h-11 items-center rounded-full bg-accent px-4 text-sm" href="/admin/campaigns/new">New campaign</Link></div>
+      <div className="flex items-center justify-between"><h1 className="h-app">Campaigns</h1><Link className="inline-flex h-11 items-center rounded-[6px] bg-accent px-4 text-sm font-medium text-accent-fg" href="/admin/campaigns/new">New campaign</Link></div>
       {rows.map((row) => (
         <Link key={row.campaign.id} href={`/admin/campaigns/${row.campaign.id}`}><Card><div className="flex justify-between"><div><p className="font-medium">{row.campaign.title}</p><p className="text-sm text-muted">{row.brand}</p></div><Badge>{row.campaign.status}</Badge></div></Card></Link>
       ))}

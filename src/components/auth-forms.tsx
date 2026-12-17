@@ -52,7 +52,7 @@ export function LoginForm({ demo }: { demo: boolean }) {
 
   return (
     <form onSubmit={onSubmit} className="space-y-4">
-      {error ? <p className="rounded-[6px] border border-line p-3 text-sm text-negative">{error}</p> : null}
+      {error ? <p role="alert" className="rounded-[6px] border border-line p-3 text-sm text-negative">{error}</p> : null}
       <Field label="Email">
         <input className={inputClass} type="email" required value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" />
       </Field>
@@ -101,7 +101,7 @@ export function SignupForm() {
 
   return (
     <form onSubmit={onSubmit} className="space-y-4">
-      {error ? <p className="rounded-[6px] border border-line p-3 text-sm text-negative">{error}</p> : null}
+      {error ? <p role="alert" className="rounded-[6px] border border-line p-3 text-sm text-negative">{error}</p> : null}
       <Field label="Name"><input className={inputClass} required value={name} onChange={(e) => setName(e.target.value)} /></Field>
       <Field label="Email"><input className={inputClass} type="email" required value={email} onChange={(e) => setEmail(e.target.value)} /></Field>
       <Field label="Password"><input className={inputClass} type="password" required minLength={10} value={password} onChange={(e) => setPassword(e.target.value)} /></Field>

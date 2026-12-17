@@ -3,6 +3,7 @@ import { getSessionCookie } from "better-auth/cookies";
 
 export function proxy(request: NextRequest) {
   const requestHeaders = new Headers(request.headers);
+  requestHeaders.delete("x-pathname");
   requestHeaders.set("x-pathname", request.nextUrl.pathname);
   if (!getSessionCookie(request)) {
     const url = new URL("/login", request.url);

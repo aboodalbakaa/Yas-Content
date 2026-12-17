@@ -34,9 +34,20 @@ export function Constellation() {
       canvas.height = Math.max(1, Math.floor(rect.height * dpr));
       canvas.style.width = `${rect.width}px`;
       canvas.style.height = `${rect.height}px`;
+      if (reduce) draw(performance.now());
+    };
+
+    const start = () => {
+      if (reduce || !visible || raf) return;
+      raf = requestAnimationFrame(draw);
+    };
+
+    const onTheme = () => {
+      if (reduce) draw(performance.now());
     };
 
     const draw = (time: number) => {
+      raf = 0;
       const minGap = pointer.active ? active : idle;
       if (!reduce && time - last < minGap) {
         raf = requestAnimationFrame(draw);
@@ -108,19 +119,25 @@ export function Constellation() {
     parent.addEventListener("pointermove", onMove);
     parent.addEventListener("pointerleave", onLeave);
     window.addEventListener("resize", resize);
+    window.addEventListener("yas-theme", onTheme);
     const observer = new IntersectionObserver(([entry]) => {
       visible = entry?.isIntersecting ?? true;
-      if (visible && !reduce) raf = requestAnimationFrame(draw);
+      if (visible) start();
+      else if (raf) {
+        cancelAnimationFrame(raf);
+        raf = 0;
+      }
     });
     observer.observe(parent);
-    raf = requestAnimationFrame(draw);
-    if (reduce) draw(0);
+    if (reduce) draw(performance.now());
+    else start();
     return () => {
       cancelAnimationFrame(raf);
       observer.disconnect();
       parent.removeEventListener("pointermove", onMove);
       parent.removeEventListener("pointerleave", onLeave);
       window.removeEventListener("resize", resize);
+      window.removeEventListener("yas-theme", onTheme);
     };
   }, []);
 

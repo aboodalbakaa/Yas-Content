@@ -17,10 +17,10 @@ const nextConfig: NextConfig = {
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];
   },
-  async rewrites() {
+  async redirects() {
     return [
-      { source: "/influencer", destination: "/app" },
-      { source: "/influencer/:path*", destination: "/app/:path*" },
+      { source: "/influencer", destination: "/app", permanent: false },
+      { source: "/influencer/:path*", destination: "/app/:path*", permanent: false },
     ];
   },
 };

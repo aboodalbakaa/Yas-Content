@@ -2,7 +2,7 @@
 
 import { useState, useSyncExternalStore } from "react";
 import { useRouter } from "next/navigation";
-import { Button, Field, inputClass } from "./ui";
+import { Button, Field, inputClass, textareaClass } from "./ui";
 
 export function JoinActions({ campaignId, joined }: { campaignId: string; joined: boolean }) {
   const router = useRouter();
@@ -75,25 +75,43 @@ export function CopyBlock({ label, value }: { label: string; value: string }) {
   );
 }
 
-export function OnboardingForm() {
+export type ProfileFormValues = {
+  displayName: string;
+  handle: string;
+  bio: string;
+  country: string;
+  city: string;
+  platform: string;
+  socialHandle: string;
+  socialUrl: string;
+  followers: string;
+  engagement: string;
+  niches: string;
+  languages: string;
+  payoutEmail: string;
+};
+
+const emptyProfile: ProfileFormValues = {
+  displayName: "",
+  handle: "",
+  bio: "",
+  country: "US",
+  city: "",
+  platform: "instagram",
+  socialHandle: "",
+  socialUrl: "https://instagram.com/",
+  followers: "10000",
+  engagement: "350",
+  niches: "beauty",
+  languages: "en",
+  payoutEmail: "",
+};
+
+export function OnboardingForm({ initial }: { initial?: Partial<ProfileFormValues> }) {
   const router = useRouter();
   const [step, setStep] = useState(0);
   const [error, setError] = useState<string | null>(null);
-  const [form, setForm] = useState({
-    displayName: "",
-    handle: "",
-    bio: "",
-    country: "US",
-    city: "",
-    platform: "instagram",
-    socialHandle: "",
-    socialUrl: "https://instagram.com/",
-    followers: "10000",
-    engagement: "350",
-    niches: "beauty",
-    languages: "en",
-    payoutEmail: "",
-  });
+  const [form, setForm] = useState<ProfileFormValues>({ ...emptyProfile, ...initial });
 
   function set<K extends keyof typeof form>(key: K, value: string) {
     setForm((current) => ({ ...current, [key]: value }));
@@ -140,7 +158,7 @@ export function OnboardingForm() {
         <div className="space-y-3">
           <Field label="Display name"><input className={inputClass} value={form.displayName} onChange={(e) => set("displayName", e.target.value)} /></Field>
           <Field label="Handle"><input className={inputClass} value={form.handle} onChange={(e) => set("handle", e.target.value.toLowerCase())} placeholder="maya.makes" /></Field>
-          <Field label="Bio"><textarea className={inputClass} rows={3} value={form.bio} onChange={(e) => set("bio", e.target.value)} /></Field>
+          <Field label="Bio"><textarea className={textareaClass} rows={3} value={form.bio} onChange={(e) => set("bio", e.target.value)} /></Field>
           <Field label="City"><input className={inputClass} value={form.city} onChange={(e) => set("city", e.target.value)} /></Field>
         </div>
       ) : null}
@@ -179,6 +197,7 @@ export function StudioClient({ campaigns }: { campaigns: { id: string; title: st
   const [tone, setTone] = useState("authentic");
   const [result, setResult] = useState<Record<string, unknown> | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
   async function generate() {
@@ -197,21 +216,32 @@ export function StudioClient({ campaigns }: { campaigns: { id: string; title: st
 
   async function saveDraft() {
     if (!result) return;
+    setError(null);
+    setNotice(null);
     const beats = (result.script as { beats: { line: string }[] }).beats.map((beat) => beat.line).join("\n");
-    await fetch("/api/submissions", {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({
-        campaignId,
-        platform,
-        title: String((result.hooks as string[])[0] ?? "Draft"),
-        script: beats,
-        caption: String((result.captions as string[])[0] ?? ""),
-        aiGenerated: true,
-        submit: false,
-      }),
-    });
-    alert("Saved as a draft submission");
+    try {
+      const res = await fetch("/api/submissions", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          campaignId,
+          platform,
+          title: String((result.hooks as string[])[0] ?? "Draft"),
+          script: beats,
+          caption: String((result.captions as string[])[0] ?? ""),
+          aiGenerated: true,
+          submit: false,
+        }),
+      });
+      if (!res.ok) {
+        const body = await res.json().catch(() => ({}));
+        setError(body.error?.message ?? "Could not save the draft");
+        return;
+      }
+      setNotice("Saved");
+    } catch {
+      setError("Could not save the draft");
+    }
   }
 
   return (
@@ -257,6 +287,7 @@ export function StudioClient({ campaigns }: { campaigns: { id: string; title: st
           <p className="text-sm text-muted">{(result.hashtags as string[]).join(" ")}</p>
           <p className="text-xs text-faint">{String(result.disclosure)}</p>
           <Button variant="ghost" onClick={saveDraft}>Save as draft</Button>
+          {notice ? <p className="text-sm text-positive">{notice}</p> : null}
         </div>
       ) : null}
     </div>

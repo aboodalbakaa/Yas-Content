@@ -41,6 +41,8 @@ export function Field({ label, children }: { label: string; children: React.Reac
 
 export const inputClass = "h-11 w-full rounded-[6px] border border-line bg-bg px-3 text-ink outline-none transition-[border-color] duration-150 focus:border-accent";
 
+export const textareaClass = "min-h-11 w-full rounded-[6px] border border-line bg-bg px-3 py-2.5 text-ink outline-none transition-[border-color] duration-150 focus:border-accent";
+
 export function Badge({ children, tone = "info" }: { children: React.ReactNode; tone?: "info" | "positive" | "warning" | "negative" | "neutral" | "blue" | "green" | "amber" | "red" | "gray" }) {
   const map = { blue: "info", green: "positive", amber: "warning", red: "negative", gray: "neutral" } as const;
   const key = (map as Record<string, string>)[tone] ?? tone;
@@ -73,9 +75,9 @@ export function Empty({ title, body }: { title: string; body: string }) {
   );
 }
 
-export function Wordmark({ href = "/" }: { href?: string }) {
+export function Wordmark({ href = "/", onClick }: { href?: string; onClick?: () => void }) {
   return (
-    <Link href={href} className="flex items-baseline gap-2">
+    <Link href={href} onClick={onClick} className="flex items-baseline gap-2">
       <span className="text-[15px] font-semibold tracking-[-0.04em]">YAS</span>
       <span className="num text-[12px] font-normal text-faint">Content</span>
     </Link>

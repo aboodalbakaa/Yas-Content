@@ -26,13 +26,13 @@
   --card: #ffffff;
   --fg: #03080a;
   --muted: #505456;
-  --faint: #8f9193;
+  --faint: #6a6e70;
   --line: #03080a14;
   --accent: #c9187d;
   --accent-fg: #fcfcfe;
   --positive: #007544;
   --negative: #bf0024;
-  --warning: #e5a000;
+  --warning: #8a5a00;
   --info: #035ade;
 }
 
@@ -42,14 +42,14 @@
   --card: #080d0f;
   --fg: #fcfcfe;
   --muted: #9fa1a3;
-  --faint: #707375;
+  --faint: #808284;
   --line: #fcfcfe14;
   --accent: #ff2ea6;
   --accent-fg: #03080a;
   --positive: #34dfaa;
   --negative: #ff2d55;
   --warning: #e5a000;
-  --info: #035ade;
+  --info: #6ea8ff;
 }
 
 :root {

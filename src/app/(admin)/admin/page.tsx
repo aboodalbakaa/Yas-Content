@@ -36,20 +36,31 @@ export default async function AdminHome() {
     currency: payoutLedger.currency,
     total: sql<string>`coalesce(sum(${payoutLedger.amountMinor}),0)::bigint`,
   }).from(payoutLedger).where(and(eq(payoutLedger.entryType, "influencer_commission"), eq(payoutLedger.status, "pending"))).groupBy(payoutLedger.currency);
-  const currency = (sales[0]?.currency ?? "USD").trim();
-  const money = (rows: { currency: string; total?: string; net?: string }[], key: "total" | "net") => {
+  const yasNet = commission.filter((row) => row.type === "yas_net");
+  const currencies = Array.from(new Set([
+    ...sales.map((row) => row.currency.trim()),
+    ...yasNet.map((row) => row.currency.trim()),
+    ...pending.map((row) => row.currency.trim()),
+  ].filter(Boolean))).sort();
+  const shown = currencies.length > 0 ? currencies : ["USD"];
+  const amount = (rows: { currency: string; total?: string; net?: string }[], currency: string, key: "total" | "net") => {
     const row = rows.find((item) => item.currency.trim() === currency);
     return formatMoney(Number(row?.[key] ?? 0), currency);
   };
-  const yasNet = commission.filter((row) => row.type === "yas_net");
   const top = await db.select({ id: campaigns.id, title: campaigns.title, status: campaigns.status, slug: campaigns.slug }).from(campaigns).limit(8);
   return (
     <div className="space-y-6">
       <h1 className="h-app">Overview</h1>
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-        <Stat label="GMV" value={money(sales, "net")} hint={`${Number(kpis?.views ?? 0).toLocaleString()} views · ${Number(clicks?.clicks ?? 0).toLocaleString()} clicks`} />
-        <Stat label="YAS net margin" value={money(yasNet, "total")} />
-        <Stat label="Pending influencer payouts" value={money(pending, "total")} />
+        {shown.map((currency) => (
+          <Stat key={`gmv-${currency}`} label={`GMV ${currency}`} value={amount(sales, currency, "net")} hint={`${Number(kpis?.views ?? 0).toLocaleString()} views · ${Number(clicks?.clicks ?? 0).toLocaleString()} clicks`} />
+        ))}
+        {shown.map((currency) => (
+          <Stat key={`yas-${currency}`} label={`YAS net margin ${currency}`} value={amount(yasNet, currency, "total")} />
+        ))}
+        {shown.map((currency) => (
+          <Stat key={`pending-${currency}`} label={`Pending influencer payouts ${currency}`} value={amount(pending, currency, "total")} />
+        ))}
         <Stat label="Active campaigns" value={String(activeCount?.total ?? 0)} />
       </div>
       <Card>

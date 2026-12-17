@@ -31,7 +31,7 @@ export default async function CampaignAdmin({ params, searchParams }: { params: 
         <Link className="inline-flex min-h-11 items-center text-sm text-accent" href={`/admin/campaigns/${id}/report`}>Brand proof</Link>
       </div>
       <div className="flex gap-2 overflow-x-auto text-sm">
-        {tabs.map((item) => <Link key={item} className={`inline-flex min-h-11 items-center rounded-full px-3 ${tab === item ? "bg-accent" : "bg-card"}`} href={`?tab=${item}`}>{item}</Link>)}
+        {tabs.map((item) => <Link key={item} aria-current={tab === item ? "page" : undefined} className={`inline-flex min-h-11 items-center rounded-[6px] px-3 ${tab === item ? "bg-accent text-accent-fg" : "bg-card"}`} href={`?tab=${item}`}>{item}</Link>)}
       </div>
       {tab === "overview" ? <Card><p className="whitespace-pre-wrap text-sm">{campaign.brief}</p></Card> : null}
       {tab === "influencers" ? <Card><AssignForm campaignId={id} influencers={influencers.map((row) => ({ id: row.id, displayName: row.displayName, handle: row.handle }))} /></Card> : null}

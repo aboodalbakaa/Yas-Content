@@ -27,7 +27,7 @@ export default async function CampaignsPage({ searchParams }: { searchParams: Pr
       <h1 className="h-app">Campaigns</h1>
       <div className="flex gap-2 text-sm">
         {(["invited", "active", "past"] as const).map((key) => (
-          <Link key={key} href={`/app/campaigns?tab=${key}`} className={`inline-flex min-h-11 items-center rounded-full px-3 ${tab === key ? "bg-accent" : "bg-card"}`}>{key}</Link>
+          <Link key={key} href={`/app/campaigns?tab=${key}`} aria-current={tab === key ? "page" : undefined} className={`inline-flex min-h-11 items-center rounded-[6px] px-3 ${tab === key ? "bg-accent text-accent-fg" : "bg-card"}`}>{key}</Link>
         ))}
       </div>
       {current.length === 0 ? <Empty title="Nothing in this tab" body="Pushed campaigns from YAS show up as invitations." /> : current.map((row) => (

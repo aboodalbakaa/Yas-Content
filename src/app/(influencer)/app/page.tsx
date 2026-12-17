@@ -24,16 +24,21 @@ export default async function InfluencerHome() {
     .from(payoutLedger)
     .where(and(eq(payoutLedger.influencerId, profile.id), eq(payoutLedger.entryType, "influencer_commission")))
     .groupBy(payoutLedger.status, payoutLedger.currency);
-  const currency = (money[0]?.currency ?? rows[0]?.campaign.currency ?? "USD").trim();
-  const totals = { pending: 0, approved: 0, paid: 0 };
-  for (const row of money.filter((item) => item.currency.trim() === currency)) totals[row.status] = Number(row.total);
   const clicks = rows.reduce((sum, row) => sum + (row.code?.clickCount ?? 0), 0);
-  const [sales] = await db
+  const sales = await db
     .select({
+      currency: salesEvents.currency,
       net: sql<string>`coalesce(sum(case when ${salesEvents.eventType} = 'sale' then ${salesEvents.amountMinor} else -${salesEvents.amountMinor} end),0)::bigint`,
     })
     .from(salesEvents)
-    .where(and(eq(salesEvents.influencerId, profile.id), eq(salesEvents.attributionStatus, "attributed")));
+    .where(and(eq(salesEvents.influencerId, profile.id), eq(salesEvents.attributionStatus, "attributed")))
+    .groupBy(salesEvents.currency);
+  const currencies = Array.from(new Set([
+    ...money.map((row) => row.currency.trim()),
+    ...sales.map((row) => row.currency.trim()),
+    ...rows.map((row) => row.campaign.currency.trim()),
+  ].filter(Boolean))).sort();
+  const shown = currencies.length > 0 ? currencies : ["USD"];
   return (
     <div className="space-y-5">
       <div>
@@ -42,10 +47,22 @@ export default async function InfluencerHome() {
       </div>
       <div className="grid grid-cols-2 gap-3">
         <Stat label="Clicks" value={String(clicks)} />
-        <Stat label="Attributed sales" value={formatMoney(Number(sales?.net ?? 0), currency)} />
-        <Stat label="Pending" value={formatMoney(totals.pending, currency)} />
-        <Stat label="Approved" value={formatMoney(totals.approved, currency)} />
-        <Stat label="Paid" value={formatMoney(totals.paid, currency)} />
+        {shown.map((currency) => {
+          const totals = { pending: 0, approved: 0, paid: 0 };
+          for (const row of money) {
+            if (row.currency.trim() !== currency) continue;
+            totals[row.status] = Number(row.total);
+          }
+          const net = sales.find((row) => row.currency.trim() === currency)?.net ?? 0;
+          return (
+            <div key={currency} className="contents">
+              <Stat label={`Attributed sales ${currency}`} value={formatMoney(Number(net), currency)} />
+              <Stat label={`Pending ${currency}`} value={formatMoney(totals.pending, currency)} />
+              <Stat label={`Approved ${currency}`} value={formatMoney(totals.approved, currency)} />
+              <Stat label={`Paid ${currency}`} value={formatMoney(totals.paid, currency)} />
+            </div>
+          );
+        })}
       </div>
       <h2 className="text-lg font-medium">Active campaigns</h2>
       {rows.filter((row) => row.assignment.status === "joined" || row.assignment.status === "invited").length === 0 ? (
