@@ -12,14 +12,15 @@ import { requireRole } from "@/server/auth/guards";
 
 export default async function AdminHome() {
   await requireRole("admin");
-  const [sales] = await db.select({
-    net: sql<number>`coalesce(sum(case when ${salesEvents.eventType} = 'sale' then ${salesEvents.amountMinor} else -${salesEvents.amountMinor} end),0)::int`,
-  }).from(salesEvents);
+  const sales = await db.select({
+    currency: salesEvents.currency,
+    net: sql<string>`coalesce(sum(case when ${salesEvents.eventType} = 'sale' then ${salesEvents.amountMinor} else -${salesEvents.amountMinor} end),0)::bigint`,
+  }).from(salesEvents).groupBy(salesEvents.currency);
   const commission = await db.select({
     type: payoutLedger.entryType,
-    total: sql<number>`coalesce(sum(${payoutLedger.amountMinor}),0)::int`,
-  }).from(payoutLedger).groupBy(payoutLedger.entryType);
-  const map = Object.fromEntries(commission.map((row) => [row.type, Number(row.total)]));
+    currency: payoutLedger.currency,
+    total: sql<string>`coalesce(sum(${payoutLedger.amountMinor}),0)::bigint`,
+  }).from(payoutLedger).groupBy(payoutLedger.entryType, payoutLedger.currency);
   const [kpis] = await db.select({
     views: sql<number>`coalesce(sum(${kpiSnapshots.views}),0)::bigint`,
     likes: sql<number>`coalesce(sum(${kpiSnapshots.likes}),0)::int`,
@@ -28,7 +29,7 @@ export default async function AdminHome() {
   const [clicks] = await db.select({ clicks: sql<number>`coalesce(sum(${influencerCodes.clickCount}),0)::int` }).from(influencerCodes);
   const daily = await db.select({
     day: sql<string>`to_char(${salesEvents.occurredAt}, 'YYYY-MM-DD')`,
-    sales: sql<number>`coalesce(sum(case when ${salesEvents.eventType} = 'sale' then ${salesEvents.amountMinor} else -${salesEvents.amountMinor} end),0)::int`,
+    sales: sql<string>`coalesce(sum(case when ${salesEvents.eventType} = 'sale' then ${salesEvents.amountMinor} else -${salesEvents.amountMinor} end),0)::bigint`,
   }).from(salesEvents).groupBy(sql`1`).orderBy(sql`1`).limit(30);
   const top = await db.select({ id: campaigns.id, title: campaigns.title }).from(campaigns).limit(6);
   return (
@@ -38,10 +39,10 @@ export default async function AdminHome() {
         <h1 className="text-3xl font-semibold">YAS ops</h1>
       </div>
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-        <Stat label="Net sales" value={formatMoney(Number(sales?.net ?? 0), "USD")} />
-        <Stat label="Brand owes YAS" value={formatMoney(map.brand_commission ?? 0, "USD")} />
-        <Stat label="Influencer payable" value={formatMoney(map.influencer_commission ?? 0, "USD")} />
-        <Stat label="YAS keeps" value={formatMoney(map.yas_net ?? 0, "USD")} />
+        {sales.map((row) => <Stat key={`net-${row.currency}`} label={`Net sales ${row.currency.trim()}`} value={formatMoney(Number(row.net), row.currency)} />)}
+        {commission.filter((row) => row.type === "brand_commission").map((row) => <Stat key={`brand-${row.currency}`} label={`Brand owes YAS ${row.currency.trim()}`} value={formatMoney(Number(row.total), row.currency)} />)}
+        {commission.filter((row) => row.type === "influencer_commission").map((row) => <Stat key={`inf-${row.currency}`} label={`Influencer payable ${row.currency.trim()}`} value={formatMoney(Number(row.total), row.currency)} />)}
+        {commission.filter((row) => row.type === "yas_net").map((row) => <Stat key={`yas-${row.currency}`} label={`YAS keeps ${row.currency.trim()}`} value={formatMoney(Number(row.total), row.currency)} />)}
         <Stat label="Reach views" value={Number(kpis?.views ?? 0).toLocaleString()} />
         <Stat label="Likes" value={Number(kpis?.likes ?? 0).toLocaleString()} />
         <Stat label="Tracked clicks" value={Number(clicks?.clicks ?? 0).toLocaleString()} />
@@ -49,7 +50,7 @@ export default async function AdminHome() {
       </div>
       <Card>
         <h2 className="mb-3 font-medium">Sales, last periods</h2>
-        <TrendChart data={daily} />
+        <TrendChart data={daily.map((row) => ({ day: row.day, sales: Number(row.sales) }))} />
       </Card>
       <div className="grid gap-3 sm:grid-cols-2">
         {top.map((campaign) => (

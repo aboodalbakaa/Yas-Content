@@ -8,6 +8,7 @@ import { brandWebhookSecret, safeEqual, signWebhook } from "@/lib/hmac";
 import { parseMoney } from "@/lib/money";
 import { rateLimit } from "@/lib/rate-limit";
 import { handle, json } from "@/server/http";
+import { SaleEventError, resolveExternalEventId } from "@/lib/sale-events";
 import { recordSaleEvent } from "@/server/services/sales";
 
 const eventSchema = z.object({
@@ -53,7 +54,7 @@ export const POST = handle(async (req) => {
   const results = [];
   for (const event of parsed.data.events) {
     try {
-      const eventId = event.eventId ?? (event.type === "cancel" ? `cancel:${event.orderId}` : event.orderId);
+      const eventId = resolveExternalEventId(event.type, event.orderId, event.eventId);
       const result = await recordSaleEvent({
         brandPartnerId: brand.id,
         eventType: event.type,
@@ -72,9 +73,9 @@ export const POST = handle(async (req) => {
     } catch (error) {
       results.push({
         orderId: event.orderId,
-        eventId: event.eventId ?? event.orderId,
+        eventId: event.eventId ?? null,
         status: "error",
-        message: error instanceof Error ? error.message : "error",
+        message: error instanceof SaleEventError || error instanceof Error ? error.message : "error",
       });
     }
   }

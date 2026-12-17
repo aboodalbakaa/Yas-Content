@@ -9,6 +9,7 @@ import {
   pgTable,
   text,
   unique,
+  uniqueIndex,
   uuid,
   type AnyPgColumn,
 } from "drizzle-orm/pg-core";
@@ -45,6 +46,7 @@ export const salesEvents = pgTable(
     attributionStatus: attributionStatus("attribution_status").notNull(),
     appliedYasRateBps: integer("applied_yas_rate_bps"),
     appliedSplitBps: integer("applied_split_bps"),
+    holdDays: integer("hold_days"),
     reviewReason: text("review_reason"),
     importBatchId: text("import_batch_id"),
     rawPayload: jsonb("raw_payload"),
@@ -52,6 +54,9 @@ export const salesEvents = pgTable(
   },
   (t) => [
     unique("sales_event_idem_uq").on(t.brandPartnerId, t.externalOrderId, t.eventType, t.externalEventId),
+    uniqueIndex("sales_one_sale_per_order_uq")
+      .on(t.brandPartnerId, t.externalOrderId)
+      .where(sql`${t.eventType} = 'sale'`),
     check("sales_amount_chk", sql`${t.amountMinor} >= 0`),
     index("sales_campaign_time_idx").on(t.campaignId, t.occurredAt),
     index("sales_influencer_time_idx").on(t.influencerId, t.occurredAt),

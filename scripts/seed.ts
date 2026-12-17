@@ -12,6 +12,7 @@ import { payoutLedger } from "../src/db/schema/ledger";
 import { notifications } from "../src/db/schema/notifications";
 import { salesEvents } from "../src/db/schema/sales";
 import { recordSaleEvent } from "../src/server/services/sales";
+import { assertSeedIdentity, seedIsAllowed } from "../src/lib/seed-guard";
 
 function uuidFromKey(key: string) {
   const chars = createHash("sha256").update(`yas:${key}`).digest("hex").slice(0, 32).split("");
@@ -67,28 +68,34 @@ function passwordOrRandom(name: string) {
 }
 
 async function upsertUser(id: string, name: string, email: string, role: "admin" | "influencer", password: string) {
-  await db.insert(users).values({ id, name, email, emailVerified: true, role }).onConflictDoUpdate({
-    target: users.email,
-    set: { name, role, updatedAt: new Date() },
-  });
-  const [user] = await db.select().from(users).where(eq(users.email, email));
+  const existing = await db.select({ id: users.id }).from(users).where(eq(users.email, email)).limit(1);
+  assertSeedIdentity(existing[0]?.id, id, email);
+  if (!existing[0]) {
+    await db.insert(users).values({ id, name, email, emailVerified: true, role });
+  } else {
+    await db.update(users).set({ name, role, updatedAt: new Date() }).where(eq(users.id, id));
+  }
   const hash = await hashPassword(password);
   await db.insert(accounts).values({
-    id: `acc_${user!.id}`,
-    accountId: user!.id,
+    id: `acc_${id}`,
+    accountId: id,
     providerId: "credential",
-    userId: user!.id,
+    userId: id,
     password: hash,
   }).onConflictDoUpdate({
     target: accounts.id,
-    set: { password: hash, accountId: user!.id, updatedAt: new Date() },
+    set: { password: hash, accountId: id, userId: id, updatedAt: new Date() },
   });
-  return user!.id;
+  return id;
 }
 
 export async function seed() {
-  if (process.env.NODE_ENV === "production" && process.env.ALLOW_DEMO_SEED !== "true") {
-    throw new Error("Refusing to seed while NODE_ENV=production without ALLOW_DEMO_SEED=true");
+  if (!seedIsAllowed({
+    nodeEnv: process.env.NODE_ENV,
+    allowDemoSeed: process.env.ALLOW_DEMO_SEED,
+    databaseUrl: process.env.DATABASE_URL,
+  })) {
+    throw new Error("Refusing to seed. Set ALLOW_DEMO_SEED=true for production or any non-local database.");
   }
   const adminPassword = passwordOrRandom("DEMO_ADMIN_PASSWORD");
   const creatorPassword = passwordOrRandom("DEMO_INFLUENCER_PASSWORD");
@@ -229,7 +236,9 @@ export async function seed() {
     }
   }
 
-  const codes = await db.select().from(influencerCodes).orderBy(asc(influencerCodes.code));
+  const seedCampaignIds = new Set(campaignDefs.map((item) => uuidFromKey(`campaign:${item.slug}`)));
+  const codes = (await db.select().from(influencerCodes).orderBy(asc(influencerCodes.code)))
+    .filter((code) => seedCampaignIds.has(code.campaignId));
   const submissions = ["draft", "submitted", "approved", "live", "changes_requested"] as const;
   for (let i = 0; i < 30; i += 1) {
     const code = codes[i % codes.length]!;

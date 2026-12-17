@@ -1,5 +1,13 @@
 import { z } from "zod";
 
+export function blankToUndefined(value: unknown) {
+  if (typeof value === "string" && value.trim() === "") return undefined;
+  return value;
+}
+
+const optionalText = z.preprocess(blankToUndefined, z.string().optional());
+const optionalMin = (min: number) => z.preprocess(blankToUndefined, z.string().min(min).optional());
+
 const schema = z.object({
   DATABASE_URL: z.string().min(1),
   BETTER_AUTH_SECRET: z.string().min(32),
@@ -7,15 +15,15 @@ const schema = z.object({
   NEXT_PUBLIC_APP_URL: z.string().url(),
   WEBHOOK_SIGNING_SECRET: z.string().min(16),
   IP_HASH_SALT: z.string().min(8),
-  CRON_SECRET: z.string().min(8).optional(),
-  GOOGLE_API_KEY: z.string().optional(),
-  GEMINI_MODEL: z.string().optional(),
-  UPSTASH_REDIS_REST_URL: z.string().optional(),
-  UPSTASH_REDIS_REST_TOKEN: z.string().optional(),
-  DEMO_ADMIN_PASSWORD: z.string().min(10).optional(),
-  DEMO_INFLUENCER_PASSWORD: z.string().min(10).optional(),
-  ALLOW_DEMO_SEED: z.string().optional(),
-  NEXT_PUBLIC_DEMO_MODE: z.string().optional(),
+  CRON_SECRET: optionalMin(8),
+  GOOGLE_API_KEY: optionalText,
+  GEMINI_MODEL: optionalText,
+  UPSTASH_REDIS_REST_URL: optionalText,
+  UPSTASH_REDIS_REST_TOKEN: optionalText,
+  DEMO_ADMIN_PASSWORD: optionalMin(10),
+  DEMO_INFLUENCER_PASSWORD: optionalMin(10),
+  ALLOW_DEMO_SEED: optionalText,
+  NEXT_PUBLIC_DEMO_MODE: optionalText,
 });
 
 export type Env = z.infer<typeof schema>;

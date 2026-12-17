@@ -1,7 +1,8 @@
 import { z } from "zod";
+import { and, eq, inArray } from "drizzle-orm";
 import { db } from "@/db";
-import { influencerProfiles } from "@/db/schema";
-import { eq } from "drizzle-orm";
+import { contentSubmissions, influencerProfiles } from "@/db/schema";
+import { campaignAssignments } from "@/db/schema/influencers";
 import { platforms } from "@/lib/ai/schema";
 import { ApiError } from "@/lib/errors";
 import { requireApiRole } from "@/server/auth/guards";
@@ -33,6 +34,24 @@ export const POST = handle(async (req) => {
     });
     if (!profile) throw new ApiError(404, "not_found", "Profile not found");
     influencerId = profile.id;
+    if (body.submissionId) {
+      const submission = await db.query.contentSubmissions.findFirst({
+        where: eq(contentSubmissions.id, body.submissionId),
+      });
+      if (!submission || submission.influencerId !== profile.id) {
+        throw new ApiError(403, "forbidden", "That submission is not yours");
+      }
+    }
+    if (body.campaignId) {
+      const assignment = await db.query.campaignAssignments.findFirst({
+        where: and(
+          eq(campaignAssignments.campaignId, body.campaignId),
+          eq(campaignAssignments.influencerId, profile.id),
+          inArray(campaignAssignments.status, ["joined", "completed"]),
+        ),
+      });
+      if (!assignment) throw new ApiError(403, "forbidden", "Join the campaign before recording KPIs");
+    }
   }
   if (!influencerId) throw new ApiError(400, "invalid_request", "influencerId is required");
   const snapshot = await upsertKpi({

@@ -47,7 +47,7 @@ async function main() {
     headers: { "content-type": "application/json" },
     body: JSON.stringify({
       name: "Harbor Thread (Demo)",
-      slug: "harbor-thread",
+      slug: `harbor-thread-${Date.now()}`,
       currency: "USD",
       defaultYasRateBps: 1500,
       masterDiscountCode: "HARBORVIP",
@@ -63,6 +63,7 @@ async function main() {
     body: JSON.stringify({
       brandPartnerId: brandId,
       title: "Harbor Linen Drop",
+      slug: `harbor-linen-${Date.now()}`,
       productName: "Linen Spray",
       productUrl: "https://harbor.example/products/linen",
       brief: "A light linen spray for a made bed.",
@@ -137,6 +138,77 @@ async function main() {
   const other = await pool.query("select id from influencer_profiles where handle <> 'maya.makes.demo' limit 1");
   const ledger = await api(influencer, `/api/ledger?influencerId=${other.rows[0].id}`);
   console.log("cross ledger", ledger.status);
+
+  const lumoraId = (await pool.query("select id from brand_partners where slug='lumora-skin'")).rows[0].id;
+  const dupSale = await api(admin, "/api/webhooks/sales", { method: "POST" });
+  void dupSale;
+  const saleBody = JSON.stringify({
+    events: [
+      { type: "sale", orderId: "TWICE-1", eventId: "TWICE-1-A", occurredAt: "2026-12-01T12:00:00Z", currency: "USD", netAmount: "10.00", discountCodes: ["MAYAMAKESD-GLOW15"] },
+    ],
+  });
+  const { signWebhook, brandWebhookSecret } = await import("../src/lib/hmac");
+  const secret = brandWebhookSecret(process.env.WEBHOOK_SIGNING_SECRET || "", lumoraId, 1);
+  async function hook(body: string) {
+    const timestamp = Math.floor(Date.now() / 1000).toString();
+    const signature = signWebhook(secret, timestamp, body);
+    const res = await fetch(`${base}/api/webhooks/sales`, {
+      method: "POST",
+      headers: {
+        "content-type": "application/json",
+        "x-yas-brand": "lumora-skin",
+        "x-yas-timestamp": timestamp,
+        "x-yas-signature": signature,
+      },
+      body,
+    });
+    return { status: res.status, body: await res.json() };
+  }
+  const firstSale = await hook(saleBody);
+  const secondSale = await hook(JSON.stringify({
+    events: [
+      { type: "sale", orderId: "TWICE-1", eventId: "TWICE-1-B", occurredAt: "2026-12-01T12:00:00Z", currency: "USD", netAmount: "10.00", discountCodes: ["MAYAMAKESD-GLOW15"] },
+    ],
+  }));
+  const missingRefund = await hook(JSON.stringify({
+    events: [
+      { type: "refund", orderId: "TWICE-1", occurredAt: "2026-12-02T12:00:00Z", currency: "USD", netAmount: "1.00" },
+    ],
+  }));
+  const partialA = await hook(JSON.stringify({
+    events: [
+      { type: "refund", orderId: "TWICE-1", eventId: "TWICE-RF-A", occurredAt: "2026-12-02T12:00:00Z", currency: "USD", netAmount: "1.00" },
+    ],
+  }));
+  const partialB = await hook(JSON.stringify({
+    events: [
+      { type: "refund", orderId: "TWICE-1", eventId: "TWICE-RF-B", occurredAt: "2026-12-03T12:00:00Z", currency: "USD", netAmount: "1.00" },
+    ],
+  }));
+  console.log("one sale", firstSale.body.results?.[0]?.status, "second sale", secondSale.body.results?.[0]?.status);
+  console.log("missing refund", missingRefund.body.results?.[0]?.status, missingRefund.body.results?.[0]?.message);
+  console.log("partials", partialA.body.results?.[0]?.status, partialB.body.results?.[0]?.status);
+
+  const foreignCampaign = (await pool.query(`
+    select c.id from campaigns c
+    where not exists (
+      select 1 from campaign_assignments a
+      join influencer_profiles p on p.id = a.influencer_id
+      where a.campaign_id = c.id and p.handle = 'maya.makes.demo' and a.status in ('joined', 'completed')
+    )
+    limit 1
+  `)).rows[0].id;
+  const kpi = await api(influencer, "/api/kpi/snapshots", {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({
+      campaignId: foreignCampaign,
+      platform: "tiktok",
+      capturedOn: "2026-12-01",
+      views: 10,
+    }),
+  });
+  console.log("foreign kpi", kpi.status);
   await pool.end();
 }
 

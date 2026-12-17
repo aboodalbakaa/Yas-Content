@@ -2,7 +2,8 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Button, Field, inputClass } from "./ui";
+import { formatMoney } from "@/lib/money";
+import { Button, Card, Field, inputClass } from "./ui";
 
 async function post(url: string, body: unknown) {
   const res = await fetch(url, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
@@ -172,14 +173,64 @@ export function SalesImport({ brands }: { brands: { id: string; name: string }[]
   );
 }
 
-export function PayoutButtons({ entryIds }: { entryIds: string[] }) {
+export function PayoutDesk({ rows }: { rows: { id: string; influencerId: string | null; currency: string; amountMinor: number; name: string }[] }) {
   const router = useRouter();
   const [reference, setReference] = useState("PAY-");
+  const [selected, setSelected] = useState<string[]>([]);
+  const [error, setError] = useState<string | null>(null);
+  const groups = new Map<string, typeof rows>();
+  for (const row of rows) {
+    const key = `${row.influencerId ?? "none"}:${row.currency}`;
+    groups.set(key, [...(groups.get(key) ?? []), row]);
+  }
+
+  function toggle(id: string) {
+    setSelected((current) => current.includes(id) ? current.filter((item) => item !== id) : [...current, id]);
+  }
+
+  async function pay(ids: string[]) {
+    setError(null);
+    const chosen = rows.filter((row) => ids.includes(row.id));
+    const keys = new Set(chosen.map((row) => `${row.influencerId}:${row.currency}`));
+    if (keys.size !== 1) {
+      setError("Select entries for one creator and one currency.");
+      return;
+    }
+    try {
+      await post("/api/payouts/mark-paid", { entryIds: ids, payoutReference: reference });
+      setSelected([]);
+      router.refresh();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not mark paid");
+    }
+  }
+
   return (
-    <div className="flex flex-wrap gap-2">
-      <Button onClick={async () => { await post("/api/payouts/approve", { allEligible: true }); router.refresh(); }}>Approve eligible</Button>
-      <input className={inputClass + " max-w-xs"} value={reference} onChange={(e) => setReference(e.target.value)} aria-label="Payout reference" />
-      <Button variant="ghost" onClick={async () => { await post("/api/payouts/mark-paid", { entryIds, payoutReference: reference }); router.refresh(); }}>Mark selected paid</Button>
+    <div className="space-y-4">
+      <div className="flex flex-wrap gap-2">
+        <Button onClick={async () => { await post("/api/payouts/approve", { allEligible: true }); router.refresh(); }}>Approve eligible</Button>
+        <input className={inputClass + " max-w-xs"} value={reference} onChange={(e) => setReference(e.target.value)} aria-label="Payout reference" />
+        <Button variant="ghost" onClick={() => pay(selected)} disabled={!selected.length}>Mark selected paid</Button>
+      </div>
+      {error ? <p className="text-sm text-red-300">{error}</p> : null}
+      {[...groups.entries()].map(([key, group]) => (
+        <Card key={key}>
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+            <p className="font-medium">{group[0]?.name} · {group[0]?.currency}</p>
+            <Button variant="ghost" onClick={() => pay(group.map((row) => row.id))}>Pay this creator</Button>
+          </div>
+          <ul className="space-y-2">
+            {group.map((row) => (
+              <li key={row.id}>
+                <label className="flex min-h-11 items-center gap-3 text-sm">
+                  <input type="checkbox" checked={selected.includes(row.id)} onChange={() => toggle(row.id)} aria-label={`Select ${row.name} ${row.currency}`} />
+                  <span>{formatMoney(row.amountMinor, row.currency)}</span>
+                </label>
+              </li>
+            ))}
+          </ul>
+        </Card>
+      ))}
     </div>
   );
 }

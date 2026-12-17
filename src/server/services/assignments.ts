@@ -1,5 +1,5 @@
 import "server-only";
-import { and, eq } from "drizzle-orm";
+import { and, eq, sql } from "drizzle-orm";
 import { db } from "@/db";
 import { campaigns } from "@/db/schema";
 import { campaignAssignments, influencerCodes, influencerProfiles } from "@/db/schema/influencers";
@@ -97,6 +97,7 @@ export async function joinCampaign(campaignId: string, userId: string) {
     for (let attempt = 1; attempt <= 5; attempt += 1) {
       const candidate = buildInfluencerCode(profile.handle, campaign.productName, campaign.customerDiscountPct, attempt);
       if (!isValidCode(candidate)) continue;
+      await tx.execute(sql`SAVEPOINT code_attempt`);
       try {
         const inserted = await tx
           .insert(influencerCodes)
@@ -113,10 +114,11 @@ export async function joinCampaign(campaignId: string, userId: string) {
           })
           .returning();
         code = inserted[0]!.code;
+        await tx.execute(sql`RELEASE SAVEPOINT code_attempt`);
         break;
       } catch (error) {
-        const pg = error as { code?: string };
-        if (pg.code !== "23505") throw error;
+        await tx.execute(sql`ROLLBACK TO SAVEPOINT code_attempt`);
+        if (pgCode(error) !== "23505") throw error;
       }
     }
     if (!code) throw new ApiError(409, "conflict", "Could not issue a unique code");
@@ -162,4 +164,11 @@ export async function declineCampaign(campaignId: string, userId: string, reason
     .returning();
   if (!updated[0]) throw new ApiError(404, "not_found", "Campaign not found");
   return { status: "declined" as const };
+}
+
+function pgCode(error: unknown): string | undefined {
+  if (!error || typeof error !== "object") return undefined;
+  if ("code" in error && typeof error.code === "string") return error.code;
+  if ("cause" in error) return pgCode(error.cause);
+  return undefined;
 }

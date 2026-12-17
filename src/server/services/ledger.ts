@@ -49,21 +49,37 @@ export async function markPayoutsPaid(args: { entryIds: string[]; payoutReferenc
   };
 }
 
-export async function ledgerTotals(filters: { influencerId?: string; brandId?: string; campaignId?: string; status?: string }) {
+export async function ledgerTotals(filters: {
+  influencerId?: string;
+  brandId?: string;
+  campaignId?: string;
+  status?: string;
+  entryType?: "brand_commission" | "influencer_commission" | "yas_net";
+  from?: Date;
+  to?: Date;
+}) {
   const conditions = [];
   if (filters.influencerId) conditions.push(eq(payoutLedger.influencerId, filters.influencerId));
   if (filters.brandId) conditions.push(eq(payoutLedger.brandPartnerId, filters.brandId));
   if (filters.campaignId) conditions.push(eq(payoutLedger.campaignId, filters.campaignId));
   if (filters.status) conditions.push(eq(payoutLedger.status, filters.status as "pending"));
+  if (filters.entryType) conditions.push(eq(payoutLedger.entryType, filters.entryType));
+  if (filters.from) conditions.push(sql`${payoutLedger.createdAt} >= ${filters.from}`);
+  if (filters.to) conditions.push(sql`${payoutLedger.createdAt} <= ${filters.to}`);
   const rows = await db
     .select({
+      entryType: payoutLedger.entryType,
       status: payoutLedger.status,
-      total: sql<number>`coalesce(sum(${payoutLedger.amountMinor}), 0)::int`,
+      currency: payoutLedger.currency,
+      total: sql<string>`coalesce(sum(${payoutLedger.amountMinor}), 0)::bigint`,
     })
     .from(payoutLedger)
     .where(conditions.length ? and(...conditions) : undefined)
-    .groupBy(payoutLedger.status);
-  const totals = { pending: 0, approved: 0, paid: 0 };
-  for (const row of rows) totals[row.status] = Number(row.total);
-  return totals;
+    .groupBy(payoutLedger.entryType, payoutLedger.status, payoutLedger.currency);
+  return rows.map((row) => ({
+    entryType: row.entryType,
+    status: row.status,
+    currency: row.currency.trim(),
+    total: Number(row.total),
+  }));
 }

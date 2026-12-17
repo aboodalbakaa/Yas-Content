@@ -252,17 +252,21 @@ export function StudioClient({ campaigns }: { campaigns: { id: string; title: st
 
 export function SettingsActions() {
   const router = useRouter();
-  const [password, setPassword] = useState("");
+  const [currentPassword, setCurrentPassword] = useState("");
+  const [newPassword, setNewPassword] = useState("");
   const [message, setMessage] = useState<string | null>(null);
 
   return (
     <div className="space-y-4">
+      <Field label="Current password">
+        <input className={inputClass} type="password" minLength={10} autoComplete="current-password" value={currentPassword} onChange={(e) => setCurrentPassword(e.target.value)} />
+      </Field>
       <Field label="New password">
-        <input className={inputClass} type="password" minLength={10} value={password} onChange={(e) => setPassword(e.target.value)} />
+        <input className={inputClass} type="password" minLength={10} autoComplete="new-password" value={newPassword} onChange={(e) => setNewPassword(e.target.value)} />
       </Field>
       <Button onClick={async () => {
         const { authClient } = await import("@/lib/auth-client");
-        const result = await authClient.changePassword({ newPassword: password, currentPassword: password, revokeOtherSessions: true });
+        const result = await authClient.changePassword({ currentPassword, newPassword, revokeOtherSessions: true });
         setMessage(result.error?.message ?? "Password updated");
       }}>Update password</Button>
       <Button variant="ghost" onClick={async () => {

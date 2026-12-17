@@ -1,6 +1,8 @@
 import { randomUUID } from "crypto";
 import Papa from "papaparse";
+import { assertSalesCsvRowCount } from "@/lib/csv-limit";
 import { parseMoney } from "@/lib/money";
+import { SaleEventError, resolveExternalEventId } from "@/lib/sale-events";
 import { requireApiRole } from "@/server/auth/guards";
 import { handle, json } from "@/server/http";
 import { importSalesRows, type SaleInput } from "@/server/services/sales";
@@ -19,7 +21,12 @@ export const POST = handle(async (req) => {
   }
   const text = await file.text();
   const parsed = Papa.parse<Record<string, string>>(text, { header: true, skipEmptyLines: true });
-  const records = parsed.data.slice(0, 10000);
+  try {
+    assertSalesCsvRowCount(parsed.data.length);
+  } catch (error) {
+    return json({ error: { code: "invalid_request", message: error instanceof Error ? error.message : "Too many rows" } }, 400);
+  }
+  const records = parsed.data;
   const batchId = randomUUID();
   const rows: SaleInput[] = [];
   const errors: { row: number; message: string }[] = [];
@@ -42,7 +49,7 @@ export const POST = handle(async (req) => {
         eventType,
         source: "csv",
         externalOrderId: orderId,
-        externalEventId: (record.event_id || record.eventId || (eventType === "cancel" ? `cancel:${orderId}` : orderId)).trim(),
+        externalEventId: resolveExternalEventId(eventType, orderId, record.event_id || record.eventId),
         occurredAt: new Date(record.occurred_at || record.occurredAt || new Date().toISOString()),
         currency,
         amountMinor: parseMoney(net, currency),
@@ -53,7 +60,8 @@ export const POST = handle(async (req) => {
         rawPayload: record,
       });
     } catch (error) {
-      errors.push({ row, message: error instanceof Error ? error.message : "Invalid row" });
+      const message = error instanceof SaleEventError || error instanceof Error ? error.message : "Invalid row";
+      errors.push({ row, message });
     }
   });
   const summary = await importSalesRows({ brandPartnerId, rows, dryRun, errors });

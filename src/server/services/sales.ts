@@ -7,6 +7,7 @@ import { payoutLedger } from "@/db/schema/ledger";
 import { salesEvents } from "@/db/schema/sales";
 import { deltaForChange, splitForNet, splitToNumber, type Rates } from "@/lib/commission";
 import { normalizeCode } from "@/lib/codes";
+import { eligibleAtFromHold, holdDaysFromWindow, sumAppliedRefunds } from "@/lib/sale-events";
 
 export type SaleInput = {
   brandPartnerId: string;
@@ -33,10 +34,6 @@ export type SaleResult = {
 };
 
 type Exec = Tx | typeof db;
-
-function addDays(date: Date, days: number) {
-  return new Date(date.getTime() + days * 24 * 60 * 60 * 1000);
-}
 
 async function attribute(tx: Exec, brandId: string, codes: string[]) {
   const normalized = codes.map(normalizeCode).filter(Boolean);
@@ -183,6 +180,7 @@ export async function recordSaleEvent(input: SaleInput, tx?: Tx): Promise<SaleRe
     let influencerId: string | null = null;
     let codeId: string | null = null;
     let reviewReason: string | null = null;
+    let holdDays: number | null = null;
     let status = attribution.kind;
 
     if (currency !== brandCurrency) {
@@ -208,16 +206,21 @@ export async function recordSaleEvent(input: SaleInput, tx?: Tx): Promise<SaleRe
         reviewReason = "Refund has no original sale";
       } else if (status !== "needs_review") {
         const prior = await dbx
-          .select({ amount: salesEvents.amountMinor, type: salesEvents.eventType })
+          .select({
+            amountMinor: salesEvents.amountMinor,
+            eventType: salesEvents.eventType,
+            parentSaleEventId: salesEvents.parentSaleEventId,
+            attributionStatus: salesEvents.attributionStatus,
+          })
           .from(salesEvents)
           .where(
             and(
               eq(salesEvents.brandPartnerId, brand.id),
-              eq(salesEvents.externalOrderId, input.externalOrderId),
+              eq(salesEvents.parentSaleEventId, parent.id),
               inArray(salesEvents.eventType, ["refund", "cancel"]),
             ),
           );
-        const refunded = prior.reduce((sum, row) => sum + row.amount, 0);
+        const refunded = sumAppliedRefunds(prior, parent.id);
         const remaining = parent.amountMinor - refunded;
         if (input.eventType === "cancel") amountMinor = Math.max(remaining, 0);
         if (amountMinor > remaining) {
@@ -228,6 +231,7 @@ export async function recordSaleEvent(input: SaleInput, tx?: Tx): Promise<SaleRe
             yasRateBps: parent.appliedYasRateBps ?? 0,
             splitBps: parent.appliedSplitBps ?? 0,
           };
+          holdDays = parent.holdDays;
           campaignId = parent.campaignId;
           influencerId = parent.influencerId;
           codeId = parent.influencerCodeId;
@@ -243,6 +247,7 @@ export async function recordSaleEvent(input: SaleInput, tx?: Tx): Promise<SaleRe
       }
     } else if (status === "attributed" && attribution.kind === "attributed") {
       rates = { yasRateBps: attribution.code.yasRateBps, splitBps: attribution.code.influencerSplitBps };
+      holdDays = null;
       campaignId = attribution.code.campaignId;
       influencerId = attribution.code.influencerId;
       codeId = attribution.code.id;
@@ -252,10 +257,33 @@ export async function recordSaleEvent(input: SaleInput, tx?: Tx): Promise<SaleRe
         yasRateBps: campaign?.yasRateBps ?? attribution.brand.defaultYasRateBps,
         splitBps: 0,
       };
+      holdDays = campaign?.holdDays ?? 30;
       campaignId = campaign?.id ?? null;
     }
 
-    const inserted = await dbx
+    if (input.eventType === "sale") {
+      if (campaignId) {
+        const campaignHold = await dbx
+          .select({ holdDays: campaigns.holdDays })
+          .from(campaigns)
+          .where(eq(campaigns.id, campaignId))
+          .limit(1);
+        holdDays = campaignHold[0]?.holdDays ?? 30;
+      } else {
+        holdDays = 30;
+      }
+    } else if (parent && holdDays == null) {
+      const rootLedger = await dbx
+        .select({ eligibleAt: payoutLedger.eligibleAt })
+        .from(payoutLedger)
+        .where(eq(payoutLedger.saleEventId, parent.id))
+        .limit(1);
+      holdDays = rootLedger[0] ? holdDaysFromWindow(parent.occurredAt, rootLedger[0].eligibleAt) : 30;
+    }
+
+    let inserted: (typeof salesEvents.$inferSelect)[] = [];
+    try {
+      inserted = await dbx
       .insert(salesEvents)
       .values({
         brandPartnerId: brand.id,
@@ -278,11 +306,19 @@ export async function recordSaleEvent(input: SaleInput, tx?: Tx): Promise<SaleRe
         appliedYasRateBps: rates?.yasRateBps ?? null,
         appliedSplitBps: rates?.splitBps ?? null,
         reviewReason,
+        holdDays,
         importBatchId: input.importBatchId ?? null,
         rawPayload: input.rawPayload ?? null,
       })
       .onConflictDoNothing()
       .returning();
+    } catch (error) {
+      const code = pgCode(error);
+      if (code === "23505") {
+        return { status: "duplicate", orderId: input.externalOrderId, eventId: input.externalEventId, attribution: status };
+      }
+      throw error;
+    }
 
     const row = inserted[0];
     if (!row) {
@@ -298,33 +334,33 @@ export async function recordSaleEvent(input: SaleInput, tx?: Tx): Promise<SaleRe
       };
     }
 
-    const holdDays = campaignId
-      ? ((await dbx.select({ holdDays: campaigns.holdDays }).from(campaigns).where(eq(campaigns.id, campaignId)))[0]?.holdDays ?? 30)
-      : 30;
-
+    const snapshotHold = holdDays ?? 30;
     let numbers = { brand: 0, influencer: 0, yas: 0 };
-    let eligibleAt = addDays(input.occurredAt, holdDays);
+    let eligibleAt = eligibleAtFromHold(input.eventType === "sale" || !parent ? input.occurredAt : parent.occurredAt, snapshotHold);
     let ledgerStatus: "pending" | "approved" = "pending";
 
     if (input.eventType === "sale") {
       numbers = splitToNumber(splitForNet(BigInt(amountMinor), rates));
     } else if (parent) {
       const prior = await dbx
-        .select({ amount: salesEvents.amountMinor })
+        .select({
+          amountMinor: salesEvents.amountMinor,
+          eventType: salesEvents.eventType,
+          parentSaleEventId: salesEvents.parentSaleEventId,
+          attributionStatus: salesEvents.attributionStatus,
+        })
         .from(salesEvents)
         .where(
           and(
-            eq(salesEvents.brandPartnerId, brand.id),
-            eq(salesEvents.externalOrderId, input.externalOrderId),
+            eq(salesEvents.parentSaleEventId, parent.id),
             inArray(salesEvents.eventType, ["refund", "cancel"]),
           ),
         );
-      const refundedIncluding = prior.reduce((sum, item) => sum + item.amount, 0);
+      const refundedIncluding = sumAppliedRefunds(prior, parent.id);
       const nextNet = parent.amountMinor - refundedIncluding;
       const prevNet = nextNet + amountMinor;
-      numbers = splitToNumber(deltaForChange(BigInt(prevNet), BigInt(nextNet), rates));
-      const rootEligible = addDays(parent.occurredAt, holdDays);
-      eligibleAt = rootEligible;
+      numbers = splitToNumber(deltaForChange(BigInt(prevNet), BigInt(Math.max(nextNet, 0)), rates));
+      eligibleAt = eligibleAtFromHold(parent.occurredAt, snapshotHold);
       const existing = await dbx
         .select({ status: payoutLedger.status })
         .from(payoutLedger)
@@ -414,4 +450,11 @@ class DryRun extends Error {
   constructor() {
     super("dry-run");
   }
+}
+
+function pgCode(error: unknown): string | undefined {
+  if (!error || typeof error !== "object") return undefined;
+  if ("code" in error && typeof error.code === "string") return error.code;
+  if ("cause" in error) return pgCode(error.cause);
+  return undefined;
 }

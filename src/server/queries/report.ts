@@ -15,27 +15,27 @@ export async function campaignReport(campaignId: string, from?: string, to?: str
   if (to) saleWhere.push(lte(salesEvents.occurredAt, new Date(to)));
   const sales = await db
     .select({
-      orders: sql<number>`count(*) filter (where ${salesEvents.eventType} = 'sale' and ${salesEvents.attributionStatus} = 'attributed')::int`,
-      net: sql<number>`coalesce(sum(case when ${salesEvents.eventType} = 'sale' then ${salesEvents.amountMinor} when ${salesEvents.eventType} in ('refund','cancel') then -${salesEvents.amountMinor} else 0 end),0)::int`,
+      orders: sql<number>`count(*) filter (where ${salesEvents.eventType} = 'sale' and ${salesEvents.attributionStatus} = 'attributed')::bigint`,
+      net: sql<number>`coalesce(sum(case when ${salesEvents.eventType} = 'sale' then ${salesEvents.amountMinor} when ${salesEvents.eventType} in ('refund','cancel') then -${salesEvents.amountMinor} else 0 end),0)::bigint`,
     })
     .from(salesEvents)
     .where(and(...saleWhere));
   const kpis = await db
     .select({
-      views: sql<number>`coalesce(sum(${kpiSnapshots.views}),0)::int`,
-      likes: sql<number>`coalesce(sum(${kpiSnapshots.likes}),0)::int`,
-      comments: sql<number>`coalesce(sum(${kpiSnapshots.comments}),0)::int`,
-      shares: sql<number>`coalesce(sum(${kpiSnapshots.shares}),0)::int`,
-      saves: sql<number>`coalesce(sum(${kpiSnapshots.saves}),0)::int`,
-      clicks: sql<number>`coalesce(sum(${kpiSnapshots.clicks}),0)::int`,
-      followers: sql<number>`coalesce(max(${kpiSnapshots.followers}),0)::int`,
+      views: sql<number>`coalesce(sum(${kpiSnapshots.views}),0)::bigint`,
+      likes: sql<number>`coalesce(sum(${kpiSnapshots.likes}),0)::bigint`,
+      comments: sql<number>`coalesce(sum(${kpiSnapshots.comments}),0)::bigint`,
+      shares: sql<number>`coalesce(sum(${kpiSnapshots.shares}),0)::bigint`,
+      saves: sql<number>`coalesce(sum(${kpiSnapshots.saves}),0)::bigint`,
+      clicks: sql<number>`coalesce(sum(${kpiSnapshots.clicks}),0)::bigint`,
+      followers: sql<number>`coalesce(max(${kpiSnapshots.followers}),0)::bigint`,
     })
     .from(kpiSnapshots)
     .where(eq(kpiSnapshots.campaignId, campaignId));
   const commission = await db
     .select({
       type: payoutLedger.entryType,
-      total: sql<number>`coalesce(sum(${payoutLedger.amountMinor}),0)::int`,
+      total: sql<number>`coalesce(sum(${payoutLedger.amountMinor}),0)::bigint`,
     })
     .from(payoutLedger)
     .where(eq(payoutLedger.campaignId, campaignId))
@@ -45,8 +45,8 @@ export async function campaignReport(campaignId: string, from?: string, to?: str
       influencerId: salesEvents.influencerId,
       name: influencerProfiles.displayName,
       handle: influencerProfiles.handle,
-      net: sql<number>`coalesce(sum(case when ${salesEvents.eventType} = 'sale' then ${salesEvents.amountMinor} else -${salesEvents.amountMinor} end),0)::int`,
-      orders: sql<number>`count(*) filter (where ${salesEvents.eventType} = 'sale')::int`,
+      net: sql<number>`coalesce(sum(case when ${salesEvents.eventType} = 'sale' then ${salesEvents.amountMinor} else -${salesEvents.amountMinor} end),0)::bigint`,
+      orders: sql<number>`count(*) filter (where ${salesEvents.eventType} = 'sale')::bigint`,
     })
     .from(salesEvents)
     .leftJoin(influencerProfiles, eq(salesEvents.influencerId, influencerProfiles.id))
@@ -55,7 +55,7 @@ export async function campaignReport(campaignId: string, from?: string, to?: str
   const daily = await db
     .select({
       day: sql<string>`to_char(${salesEvents.occurredAt}, 'YYYY-MM-DD')`,
-      sales: sql<number>`coalesce(sum(case when ${salesEvents.eventType} = 'sale' then ${salesEvents.amountMinor} else -${salesEvents.amountMinor} end),0)::int`,
+      sales: sql<number>`coalesce(sum(case when ${salesEvents.eventType} = 'sale' then ${salesEvents.amountMinor} else -${salesEvents.amountMinor} end),0)::bigint`,
     })
     .from(salesEvents)
     .where(eq(salesEvents.campaignId, campaignId))

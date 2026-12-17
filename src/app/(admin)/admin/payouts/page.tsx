@@ -1,5 +1,5 @@
 import { and, desc, eq, sql } from "drizzle-orm";
-import { PayoutButtons } from "@/components/admin-forms";
+import { PayoutDesk } from "@/components/admin-forms";
 import { Card, Stat } from "@/components/ui";
 import { db } from "@/db";
 import { influencerProfiles } from "@/db/schema";
@@ -12,17 +12,28 @@ export default async function PayoutsPage() {
   const balances = await db.select({
     name: influencerProfiles.displayName,
     status: payoutLedger.status,
-    total: sql<number>`coalesce(sum(${payoutLedger.amountMinor}),0)::int`,
+    total: sql<string>`coalesce(sum(${payoutLedger.amountMinor}),0)::bigint`,
     currency: payoutLedger.currency,
   }).from(payoutLedger)
     .leftJoin(influencerProfiles, eq(payoutLedger.influencerId, influencerProfiles.id))
     .where(eq(payoutLedger.entryType, "influencer_commission"))
     .groupBy(influencerProfiles.displayName, payoutLedger.status, payoutLedger.currency);
-  const pending = await db.select().from(payoutLedger).where(and(eq(payoutLedger.status, "approved"), eq(payoutLedger.entryType, "influencer_commission"))).orderBy(desc(payoutLedger.createdAt)).limit(25);
+  const pending = await db.select({
+    id: payoutLedger.id,
+    influencerId: payoutLedger.influencerId,
+    currency: payoutLedger.currency,
+    amountMinor: payoutLedger.amountMinor,
+    name: influencerProfiles.displayName,
+  }).from(payoutLedger)
+    .leftJoin(influencerProfiles, eq(payoutLedger.influencerId, influencerProfiles.id))
+    .where(and(eq(payoutLedger.status, "approved"), eq(payoutLedger.entryType, "influencer_commission")))
+    .orderBy(desc(payoutLedger.createdAt))
+    .limit(200);
   const brandSide = await db.select({
     status: payoutLedger.status,
-    total: sql<number>`coalesce(sum(${payoutLedger.amountMinor}),0)::int`,
-  }).from(payoutLedger).where(eq(payoutLedger.entryType, "brand_commission")).groupBy(payoutLedger.status);
+    currency: payoutLedger.currency,
+    total: sql<string>`coalesce(sum(${payoutLedger.amountMinor}),0)::bigint`,
+  }).from(payoutLedger).where(eq(payoutLedger.entryType, "brand_commission")).groupBy(payoutLedger.status, payoutLedger.currency);
   return (
     <div className="space-y-5">
       <div>
@@ -31,9 +42,15 @@ export default async function PayoutsPage() {
         <p className="text-sm text-white/60">Brand owner → YAS Marketing → influencers. Amounts never change. Only status moves pending, approved, paid.</p>
       </div>
       <div className="grid gap-3 sm:grid-cols-3">
-        {brandSide.map((row) => <Stat key={row.status} label={`Brand → YAS ${row.status}`} value={formatMoney(Number(row.total), "USD")} />)}
+        {brandSide.map((row) => <Stat key={`${row.status}-${row.currency}`} label={`Brand → YAS ${row.status} ${row.currency.trim()}`} value={formatMoney(Number(row.total), row.currency)} />)}
       </div>
-      <PayoutButtons entryIds={pending.map((row) => row.id)} />
+      <PayoutDesk rows={pending.map((row) => ({
+        id: row.id,
+        influencerId: row.influencerId,
+        currency: row.currency.trim(),
+        amountMinor: row.amountMinor,
+        name: row.name ?? "Creator",
+      }))} />
       <Card>
         {balances.map((row) => <p key={`${row.name}-${row.status}`} className="text-sm">{row.name ?? "House"} · {row.status} · {formatMoney(Number(row.total), row.currency)}</p>)}
       </Card>

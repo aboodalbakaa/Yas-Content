@@ -46,6 +46,10 @@ export const GET = handle(async (req) => {
     influencerId: filters.influencerId,
     brandId: session.user.role === "admin" ? filters.brandId : undefined,
     campaignId: filters.campaignId,
+    status: filters.status,
+    entryType: session.user.role === "influencer" ? "influencer_commission" : undefined,
+    from: filters.from ? new Date(filters.from) : undefined,
+    to: filters.to ? new Date(filters.to) : undefined,
   });
   return json({ entries, totals });
 });

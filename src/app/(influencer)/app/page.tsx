@@ -20,20 +20,20 @@ export default async function InfluencerHome() {
     .leftJoin(influencerCodes, eq(influencerCodes.assignmentId, campaignAssignments.id))
     .where(eq(campaignAssignments.influencerId, profile.id));
   const money = await db
-    .select({ status: payoutLedger.status, total: sql<number>`coalesce(sum(${payoutLedger.amountMinor}),0)::int` })
+    .select({ status: payoutLedger.status, currency: payoutLedger.currency, total: sql<string>`coalesce(sum(${payoutLedger.amountMinor}),0)::bigint` })
     .from(payoutLedger)
     .where(and(eq(payoutLedger.influencerId, profile.id), eq(payoutLedger.entryType, "influencer_commission")))
-    .groupBy(payoutLedger.status);
+    .groupBy(payoutLedger.status, payoutLedger.currency);
+  const currency = (money[0]?.currency ?? rows[0]?.campaign.currency ?? "USD").trim();
   const totals = { pending: 0, approved: 0, paid: 0 };
-  for (const row of money) totals[row.status] = Number(row.total);
+  for (const row of money.filter((item) => item.currency.trim() === currency)) totals[row.status] = Number(row.total);
   const clicks = rows.reduce((sum, row) => sum + (row.code?.clickCount ?? 0), 0);
   const [sales] = await db
     .select({
-      net: sql<number>`coalesce(sum(case when ${salesEvents.eventType} = 'sale' then ${salesEvents.amountMinor} else -${salesEvents.amountMinor} end),0)::int`,
+      net: sql<string>`coalesce(sum(case when ${salesEvents.eventType} = 'sale' then ${salesEvents.amountMinor} else -${salesEvents.amountMinor} end),0)::bigint`,
     })
     .from(salesEvents)
     .where(and(eq(salesEvents.influencerId, profile.id), eq(salesEvents.attributionStatus, "attributed")));
-  const currency = rows[0]?.campaign.currency ?? "USD";
   return (
     <div className="space-y-5">
       <div>

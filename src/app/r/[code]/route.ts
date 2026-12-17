@@ -4,6 +4,7 @@ import { db } from "@/db";
 import { campaigns } from "@/db/schema";
 import { influencerCodes, linkClicks } from "@/db/schema/influencers";
 import { hashIp } from "@/lib/hmac";
+import { clickIpSalt } from "@/lib/ip-salt";
 import { normalizeCode } from "@/lib/codes";
 import { rateLimit } from "@/lib/rate-limit";
 import { BOT_UA, buildDestination } from "@/lib/tracking";
@@ -27,7 +28,12 @@ export async function GET(req: Request, ctx: { params: Promise<{ code: string }>
   if (!row) notFound();
 
   const userAgent = req.headers.get("user-agent");
-  const salt = process.env.IP_HASH_SALT || "dev-salt";
+  let salt: string;
+  try {
+    salt = clickIpSalt({ salt: process.env.IP_HASH_SALT, nodeEnv: process.env.NODE_ENV });
+  } catch {
+    return new Response("Server misconfigured", { status: 500 });
+  }
   const ipHash = hashIp(salt, ip);
   const bot = BOT_UA.test(userAgent ?? "");
   if (!bot) {
