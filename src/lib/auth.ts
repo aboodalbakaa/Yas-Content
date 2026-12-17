@@ -3,12 +3,29 @@ import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { nextCookies } from "better-auth/next-js";
 import { db } from "@/db";
 import * as schema from "@/db/schema";
+import { resolveAuthSecret } from "@/lib/auth-secret";
+
+const LIVE_ORIGIN = "https://yas-influencer.apps.grok.bot";
+
+function optionalOrigin(value?: string) {
+  if (!value?.trim()) return undefined;
+  try {
+    return new URL(value).origin;
+  } catch {
+    return undefined;
+  }
+}
 
 function createAuth() {
+  const secret = resolveAuthSecret();
+  process.env.BETTER_AUTH_SECRET = secret;
+  const configured = [optionalOrigin(process.env.BETTER_AUTH_URL), optionalOrigin(process.env.NEXT_PUBLIC_APP_URL)].filter(
+    (origin): origin is string => Boolean(origin),
+  );
   return betterAuth({
     appName: "YAS Influencer",
-    ...(process.env.BETTER_AUTH_URL ? { baseURL: process.env.BETTER_AUTH_URL } : {}),
-    secret: process.env.BETTER_AUTH_SECRET,
+    ...(optionalOrigin(process.env.BETTER_AUTH_URL) ? { baseURL: optionalOrigin(process.env.BETTER_AUTH_URL) } : {}),
+    secret,
     database: drizzleAdapter(db, { provider: "pg", usePlural: true, schema }),
     emailAndPassword: { enabled: true, minPasswordLength: 10, autoSignIn: true },
     user: {
@@ -22,7 +39,20 @@ function createAuth() {
       updateAge: 60 * 60 * 24,
       cookieCache: { enabled: true, maxAge: 300 },
     },
-    trustedOrigins: process.env.NEXT_PUBLIC_APP_URL ? [process.env.NEXT_PUBLIC_APP_URL] : [],
+    trustedOrigins(request) {
+      const origins = new Set<string>([LIVE_ORIGIN, ...configured]);
+      const header = request?.headers.get("origin") ?? request?.headers.get("referer");
+      if (header) {
+        try {
+          const url = new URL(header);
+          const local = url.hostname === "localhost" || url.hostname === "127.0.0.1";
+          if (url.protocol === "https:" || local) origins.add(url.origin);
+        } catch {
+          /* ignore a malformed origin */
+        }
+      }
+      return [...origins];
+    },
     plugins: [nextCookies()],
   });
 }

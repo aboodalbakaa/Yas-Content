@@ -3,6 +3,7 @@ import { rateLimit } from "@/lib/rate-limit";
 import { assertSalesCsvRowCount } from "@/lib/csv-limit";
 import { blankToUndefined } from "@/env";
 import { clickIpSalt } from "@/lib/ip-salt";
+import { resolveAuthSecret } from "@/lib/auth-secret";
 import { poolConfig } from "@/lib/pg-config";
 import { adminCredentials } from "@/server/admin-bootstrap";
 import { assertSeedIdentity, seedIsAllowed } from "@/lib/seed-guard";
@@ -57,6 +58,18 @@ describe("seed guard", () => {
     expect(seedIsAllowed({ nodeEnv: "production", databaseUrl: "postgres://127.0.0.1/yas" })).toBe(false);
     expect(seedIsAllowed({ nodeEnv: "development", databaseUrl: "postgres://127.0.0.1/yas" })).toBe(true);
     expect(seedIsAllowed({ nodeEnv: "production", databaseUrl: "postgres://db.example/yas" })).toBe(false);
+  });
+});
+
+describe("auth secret", () => {
+  it("keeps an explicit secret and otherwise derives a stable one", () => {
+    const explicit = "a".repeat(40);
+    expect(resolveAuthSecret({ BETTER_AUTH_SECRET: explicit })).toBe(explicit);
+    const first = resolveAuthSecret({ DATABASE_URL: "postgres://db/yas", ADMIN_PASSWORD: "long-enough" });
+    const second = resolveAuthSecret({ DATABASE_URL: "postgres://db/yas", ADMIN_PASSWORD: "long-enough" });
+    expect(first).toBe(second);
+    expect(first.length).toBeGreaterThanOrEqual(32);
+    expect(resolveAuthSecret({ DATABASE_URL: "postgres://db/yas", ADMIN_PASSWORD: "different-1" })).not.toBe(first);
   });
 });
 

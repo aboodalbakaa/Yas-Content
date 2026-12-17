@@ -2,6 +2,7 @@ import { randomBytes } from "crypto";
 import { sql } from "drizzle-orm";
 import { migrate } from "drizzle-orm/node-postgres/migrator";
 import { db } from "@/db";
+import { resolveAuthSecret } from "@/lib/auth-secret";
 import { ensureFirstAdmin } from "@/server/admin-bootstrap";
 
 const SECRET_ENV = [
@@ -19,7 +20,7 @@ async function ensureSecret(name: string, envName: string) {
     process.env[envName] = rows[0].value;
     return;
   }
-  const value = randomBytes(32).toString("base64url");
+  const value = envName === "BETTER_AUTH_SECRET" ? resolveAuthSecret() : randomBytes(32).toString("base64url");
   await db.execute(sql`
     insert into app_runtime_secrets (name, value)
     values (${name}, ${value})
@@ -60,4 +61,25 @@ export function bootstrap() {
     });
   }
   return pending;
+}
+
+export async function databaseStatus() {
+  await bootstrap();
+  let schemaReady = false;
+  let adminSeeded = false;
+  try {
+    const tables = await db.execute(sql`select to_regclass('public.users') as name`);
+    schemaReady = Boolean((tables.rows[0] as { name: string | null } | undefined)?.name);
+    if (schemaReady) {
+      const admins = await db.execute(sql`select 1 as ok from users where role = 'admin' limit 1`);
+      adminSeeded = admins.rows.length > 0;
+    }
+  } catch (error) {
+    console.error("database status failed", safeError(error));
+  }
+  return {
+    schemaReady,
+    adminSeeded,
+    authReady: resolveAuthSecret().length >= 32,
+  };
 }
