@@ -1,8 +1,23 @@
+import { eq } from "drizzle-orm";
 import { LoginForm } from "@/components/auth-forms";
 import { Card } from "@/components/ui";
+import { db } from "@/db";
+import { users } from "@/db/schema";
 
-export default function LoginPage() {
-  const demo = process.env.NEXT_PUBLIC_DEMO_MODE === "true";
+export const dynamic = "force-dynamic";
+
+async function demoReady() {
+  if (process.env.NEXT_PUBLIC_DEMO_MODE === "true") return true;
+  try {
+    const row = await db.select({ id: users.id }).from(users).where(eq(users.email, "admin@yas-demo.example")).limit(1);
+    return row.length > 0;
+  } catch {
+    return false;
+  }
+}
+
+export default async function LoginPage() {
+  const demo = await demoReady();
   return (
     <main className="mx-auto flex min-h-screen max-w-md flex-col justify-center px-4 py-10">
       <p className="text-sm font-semibold tracking-[0.18em] text-[#8ec8ff]">YAS MARKETING</p>

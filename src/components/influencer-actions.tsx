@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 import { useRouter } from "next/navigation";
 import { Button, Field, inputClass } from "./ui";
 
@@ -33,6 +33,19 @@ export function JoinActions({ campaignId, joined }: { campaignId: string; joined
       </div>
     </div>
   );
+}
+
+function useOrigin() {
+  return useSyncExternalStore(
+    () => () => {},
+    () => window.location.origin,
+    () => "",
+  );
+}
+
+export function OriginLink({ path, label }: { path: string; label: string }) {
+  const origin = useOrigin();
+  return <CopyBlock label={label} value={origin ? `${origin}${path}` : path} />;
 }
 
 export function CopyBlock({ label, value }: { label: string; value: string }) {

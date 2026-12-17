@@ -11,8 +11,8 @@ const optionalMin = (min: number) => z.preprocess(blankToUndefined, z.string().m
 const schema = z.object({
   DATABASE_URL: z.string().min(1),
   BETTER_AUTH_SECRET: z.string().min(32),
-  BETTER_AUTH_URL: z.string().url(),
-  NEXT_PUBLIC_APP_URL: z.string().url(),
+  BETTER_AUTH_URL: z.preprocess(blankToUndefined, z.string().url().optional()),
+  NEXT_PUBLIC_APP_URL: z.preprocess(blankToUndefined, z.string().url().optional()),
   WEBHOOK_SIGNING_SECRET: z.string().min(16),
   IP_HASH_SALT: z.string().min(8),
   CRON_SECRET: optionalMin(8),

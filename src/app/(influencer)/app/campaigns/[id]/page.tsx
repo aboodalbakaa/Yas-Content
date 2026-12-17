@@ -1,12 +1,11 @@
 import { and, eq } from "drizzle-orm";
 import { notFound } from "next/navigation";
-import { CopyBlock, JoinActions } from "@/components/influencer-actions";
+import { CopyBlock, JoinActions, OriginLink } from "@/components/influencer-actions";
 import { Badge, Card } from "@/components/ui";
 import { db } from "@/db";
 import { campaigns, contentSubmissions, kpiSnapshots } from "@/db/schema";
 import { campaignAssignments, influencerCodes, influencerProfiles } from "@/db/schema/influencers";
 import { bpsToPercent } from "@/lib/money";
-import { trackingUrl } from "@/lib/tracking";
 import { requireRole } from "@/server/auth/guards";
 
 export default async function CampaignDetail({ params }: { params: Promise<{ id: string }> }) {
@@ -25,7 +24,6 @@ export default async function CampaignDetail({ params }: { params: Promise<{ id:
   const kpis = await db.select().from(kpiSnapshots).where(and(eq(kpiSnapshots.campaignId, id), eq(kpiSnapshots.influencerId, profile.id)));
   const views = kpis.reduce((sum, row) => sum + row.views, 0);
   const likes = kpis.reduce((sum, row) => sum + row.likes, 0);
-  const appUrl = process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000";
   return (
     <div className="space-y-4">
       <div>
@@ -43,7 +41,7 @@ export default async function CampaignDetail({ params }: { params: Promise<{ id:
         <div className="space-y-3">
           {code.provisionedInStoreAt ? <Badge tone="green">Code active</Badge> : <Badge tone="amber">Code being activated</Badge>}
           <CopyBlock label="Your code" value={code.code} />
-          <CopyBlock label="Tracking link" value={trackingUrl(appUrl, code.code)} />
+          <OriginLink path={`/r/${code.code}`} label="Tracking link" />
           <p className="text-xs text-white/45">Linked to master code {code.masterDiscountCode}. Clicks {code.clickCount}.</p>
         </div>
       ) : null}

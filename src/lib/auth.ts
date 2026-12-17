@@ -7,7 +7,7 @@ import * as schema from "@/db/schema";
 function createAuth() {
   return betterAuth({
     appName: "YAS Influencer",
-    baseURL: process.env.BETTER_AUTH_URL,
+    ...(process.env.BETTER_AUTH_URL ? { baseURL: process.env.BETTER_AUTH_URL } : {}),
     secret: process.env.BETTER_AUTH_SECRET,
     database: drizzleAdapter(db, { provider: "pg", usePlural: true, schema }),
     emailAndPassword: { enabled: true, minPasswordLength: 10, autoSignIn: true },

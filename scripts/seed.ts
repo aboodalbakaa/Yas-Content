@@ -89,8 +89,8 @@ async function upsertUser(id: string, name: string, email: string, role: "admin"
   return id;
 }
 
-export async function seed() {
-  if (!seedIsAllowed({
+export async function seed(options?: { bootstrapEmpty?: boolean }) {
+  if (!options?.bootstrapEmpty && !seedIsAllowed({
     nodeEnv: process.env.NODE_ENV,
     allowDemoSeed: process.env.ALLOW_DEMO_SEED,
     databaseUrl: process.env.DATABASE_URL,
