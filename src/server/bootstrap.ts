@@ -1,9 +1,11 @@
 import { randomBytes } from "crypto";
+import { existsSync } from "fs";
+import path from "path";
 import { sql } from "drizzle-orm";
 import { migrate } from "drizzle-orm/node-postgres/migrator";
 import { db } from "@/db";
 import { resolveAuthSecret } from "@/lib/auth-secret";
-import { ensureFirstAdmin } from "@/server/admin-bootstrap";
+import { adminEnvConfigured, ensureFirstAdmin } from "@/server/admin-bootstrap";
 
 const SECRET_ENV = [
   ["better_auth_secret", "BETTER_AUTH_SECRET"],
@@ -35,36 +37,66 @@ function safeError(error: unknown) {
   return message.replace(/postgres(?:ql)?:\/\/\S+/gi, "postgres://redacted");
 }
 
-let pending: Promise<void> | null = null;
+let schemaPending: Promise<void> | null = null;
+let lastAdminError: string | null = null;
 
-async function runBootstrap() {
-  if (!process.env.DATABASE_URL?.trim()) return;
-  if (process.env.NEXT_PHASE === "phase-production-build") return;
-  await migrate(db, { migrationsFolder: "./drizzle" });
-  await db.execute(sql`
-    create table if not exists app_runtime_secrets (
-      name text primary key,
-      value text not null
-    )
-  `);
-  for (const [name, envName] of SECRET_ENV) {
-    await ensureSecret(name, envName);
+function migrationsFolder() {
+  const candidates = [path.join(process.cwd(), "drizzle"), path.join(process.cwd(), "..", "drizzle")];
+  return candidates.find((folder) => existsSync(path.join(folder, "meta", "_journal.json"))) ?? null;
+}
+
+async function ensureSchema() {
+  if (!process.env.DATABASE_URL?.trim() || process.env.NEXT_PHASE === "phase-production-build") return;
+  if (!schemaPending) {
+    schemaPending = (async () => {
+      const folder = migrationsFolder();
+      if (folder) {
+        try {
+          await migrate(db, { migrationsFolder: folder });
+        } catch (error) {
+          console.error("migrate failed", safeError(error));
+        }
+      }
+      await db.execute(sql`
+        create table if not exists app_runtime_secrets (
+          name text primary key,
+          value text not null
+        )
+      `);
+      for (const [name, envName] of SECRET_ENV) {
+        await ensureSecret(name, envName);
+      }
+    })().catch((error) => {
+      schemaPending = null;
+      throw error;
+    });
   }
-  await ensureFirstAdmin();
+  await schemaPending;
+}
+
+export async function ensureDatabaseReady() {
+  await ensureSchema();
+  const result = await ensureFirstAdmin();
+  lastAdminError = result.detail;
+  return result;
 }
 
 export function bootstrap() {
-  if (!pending) {
-    pending = runBootstrap().catch((error) => {
-      pending = null;
-      console.error("bootstrap failed", safeError(error));
-    });
-  }
-  return pending;
+  return ensureDatabaseReady().catch((error) => {
+    lastAdminError = safeError(error);
+    console.error("bootstrap failed", lastAdminError);
+  });
 }
 
 export async function databaseStatus() {
-  await bootstrap();
+  let adminSeedError = lastAdminError;
+  try {
+    await ensureDatabaseReady();
+    adminSeedError = lastAdminError;
+  } catch (error) {
+    adminSeedError = safeError(error);
+    console.error("database status failed", adminSeedError);
+  }
   let schemaReady = false;
   let adminSeeded = false;
   try {
@@ -77,9 +109,12 @@ export async function databaseStatus() {
   } catch (error) {
     console.error("database status failed", safeError(error));
   }
+  if (adminSeeded) adminSeedError = null;
   return {
     schemaReady,
     adminSeeded,
     authReady: resolveAuthSecret().length >= 32,
+    adminEnvConfigured: adminEnvConfigured(),
+    adminSeedError,
   };
 }

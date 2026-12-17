@@ -1,6 +1,6 @@
 import { toNextJsHandler } from "better-auth/next-js";
 import { getAuth } from "@/lib/auth";
-import { bootstrap } from "@/server/bootstrap";
+import { ensureDatabaseReady } from "@/server/bootstrap";
 
 export const dynamic = "force-dynamic";
 
@@ -11,7 +11,7 @@ function publicError(error: unknown) {
 
 async function handleAuth(request: Request) {
   try {
-    await bootstrap();
+    await ensureDatabaseReady();
     const handler = toNextJsHandler(getAuth());
     if (request.method === "POST") return await handler.POST(request);
     return await handler.GET(request);

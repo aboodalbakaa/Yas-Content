@@ -5,7 +5,7 @@ import { blankToUndefined } from "@/env";
 import { clickIpSalt } from "@/lib/ip-salt";
 import { resolveAuthSecret } from "@/lib/auth-secret";
 import { poolConfig } from "@/lib/pg-config";
-import { adminCredentials } from "@/server/admin-bootstrap";
+import { adminCredentials, adminEnvConfigured, adminEnvProblem } from "@/server/admin-bootstrap";
 import { assertSeedIdentity, seedIsAllowed } from "@/lib/seed-guard";
 import { resolveExternalEventId, SaleEventError, sumAppliedRefunds, holdDaysFromWindow } from "@/lib/sale-events";
 
@@ -93,6 +93,10 @@ describe("first admin credentials", () => {
     });
     expect(adminCredentials({ ADMIN_EMAIL: "ops@yas.example", ADMIN_PASSWORD: "short" })).toBeNull();
     expect(adminCredentials({})).toBeNull();
+    expect(adminEnvConfigured({ ADMIN_EMAIL: "ops@yas.example", ADMIN_PASSWORD: "x" })).toBe(true);
+    expect(adminEnvConfigured({})).toBe(false);
+    expect(adminEnvProblem({})).toBe("admin_email_missing");
+    expect(adminEnvProblem({ ADMIN_EMAIL: "ops@yas.example", ADMIN_PASSWORD: "short" })).toBe("admin_password_too_short");
   });
 });
 

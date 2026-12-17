@@ -11,7 +11,7 @@ export async function GET() {
     return Response.json({ ok: true, db: "up", ...status });
   } catch {
     return Response.json(
-      { ok: false, db: "down", schemaReady: false, adminSeeded: false, authReady: false },
+      { ok: false, db: "down", schemaReady: false, adminSeeded: false, authReady: false, adminEnvConfigured: false, adminSeedError: "database_unreachable" },
       { status: 503 },
     );
   }
