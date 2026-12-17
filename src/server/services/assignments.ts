@@ -1,0 +1,165 @@
+import "server-only";
+import { and, eq } from "drizzle-orm";
+import { db } from "@/db";
+import { campaigns } from "@/db/schema";
+import { campaignAssignments, influencerCodes, influencerProfiles } from "@/db/schema/influencers";
+import { ApiError } from "@/lib/errors";
+import { buildInfluencerCode, isValidCode } from "@/lib/codes";
+import { trackingUrl } from "@/lib/tracking";
+import { notify, notifyAdmins } from "./notifications";
+
+export async function assignInfluencers(args: {
+  campaignId: string;
+  influencerIds: string[];
+  invitedById: string;
+  influencerSplitBpsOverride?: number;
+  note?: string;
+}) {
+  const campaign = await db.query.campaigns.findFirst({ where: eq(campaigns.id, args.campaignId) });
+  if (!campaign) throw new ApiError(404, "not_found", "Campaign not found");
+  let created = 0;
+  let skipped = 0;
+  await db.transaction(async (tx) => {
+    for (const influencerId of args.influencerIds) {
+      const profile = await tx
+        .select()
+        .from(influencerProfiles)
+        .where(eq(influencerProfiles.id, influencerId))
+        .limit(1);
+      if (!profile[0]) {
+        skipped += 1;
+        continue;
+      }
+      const inserted = await tx
+        .insert(campaignAssignments)
+        .values({
+          campaignId: args.campaignId,
+          influencerId,
+          invitedById: args.invitedById,
+          influencerSplitBpsOverride: args.influencerSplitBpsOverride,
+          note: args.note,
+          status: "invited",
+        })
+        .onConflictDoNothing()
+        .returning();
+      if (!inserted[0]) {
+        skipped += 1;
+        continue;
+      }
+      created += 1;
+      await notify(
+        {
+          userId: profile[0].userId,
+          type: "campaign_invite",
+          title: `New campaign: ${campaign.title}`,
+          body: "YAS Marketing sent you a ready-made campaign.",
+          href: `/app/campaigns/${campaign.id}`,
+        },
+        tx,
+      );
+    }
+  });
+  return { created, skipped };
+}
+
+export async function joinCampaign(campaignId: string, userId: string) {
+  const appUrl = process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000";
+  return db.transaction(async (tx) => {
+    const profile = await tx.query.influencerProfiles.findFirst({
+      where: eq(influencerProfiles.userId, userId),
+    });
+    if (!profile) throw new ApiError(404, "not_found", "Campaign not found");
+    const assignment = await tx.query.campaignAssignments.findFirst({
+      where: and(eq(campaignAssignments.campaignId, campaignId), eq(campaignAssignments.influencerId, profile.id)),
+    });
+    if (!assignment) throw new ApiError(404, "not_found", "Campaign not found");
+    const campaign = await tx.query.campaigns.findFirst({ where: eq(campaigns.id, campaignId) });
+    if (!campaign || campaign.status !== "active") throw new ApiError(409, "conflict", "Campaign is not active");
+
+    const existing = await tx.query.influencerCodes.findFirst({
+      where: eq(influencerCodes.assignmentId, assignment.id),
+    });
+    if (assignment.status === "joined" && existing) {
+      return {
+        assignmentId: assignment.id,
+        code: existing.code,
+        trackingUrl: trackingUrl(appUrl, existing.code),
+        masterDiscountCode: existing.masterDiscountCode,
+        customerDiscountPct: existing.customerDiscountPct,
+      };
+    }
+    if (assignment.status === "declined" || assignment.status === "removed") {
+      throw new ApiError(409, "conflict", "This invitation is closed");
+    }
+
+    const split = assignment.influencerSplitBpsOverride ?? campaign.influencerSplitBps;
+    let code = "";
+    for (let attempt = 1; attempt <= 5; attempt += 1) {
+      const candidate = buildInfluencerCode(profile.handle, campaign.productName, campaign.customerDiscountPct, attempt);
+      if (!isValidCode(candidate)) continue;
+      try {
+        const inserted = await tx
+          .insert(influencerCodes)
+          .values({
+            code: candidate,
+            assignmentId: assignment.id,
+            campaignId: campaign.id,
+            influencerId: profile.id,
+            brandPartnerId: campaign.brandPartnerId,
+            masterDiscountCode: campaign.masterDiscountCode,
+            yasRateBps: campaign.yasRateBps,
+            influencerSplitBps: split,
+            customerDiscountPct: campaign.customerDiscountPct,
+          })
+          .returning();
+        code = inserted[0]!.code;
+        break;
+      } catch (error) {
+        const pg = error as { code?: string };
+        if (pg.code !== "23505") throw error;
+      }
+    }
+    if (!code) throw new ApiError(409, "conflict", "Could not issue a unique code");
+
+    await tx
+      .update(campaignAssignments)
+      .set({ status: "joined", respondedAt: new Date(), updatedAt: new Date() })
+      .where(eq(campaignAssignments.id, assignment.id));
+
+    await notifyAdmins(
+      {
+        type: "campaign_update",
+        title: `${profile.displayName} joined ${campaign.title}`,
+        body: `Code ${code} is linked to ${campaign.masterDiscountCode}.`,
+        href: `/admin/campaigns/${campaign.id}`,
+      },
+      tx,
+    );
+
+    return {
+      assignmentId: assignment.id,
+      code,
+      trackingUrl: trackingUrl(appUrl, code),
+      masterDiscountCode: campaign.masterDiscountCode,
+      customerDiscountPct: campaign.customerDiscountPct,
+    };
+  });
+}
+
+export async function declineCampaign(campaignId: string, userId: string, reason?: string) {
+  const profile = await db.query.influencerProfiles.findFirst({ where: eq(influencerProfiles.userId, userId) });
+  if (!profile) throw new ApiError(404, "not_found", "Campaign not found");
+  const updated = await db
+    .update(campaignAssignments)
+    .set({ status: "declined", respondedAt: new Date(), note: reason, updatedAt: new Date() })
+    .where(
+      and(
+        eq(campaignAssignments.campaignId, campaignId),
+        eq(campaignAssignments.influencerId, profile.id),
+        eq(campaignAssignments.status, "invited"),
+      ),
+    )
+    .returning();
+  if (!updated[0]) throw new ApiError(404, "not_found", "Campaign not found");
+  return { status: "declined" as const };
+}

@@ -1,36 +1,39 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# YAS Influencer
 
-## Getting Started
+YAS Marketing runs percentage-of-sales deals with brand partners. This app is the internal desk for that work: ops builds a campaign around a master discount code, pushes it to influencers, and each creator who joins receives their own code and `/r/[code]` tracking link. Sales arrive by CSV or signed webhook. A payout ledger records what the brand owes YAS, what YAS owes the creator, and what YAS keeps.
 
-First, run the development server:
+There is no public brand marketplace and no card checkout. Payouts are recorded here and paid outside the app.
+
+## Stack
+
+Next.js 16, React 19, Tailwind CSS 4, PostgreSQL, Drizzle ORM, Better Auth. Optional Gemini via `@google/genai`. If `GOOGLE_API_KEY` is empty, the content studio uses a deterministic template.
+
+## Setup
 
 ```bash
+npm ci
+cp .env.example .env.local
+# fill DATABASE_URL, BETTER_AUTH_SECRET, BETTER_AUTH_URL, NEXT_PUBLIC_APP_URL,
+# WEBHOOK_SIGNING_SECRET, IP_HASH_SALT, CRON_SECRET, DEMO_ADMIN_PASSWORD, DEMO_INFLUENCER_PASSWORD
+# set NEXT_PUBLIC_DEMO_MODE=true for one-click demo login
+npm run db:migrate
+npm run db:seed
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Demo accounts, when seeded:
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+- Admin: `admin@yas-demo.example`
+- Influencer: `maya@yas-demo.example`
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Passwords come from `DEMO_ADMIN_PASSWORD` and `DEMO_INFLUENCER_PASSWORD`. With `NEXT_PUBLIC_DEMO_MODE=true`, the login page can enter those accounts without putting passwords in the browser bundle.
 
-## Learn More
+`npm run db:seed` is idempotent. It refuses to run when `NODE_ENV=production` unless `ALLOW_DEMO_SEED=true`.
 
-To learn more about Next.js, take a look at the following resources:
+## Scripts
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+`dev`, `build`, `start`, `lint`, `typecheck`, `test`, `db:generate`, `db:migrate`, `db:seed`, `db:reset`, `cap:sync`.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Mobile
 
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use [the Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+The Capacitor shell loads `CAP_SERVER_URL`. See `MOBILE_GUIDE.md`. Release sync must use https (`CAP_RELEASE=true`).

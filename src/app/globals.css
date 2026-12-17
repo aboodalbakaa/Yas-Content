@@ -1,83 +1,42 @@
 @import "tailwindcss";
+@import "tw-animate-css";
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --color-primary: var(--primary);
-  --color-primary-foreground: var(--primary-foreground);
-  --color-card: var(--card);
-  --color-card-foreground: var(--card-foreground);
-  --color-popover: var(--popover);
-  --color-popover-foreground: var(--popover-foreground);
-  --color-muted: var(--muted);
-  --color-muted-foreground: var(--muted-foreground);
-  --color-accent: var(--accent);
-  --color-accent-foreground: var(--accent-foreground);
-  --color-destructive: var(--destructive);
-  --color-destructive-foreground: var(--destructive-foreground);
-  --color-border: var(--border);
-  --color-input: var(--input);
-  --color-ring: var(--ring);
-  --radius-sm: calc(var(--radius) - 4px);
-  --radius-md: calc(var(--radius) - 2px);
-  --radius-lg: var(--radius);
-
-  --animate-aurora: aurora 60s linear infinite;
-
-  @keyframes aurora {
-    from {
-      background-position: 50% 50%, 50% 50%;
-    }
-
-    to {
-      background-position: 350% 50%, 350% 50%;
-    }
-  }
+  --color-background: #0c0c0c;
+  --color-foreground: #f7f7f5;
+  --color-card: #141416;
+  --color-muted: #a3a3a3;
+  --color-primary: #3898ec;
+  --color-border: rgba(255, 255, 255, 0.1);
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
 }
 
 :root {
-  --background: #0c0c0c;
-  /* Yas Rich Black - ALWAYS DARK */
-  --foreground: #fdfdfd;
-  --card: #1d1d1d;
-  /* Dark Grey Surface */
-  --card-foreground: #fdfdfd;
-  --popover: #1d1d1d;
-  --popover-foreground: #fdfdfd;
-  --primary: #3898ec;
-  /* Yas Marketing Blue */
-  --primary-foreground: #ffffff;
-  --secondary: #2d2d2d;
-  --secondary-foreground: #fdfdfd;
-  --muted: #1d1d1d;
-  --muted-foreground: #aeaeae;
-  --accent: #2d2d2d;
-  --accent-foreground: #fdfdfd;
-  --destructive: #7f1d1d;
-  --destructive-foreground: #ffffff;
-  --border: #2d2d2d;
-  --input: #2d2d2d;
-  --ring: #3898ec;
-  --radius: 0.5rem;
-
-  /* Yas Royal Blue Glow */
-  --glow-primary: rgba(56, 152, 236, 0.15);
+  color-scheme: dark;
+  --safe-top: env(safe-area-inset-top);
+  --safe-bottom: env(safe-area-inset-bottom);
 }
 
-/* Remove media query - Force Dark Mode */
+* { box-sizing: border-box; }
+
+html, body { min-height: 100%; }
 
 body {
-  background-color: transparent;
-  color: var(--foreground);
-  font-family: var(--font-sans), sans-serif;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
+  margin: 0;
+  background: #0c0c0c;
+  color: #f7f7f5;
+  font-family: var(--font-sans);
 }
 
-/* Glassmorphism Utilities */
-.glass {
-  background: rgba(12, 12, 12, 0.7);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-  border: 1px solid rgba(255, 255, 255, 0.05);
+button, a, input, select, textarea { font: inherit; }
+
+input, select, textarea {
+  min-height: 44px;
+}
+
+@media print {
+  body { background: white; color: black; }
+  .no-print { display: none !important; }
+  .print-sheet { background: white; color: black; box-shadow: none; }
 }

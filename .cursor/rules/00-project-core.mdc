@@ -1,0 +1,10 @@
+---
+description: YAS Influencer product, stack, and definition of done
+alwaysApply: true
+---
+# YAS Influencer
+YAS Marketing runs percentage-of-sales brand deals. Ops pushes ready-made campaigns. Influencers join and receive a child discount code linked to the brand master code. Sales (CSV or HMAC webhook) feed an append-only payout waterfall: brand owes YAS, YAS owes the influencer, YAS keeps the rest.
+Roles are only `admin` and `influencer`. Public sign-up cannot set a role.
+Stack: Next.js 16 App Router, Drizzle, PostgreSQL (`DATABASE_URL`), Better Auth, Tailwind 4. Do not add Supabase or Stripe.
+Folders: `src/db`, `src/server`, `src/lib`, `src/app`, `drizzle`, `scripts`.
+Done means `npm run typecheck`, `npm run lint`, `npm test`, and `npm run build` pass.
