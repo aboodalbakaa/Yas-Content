@@ -21,7 +21,7 @@ export const profileSchema = z.object({
   primaryPlatform: socialSchema.shape.platform.optional(),
   socials: z.array(socialSchema).default([]),
   payoutEmail: z.string().email().optional(),
-  avatarUrl: z.string().url().optional(),
+  avatarUrl: z.string().max(500).refine((value) => value.startsWith("/") || URL.canParse(value), "Use a site path or a full URL").optional().or(z.literal("")),
 });
 
 export const brandSchema = z.object({

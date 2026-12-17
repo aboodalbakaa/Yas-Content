@@ -29,6 +29,10 @@ The live site starts with an empty database. It creates the first admin only whe
 
 `dev`, `build`, `start`, `lint`, `typecheck`, `test`, `db:generate`, `db:migrate`, `db:seed`, `admin:create`, `db:reset`, `cap:sync`.
 
+## Feedback
+
+Maryaan’s review notes and how to send them back are in [MARYAAN_FEEDBACK.md](MARYAAN_FEEDBACK.md).
+
 ## Mobile
 
 The Capacitor shell loads `CAP_SERVER_URL`. See `MOBILE_GUIDE.md`. Release sync must use https (`CAP_RELEASE=true`).

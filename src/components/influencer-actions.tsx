@@ -89,6 +89,7 @@ export type ProfileFormValues = {
   niches: string;
   languages: string;
   payoutEmail: string;
+  avatarUrl: string;
 };
 
 const emptyProfile: ProfileFormValues = {
@@ -105,6 +106,7 @@ const emptyProfile: ProfileFormValues = {
   niches: "beauty",
   languages: "en",
   payoutEmail: "",
+  avatarUrl: "",
 };
 
 export function OnboardingForm({ initial }: { initial?: Partial<ProfileFormValues> }) {
@@ -132,6 +134,7 @@ export function OnboardingForm({ initial }: { initial?: Partial<ProfileFormValue
         niches: form.niches.split(",").map((item) => item.trim()).filter(Boolean),
         primaryPlatform: form.platform,
         payoutEmail: form.payoutEmail || undefined,
+        avatarUrl: form.avatarUrl || undefined,
         socials: [{
           platform: form.platform,
           handle: form.socialHandle || form.handle,
@@ -160,6 +163,7 @@ export function OnboardingForm({ initial }: { initial?: Partial<ProfileFormValue
           <Field label="Handle"><input className={inputClass} value={form.handle} onChange={(e) => set("handle", e.target.value.toLowerCase())} placeholder="maya.makes" /></Field>
           <Field label="Bio"><textarea className={textareaClass} rows={3} value={form.bio} onChange={(e) => set("bio", e.target.value)} /></Field>
           <Field label="City"><input className={inputClass} value={form.city} onChange={(e) => set("city", e.target.value)} /></Field>
+          <Field label="Portrait URL"><input className={inputClass} value={form.avatarUrl} onChange={(e) => set("avatarUrl", e.target.value)} placeholder="/images/creators/name.webp" /></Field>
         </div>
       ) : null}
       {step === 1 ? (

@@ -18,6 +18,7 @@ function profileValues(profile: {
   niches: string[];
   languages: string[];
   payoutEmail: string | null;
+  avatarUrl: string | null;
 }): ProfileFormValues {
   const social = profile.socials.find((item) => item.platform === profile.primaryPlatform) ?? profile.socials[0];
   return {
@@ -34,6 +35,7 @@ function profileValues(profile: {
     niches: profile.niches.join(", "),
     languages: profile.languages.join(", "),
     payoutEmail: profile.payoutEmail ?? "",
+    avatarUrl: profile.avatarUrl ?? "",
   };
 }
 

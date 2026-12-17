@@ -6,6 +6,7 @@ import { clickIpSalt } from "@/lib/ip-salt";
 import { resolveAuthSecret } from "@/lib/auth-secret";
 import { poolConfig } from "@/lib/pg-config";
 import { adminCredentials, adminEnvConfigured, adminEnvProblem } from "@/server/admin-bootstrap";
+import { needsCreatorBackfill } from "@/server/creator-roster";
 import { assertSeedIdentity, seedIsAllowed } from "@/lib/seed-guard";
 import { resolveExternalEventId, SaleEventError, sumAppliedRefunds, holdDaysFromWindow } from "@/lib/sale-events";
 
@@ -70,6 +71,19 @@ describe("auth secret", () => {
     expect(first).toBe(second);
     expect(first.length).toBeGreaterThanOrEqual(32);
     expect(resolveAuthSecret({ DATABASE_URL: "postgres://db/yas", ADMIN_PASSWORD: "different-1" })).not.toBe(first);
+  });
+});
+
+describe("creator portraits", () => {
+  it("backfills placeholder socials and keeps finished profiles", () => {
+    expect(needsCreatorBackfill({ avatarUrl: null, socials: [{ url: "https://instagram.example/maya" }] })).toBe(true);
+    expect(needsCreatorBackfill({
+      avatarUrl: "/images/creators/maya-chen.webp",
+      socials: [
+        { url: "https://www.instagram.com/maya.chen.glows" },
+        { url: "https://www.tiktok.com/@maya.chen.glows" },
+      ],
+    })).toBe(false);
   });
 });
 

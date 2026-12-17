@@ -6,6 +6,7 @@ import { migrate } from "drizzle-orm/node-postgres/migrator";
 import { db } from "@/db";
 import { resolveAuthSecret } from "@/lib/auth-secret";
 import { adminEnvConfigured, ensureFirstAdmin } from "@/server/admin-bootstrap";
+import { backfillCreatorProfiles } from "@/server/creator-backfill";
 import { seedYasStarterDataIfEmpty } from "@/server/yas-seed";
 
 const SECRET_ENV = [
@@ -80,6 +81,7 @@ export async function ensureDatabaseReady() {
   const result = await ensureFirstAdmin();
   lastAdminError = result.detail;
   await seedYasStarterDataIfEmpty();
+  await backfillCreatorProfiles();
   return result;
 }
 

@@ -1,30 +1,96 @@
-import Link from "next/link";
-import { desc } from "drizzle-orm";
-import { Card } from "@/components/ui";
+import { and, eq, inArray, sql } from "drizzle-orm";
+import { InfluencerDesk, type DeskCreator } from "@/components/influencer-desk";
 import { db } from "@/db";
-import { influencerProfiles } from "@/db/schema";
+import { users } from "@/db/schema";
+import { campaigns } from "@/db/schema/campaigns";
+import { campaignAssignments, influencerCodes, influencerProfiles } from "@/db/schema/influencers";
+import { kpiSnapshots } from "@/db/schema/kpi";
+import { payoutLedger } from "@/db/schema/ledger";
+import { salesEvents } from "@/db/schema/sales";
+import { formatMoney } from "@/lib/money";
 import { requireRole } from "@/server/auth/guards";
 
-export default async function InfluencersPage({ searchParams }: { searchParams: Promise<{ niche?: string; platform?: string }> }) {
+export default async function InfluencersPage() {
   await requireRole("admin");
-  const query = await searchParams;
-  const rows = await db.select().from(influencerProfiles).orderBy(desc(influencerProfiles.totalFollowers));
-  const filtered = rows.filter((row) => {
-    if (query.niche && !row.niches.includes(query.niche)) return false;
-    if (query.platform && row.primaryPlatform !== query.platform) return false;
-    return true;
+  const people = await db
+    .select({ profile: influencerProfiles, email: users.email })
+    .from(influencerProfiles)
+    .innerJoin(users, eq(users.id, influencerProfiles.userId))
+    .orderBy(influencerProfiles.displayName);
+  const ids = people.map((row) => row.profile.id);
+  const enrollments = ids.length
+    ? await db
+      .select({ assignment: campaignAssignments, campaign: campaigns.title, code: influencerCodes.code })
+      .from(campaignAssignments)
+      .innerJoin(campaigns, eq(campaigns.id, campaignAssignments.campaignId))
+      .leftJoin(influencerCodes, eq(influencerCodes.assignmentId, campaignAssignments.id))
+      .where(inArray(campaignAssignments.influencerId, ids))
+    : [];
+  const proofs = ids.length ? await db.select().from(kpiSnapshots).where(inArray(kpiSnapshots.influencerId, ids)) : [];
+  const payouts = ids.length
+    ? await db.select().from(payoutLedger).where(and(inArray(payoutLedger.influencerId, ids), eq(payoutLedger.entryType, "influencer_commission")))
+    : [];
+  const sales = ids.length
+    ? await db
+      .select({
+        influencerId: salesEvents.influencerId,
+        currency: salesEvents.currency,
+        net: sql<string>`coalesce(sum(case when ${salesEvents.eventType} = 'sale' then ${salesEvents.amountMinor} else -${salesEvents.amountMinor} end), 0)::bigint`,
+      })
+      .from(salesEvents)
+      .where(and(inArray(salesEvents.influencerId, ids), eq(salesEvents.attributionStatus, "attributed")))
+      .groupBy(salesEvents.influencerId, salesEvents.currency)
+    : [];
+
+  const creators: DeskCreator[] = people.map(({ profile, email }) => {
+    const mine = enrollments.filter((row) => row.assignment.influencerId === profile.id);
+    const active = mine.filter((row) => row.assignment.status === "joined" || row.assignment.status === "completed").length;
+    const saleRows = sales.filter((row) => row.influencerId === profile.id);
+    const payRows = payouts.filter((row) => row.influencerId === profile.id);
+    const commission = payRows.reduce((sum, row) => sum + row.amountMinor, 0);
+    const currency = (saleRows[0]?.currency ?? payRows[0]?.currency ?? "CAD").trim();
+    const net = saleRows.reduce((sum, row) => sum + Number(row.net), 0);
+    return {
+      id: profile.id,
+      name: profile.displayName,
+      email,
+      handle: profile.handle,
+      city: profile.city ?? "",
+      bio: profile.bio ?? "",
+      niches: profile.niches,
+      avatarUrl: profile.avatarUrl,
+      followers: profile.totalFollowers,
+      engagementPct: `${(profile.avgEngagementBps / 100).toFixed(2)}%`,
+      campaigns: active,
+      salesLabel: formatMoney(net, currency),
+      commissionLabel: formatMoney(commission, currency),
+      status: profile.onboardingCompletedAt ? "Approved" : "Pending",
+      socials: profile.socials.map((social) => ({
+        platform: social.platform,
+        handle: social.handle,
+        url: social.url,
+        followers: social.followers,
+      })),
+      enrollments: mine.map((row) => ({
+        campaign: row.campaign,
+        status: row.assignment.status,
+        code: row.code,
+        link: row.code ? `/r/${row.code}` : null,
+      })),
+      proofs: proofs.filter((row) => row.influencerId === profile.id).map((row) => ({
+        title: row.capturedOn,
+        when: row.capturedOn,
+        views: row.views,
+        likes: row.likes,
+      })),
+      payouts: payRows.map((row) => ({ label: formatMoney(row.amountMinor, row.currency), status: row.status })),
+    };
   });
+
   return (
     <div className="space-y-4">
       <h1 className="h-app">Influencers</h1>
-      <form className="flex gap-2">
-        <input name="niche" placeholder="niche" defaultValue={query.niche} className="min-h-11 rounded-xl border border-line bg-bg px-3" />
-        <input name="platform" placeholder="platform" defaultValue={query.platform} className="min-h-11 rounded-xl border border-line bg-bg px-3" />
-        <button className="min-h-11 rounded-full bg-card px-4">Filter</button>
-      </form>
-      {filtered.map((row) => (
-        <Link key={row.id} href={`/admin/influencers/${row.id}`}><Card><p className="font-medium">{row.displayName}</p><p className="text-sm text-muted">@{row.handle} · {row.totalFollowers.toLocaleString()} · {(row.avgEngagementBps / 100).toFixed(2)}% · {row.niches.join(", ")}</p></Card></Link>
-      ))}
+      <InfluencerDesk creators={creators} />
     </div>
   );
 }
