@@ -15,10 +15,39 @@ function getRedis() {
 }
 
 const limiters = new Map<string, Ratelimit>();
+const memoryHits = new Map<string, number[]>();
+
+function windowMs(window: Window) {
+  const [count, unit] = window.split(" ");
+  const size = Number(count);
+  if (unit === "s") return size * 1000;
+  if (unit === "h") return size * 60 * 60 * 1000;
+  return size * 60 * 1000;
+}
+
+function limitInMemory(key: string, limit: number, window: Window) {
+  const now = Date.now();
+  const span = windowMs(window);
+  const bucket = `${limit}:${window}:${key}`;
+  const recent = (memoryHits.get(bucket) ?? []).filter((at) => now - at < span);
+  if (recent.length >= limit) {
+    memoryHits.set(bucket, recent);
+    throw new ApiError(429, "rate_limited", "Too many requests");
+  }
+  recent.push(now);
+  memoryHits.set(bucket, recent);
+  if (memoryHits.size > 5000) {
+    const oldest = memoryHits.keys().next().value;
+    if (oldest) memoryHits.delete(oldest);
+  }
+}
 
 export async function rateLimit(key: string, limit: number, window: Window) {
   const client = getRedis();
-  if (!client) return;
+  if (!client) {
+    limitInMemory(key, limit, window);
+    return;
+  }
   const cacheKey = `${limit}:${window}`;
   let limiter = limiters.get(cacheKey);
   if (!limiter) {
@@ -30,8 +59,11 @@ export async function rateLimit(key: string, limit: number, window: Window) {
     });
     limiters.set(cacheKey, limiter);
   }
-  const result = await limiter.limit(key);
-  if (!result.success) {
-    throw new ApiError(429, "rate_limited", "Too many requests");
+  try {
+    const result = await limiter.limit(key);
+    if (!result.success) throw new ApiError(429, "rate_limited", "Too many requests");
+  } catch (error) {
+    if (error instanceof ApiError) throw error;
+    limitInMemory(key, limit, window);
   }
 }

@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { rateLimit } from "@/lib/rate-limit";
 import { assertSalesCsvRowCount } from "@/lib/csv-limit";
 import { blankToUndefined } from "@/env";
 import { clickIpSalt } from "@/lib/ip-salt";
@@ -54,6 +55,15 @@ describe("seed guard", () => {
     expect(seedIsAllowed({ nodeEnv: "production", databaseUrl: "postgres://127.0.0.1/yas" })).toBe(false);
     expect(seedIsAllowed({ nodeEnv: "development", databaseUrl: "postgres://127.0.0.1/yas" })).toBe(true);
     expect(seedIsAllowed({ allowDemoSeed: "true", nodeEnv: "production", databaseUrl: "postgres://db.example/yas" })).toBe(true);
+  });
+});
+
+describe("rate limit without redis", () => {
+  it("rejects the request past the window", async () => {
+    const key = `unit-${Math.random()}`;
+    await rateLimit(key, 2, "1 m");
+    await rateLimit(key, 2, "1 m");
+    await expect(rateLimit(key, 2, "1 m")).rejects.toThrow(/Too many requests/);
   });
 });
 
