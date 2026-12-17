@@ -89,13 +89,12 @@ async function upsertUser(id: string, name: string, email: string, role: "admin"
   return id;
 }
 
-export async function seed(options?: { bootstrapEmpty?: boolean }) {
-  if (!options?.bootstrapEmpty && !seedIsAllowed({
+export async function seed() {
+  if (!seedIsAllowed({
     nodeEnv: process.env.NODE_ENV,
-    allowDemoSeed: process.env.ALLOW_DEMO_SEED,
     databaseUrl: process.env.DATABASE_URL,
   })) {
-    throw new Error("Refusing to seed. Set ALLOW_DEMO_SEED=true for production or any non-local database.");
+    throw new Error("Refusing to seed. Demo data is a local development command only.");
   }
   const adminPassword = passwordOrRandom("DEMO_ADMIN_PASSWORD");
   const creatorPassword = passwordOrRandom("DEMO_INFLUENCER_PASSWORD");

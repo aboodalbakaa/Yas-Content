@@ -3,6 +3,7 @@ import { rateLimit } from "@/lib/rate-limit";
 import { assertSalesCsvRowCount } from "@/lib/csv-limit";
 import { blankToUndefined } from "@/env";
 import { clickIpSalt } from "@/lib/ip-salt";
+import { adminCredentials } from "@/server/admin-bootstrap";
 import { assertSeedIdentity, seedIsAllowed } from "@/lib/seed-guard";
 import { resolveExternalEventId, SaleEventError, sumAppliedRefunds, holdDaysFromWindow } from "@/lib/sale-events";
 
@@ -50,11 +51,22 @@ describe("seed guard", () => {
     expect(() => assertSeedIdentity("demo_admin", "demo_admin", "admin@yas-demo.example")).not.toThrow();
   });
 
-  it("does not treat a missing NODE_ENV as permission to seed a remote database", () => {
+  it("allows demo data only on a local non-production database", () => {
     expect(seedIsAllowed({ databaseUrl: "postgres://db.example/yas" })).toBe(false);
     expect(seedIsAllowed({ nodeEnv: "production", databaseUrl: "postgres://127.0.0.1/yas" })).toBe(false);
     expect(seedIsAllowed({ nodeEnv: "development", databaseUrl: "postgres://127.0.0.1/yas" })).toBe(true);
-    expect(seedIsAllowed({ allowDemoSeed: "true", nodeEnv: "production", databaseUrl: "postgres://db.example/yas" })).toBe(true);
+    expect(seedIsAllowed({ nodeEnv: "production", databaseUrl: "postgres://db.example/yas" })).toBe(false);
+  });
+});
+
+describe("first admin credentials", () => {
+  it("requires an email and a password of at least 10 characters", () => {
+    expect(adminCredentials({ ADMIN_EMAIL: "ops@yas.example", ADMIN_PASSWORD: "long-enough" })).toEqual({
+      email: "ops@yas.example",
+      password: "long-enough",
+    });
+    expect(adminCredentials({ ADMIN_EMAIL: "ops@yas.example", ADMIN_PASSWORD: "short" })).toBeNull();
+    expect(adminCredentials({})).toBeNull();
   });
 });
 

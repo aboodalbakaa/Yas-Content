@@ -4,7 +4,7 @@ import { Card } from "@/components/ui";
 export const dynamic = "force-dynamic";
 
 export default function LoginPage() {
-  const demo = process.env.NEXT_PUBLIC_DEMO_MODE === "true";
+  const demo = process.env.NODE_ENV !== "production" && process.env.NEXT_PUBLIC_DEMO_MODE === "true";
   return (
     <main className="mx-auto flex min-h-screen max-w-md flex-col justify-center bg-bg px-4 py-16">
       <p className="num text-xs text-faint">YAS Content</p>

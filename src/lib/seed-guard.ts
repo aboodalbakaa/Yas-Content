@@ -4,8 +4,7 @@ export function assertSeedIdentity(existingId: string | undefined, seedId: strin
   }
 }
 
-export function seedIsAllowed(input: { nodeEnv?: string; allowDemoSeed?: string; databaseUrl?: string }) {
-  if (input.allowDemoSeed === "true") return true;
+export function seedIsAllowed(input: { nodeEnv?: string; databaseUrl?: string }) {
   let host = "";
   try {
     host = new URL(input.databaseUrl ?? "").hostname;

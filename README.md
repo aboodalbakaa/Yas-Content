@@ -14,25 +14,20 @@ Next.js 16, React 19, Tailwind CSS 4, PostgreSQL, Drizzle ORM, Better Auth. Opti
 npm ci
 cp .env.example .env.local
 # fill DATABASE_URL, BETTER_AUTH_SECRET, BETTER_AUTH_URL, NEXT_PUBLIC_APP_URL,
-# WEBHOOK_SIGNING_SECRET, IP_HASH_SALT, CRON_SECRET, DEMO_ADMIN_PASSWORD, DEMO_INFLUENCER_PASSWORD
-# set NEXT_PUBLIC_DEMO_MODE=true for one-click demo login
+# WEBHOOK_SIGNING_SECRET, IP_HASH_SALT, CRON_SECRET
+# optional local demo: DEMO_ADMIN_PASSWORD, DEMO_INFLUENCER_PASSWORD, NEXT_PUBLIC_DEMO_MODE=true
+# first real admin: ADMIN_EMAIL and ADMIN_PASSWORD (10+ characters)
 npm run db:migrate
-npm run db:seed
 npm run dev
 ```
 
-Demo accounts, when seeded:
+The live site starts with an empty database. It creates the first admin only when `ADMIN_EMAIL` and `ADMIN_PASSWORD` are set, on boot or with `npm run admin:create`. Public sign-up stays an influencer account. There is no open admin sign-up and no one-click admin login in production.
 
-- Admin: `admin@yas-demo.example`
-- Influencer: `maya@yas-demo.example`
-
-Passwords come from `DEMO_ADMIN_PASSWORD` and `DEMO_INFLUENCER_PASSWORD`. With `NEXT_PUBLIC_DEMO_MODE=true`, the login page can enter those accounts without putting passwords in the browser bundle.
-
-`npm run db:seed` is idempotent. It refuses to run when `NODE_ENV=production` unless `ALLOW_DEMO_SEED=true`.
+`npm run db:seed` loads sample brands, creators, and sales for local development only. It refuses a production process and any database that is not on localhost. One-click demo buttons appear only when `NEXT_PUBLIC_DEMO_MODE=true` and `NODE_ENV` is not production. Sample passwords come from `DEMO_ADMIN_PASSWORD` and `DEMO_INFLUENCER_PASSWORD`.
 
 ## Scripts
 
-`dev`, `build`, `start`, `lint`, `typecheck`, `test`, `db:generate`, `db:migrate`, `db:seed`, `db:reset`, `cap:sync`.
+`dev`, `build`, `start`, `lint`, `typecheck`, `test`, `db:generate`, `db:migrate`, `db:seed`, `admin:create`, `db:reset`, `cap:sync`.
 
 ## Mobile
 

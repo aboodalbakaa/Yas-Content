@@ -22,7 +22,8 @@ const schema = z.object({
   UPSTASH_REDIS_REST_TOKEN: optionalText,
   DEMO_ADMIN_PASSWORD: optionalMin(10),
   DEMO_INFLUENCER_PASSWORD: optionalMin(10),
-  ALLOW_DEMO_SEED: optionalText,
+  ADMIN_EMAIL: optionalText,
+  ADMIN_PASSWORD: optionalMin(10),
   NEXT_PUBLIC_DEMO_MODE: optionalText,
 });
 

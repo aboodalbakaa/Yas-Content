@@ -9,7 +9,7 @@ import { readJson } from "@/server/http";
 const bodySchema = z.object({ role: z.enum(["admin", "influencer"]) });
 
 export const POST = handle(async (req) => {
-  if (process.env.NEXT_PUBLIC_DEMO_MODE !== "true") {
+  if (process.env.NODE_ENV === "production" || process.env.NEXT_PUBLIC_DEMO_MODE !== "true") {
     throw new ApiError(404, "not_found", "Not found");
   }
   await rateLimit(`demo:${req.headers.get("x-forwarded-for") ?? "local"}`, 10, "1 m");

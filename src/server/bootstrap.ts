@@ -2,15 +2,12 @@ import { randomBytes } from "crypto";
 import { sql } from "drizzle-orm";
 import { migrate } from "drizzle-orm/node-postgres/migrator";
 import { db } from "@/db";
-import { users } from "@/db/schema";
-import { seed } from "../../scripts/seed";
+import { ensureFirstAdmin } from "@/server/admin-bootstrap";
 
 const SECRET_ENV = [
   ["better_auth_secret", "BETTER_AUTH_SECRET"],
   ["webhook_signing_secret", "WEBHOOK_SIGNING_SECRET"],
   ["ip_hash_salt", "IP_HASH_SALT"],
-  ["demo_admin_password", "DEMO_ADMIN_PASSWORD"],
-  ["demo_influencer_password", "DEMO_INFLUENCER_PASSWORD"],
   ["cron_secret", "CRON_SECRET"],
 ] as const;
 
@@ -45,8 +42,5 @@ export async function bootstrap() {
   for (const [name, envName] of SECRET_ENV) {
     await ensureSecret(name, envName);
   }
-  const existing = await db.select({ id: users.id }).from(users).limit(1);
-  if (existing.length === 0) {
-    await seed({ bootstrapEmpty: true });
-  }
+  await ensureFirstAdmin();
 }
