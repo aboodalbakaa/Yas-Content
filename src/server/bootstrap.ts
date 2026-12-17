@@ -29,7 +29,14 @@ async function ensureSecret(name: string, envName: string) {
   process.env[envName] = (stored.rows as { value: string }[])[0]?.value ?? value;
 }
 
-export async function bootstrap() {
+function safeError(error: unknown) {
+  const message = error instanceof Error ? error.message : "bootstrap failed";
+  return message.replace(/postgres(?:ql)?:\/\/\S+/gi, "postgres://redacted");
+}
+
+let pending: Promise<void> | null = null;
+
+async function runBootstrap() {
   if (!process.env.DATABASE_URL?.trim()) return;
   if (process.env.NEXT_PHASE === "phase-production-build") return;
   await migrate(db, { migrationsFolder: "./drizzle" });
@@ -43,4 +50,14 @@ export async function bootstrap() {
     await ensureSecret(name, envName);
   }
   await ensureFirstAdmin();
+}
+
+export function bootstrap() {
+  if (!pending) {
+    pending = runBootstrap().catch((error) => {
+      pending = null;
+      console.error("bootstrap failed", safeError(error));
+    });
+  }
+  return pending;
 }

@@ -11,25 +11,35 @@ export function adminCredentials(env: Record<string, string | undefined> = proce
   return { email, password };
 }
 
+function postgresCode(error: unknown) {
+  const current = error as { code?: string; cause?: { code?: string } };
+  return current.code ?? current.cause?.code;
+}
+
 export async function ensureFirstAdmin(env: Record<string, string | undefined> = process.env) {
   const creds = adminCredentials(env);
   if (!creds) return { created: false as const, reason: "missing" as const };
-  const existing = await db.select({ id: users.id }).from(users).where(eq(users.email, creds.email)).limit(1);
-  if (existing[0]) return { created: false as const, reason: "exists" as const };
-  const id = randomUUID();
-  await db.insert(users).values({
-    id,
-    name: "YAS Admin",
-    email: creds.email,
-    emailVerified: true,
-    role: "admin",
-  });
-  await db.insert(accounts).values({
-    id: `acc_${id}`,
-    accountId: id,
-    providerId: "credential",
-    userId: id,
-    password: await hashPassword(creds.password),
-  });
-  return { created: true as const, reason: "created" as const };
+  try {
+    const existing = await db.select({ id: users.id }).from(users).where(eq(users.email, creds.email)).limit(1);
+    if (existing[0]) return { created: false as const, reason: "exists" as const };
+    const id = randomUUID();
+    await db.insert(users).values({
+      id,
+      name: "YAS Admin",
+      email: creds.email,
+      emailVerified: true,
+      role: "admin",
+    });
+    await db.insert(accounts).values({
+      id: `acc_${id}`,
+      accountId: id,
+      providerId: "credential",
+      userId: id,
+      password: await hashPassword(creds.password),
+    });
+    return { created: true as const, reason: "created" as const };
+  } catch (error) {
+    if (postgresCode(error) === "23505") return { created: false as const, reason: "exists" as const };
+    throw error;
+  }
 }

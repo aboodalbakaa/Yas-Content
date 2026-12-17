@@ -3,6 +3,7 @@ import { rateLimit } from "@/lib/rate-limit";
 import { assertSalesCsvRowCount } from "@/lib/csv-limit";
 import { blankToUndefined } from "@/env";
 import { clickIpSalt } from "@/lib/ip-salt";
+import { poolConfig } from "@/lib/pg-config";
 import { adminCredentials } from "@/server/admin-bootstrap";
 import { assertSeedIdentity, seedIsAllowed } from "@/lib/seed-guard";
 import { resolveExternalEventId, SaleEventError, sumAppliedRefunds, holdDaysFromWindow } from "@/lib/sale-events";
@@ -56,6 +57,18 @@ describe("seed guard", () => {
     expect(seedIsAllowed({ nodeEnv: "production", databaseUrl: "postgres://127.0.0.1/yas" })).toBe(false);
     expect(seedIsAllowed({ nodeEnv: "development", databaseUrl: "postgres://127.0.0.1/yas" })).toBe(true);
     expect(seedIsAllowed({ nodeEnv: "production", databaseUrl: "postgres://db.example/yas" })).toBe(false);
+  });
+});
+
+describe("postgres pool", () => {
+  it("turns on SSL for a remote database and leaves local connections alone", () => {
+    expect(poolConfig("postgres://user:secret@127.0.0.1:5432/yas")).toEqual({
+      connectionString: "postgres://user:secret@127.0.0.1:5432/yas",
+    });
+    expect(poolConfig("postgres://user:secret@db.internal:5432/yas?sslmode=require")).toEqual({
+      connectionString: "postgres://user:secret@db.internal:5432/yas",
+      ssl: { rejectUnauthorized: false },
+    });
   });
 });
 

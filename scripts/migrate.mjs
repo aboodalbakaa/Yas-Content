@@ -2,6 +2,7 @@ import { existsSync, readFileSync } from "fs";
 import pg from "pg";
 import { drizzle } from "drizzle-orm/node-postgres";
 import { migrate } from "drizzle-orm/node-postgres/migrator";
+import { poolConfig } from "../src/lib/pg-config.ts";
 
 if (!process.env.DATABASE_URL && existsSync(".env.local")) {
   const line = readFileSync(".env.local", "utf8")
@@ -17,7 +18,7 @@ if (!url) {
 }
 
 const pool = new pg.Pool({
-  connectionString: process.env.DATABASE_URL_UNPOOLED?.trim() || url,
+  ...poolConfig(process.env.DATABASE_URL_UNPOOLED?.trim() || url),
   max: 1,
 });
 const database = drizzle({ client: pool });
