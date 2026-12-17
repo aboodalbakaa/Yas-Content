@@ -1,5 +1,5 @@
 import { eq } from "drizzle-orm";
-import { OnboardingForm, type ProfileFormValues } from "@/components/influencer-actions";
+import { OnboardingForm, type ProfileFormValues, type SocialDraft } from "@/components/influencer-actions";
 import { Card } from "@/components/ui";
 import { db } from "@/db";
 import { influencerProfiles } from "@/db/schema";
@@ -20,18 +20,22 @@ function profileValues(profile: {
   payoutEmail: string | null;
   avatarUrl: string | null;
 }): ProfileFormValues {
-  const social = profile.socials.find((item) => item.platform === profile.primaryPlatform) ?? profile.socials[0];
   return {
     displayName: profile.displayName,
     handle: profile.handle,
     bio: profile.bio ?? "",
-    country: (profile.country ?? "US").trim() || "US",
+    country: (profile.country ?? "CA").trim() || "CA",
     city: profile.city ?? "",
-    platform: profile.primaryPlatform ?? social?.platform ?? "instagram",
-    socialHandle: social?.handle ?? "",
-    socialUrl: social?.url ?? "",
-    followers: String(social?.followers ?? profile.totalFollowers),
-    engagement: String(social?.engagementRateBps ?? profile.avgEngagementBps),
+    socials: (["instagram", "tiktok"] as const).map((platform): SocialDraft => {
+      const match = profile.socials.find((item) => item.platform === platform);
+      return {
+        platform,
+        handle: match?.handle ?? "",
+        url: match?.url ?? (platform === "tiktok" ? "https://www.tiktok.com/@" : "https://www.instagram.com/"),
+        followers: String(match?.followers ?? ""),
+        engagement: String(match?.engagementRateBps ?? ""),
+      };
+    }),
     niches: profile.niches.join(", "),
     languages: profile.languages.join(", "),
     payoutEmail: profile.payoutEmail ?? "",
@@ -52,7 +56,7 @@ export default async function ProfilePage() {
           <p className="mt-2 text-sm text-muted">{profile.bio}</p>
         </Card>
       ) : null}
-      <OnboardingForm initial={profile ? profileValues(profile) : undefined} />
+      <OnboardingForm variant="profile" initial={profile ? profileValues(profile) : undefined} />
     </div>
   );
 }

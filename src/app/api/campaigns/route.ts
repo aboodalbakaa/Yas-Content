@@ -34,6 +34,7 @@ export const POST = handle(async (req) => {
       donts: body.donts,
       platforms: body.platforms,
       status: body.status ?? "draft",
+      openEnrollment: body.openEnrollment ?? true,
       currency: brand.currency,
       yasRateBps: body.yasRateBps ?? brand.defaultYasRateBps,
       influencerSplitBps: body.influencerSplitBps,

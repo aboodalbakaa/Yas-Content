@@ -21,7 +21,7 @@ export function BrandForm() {
     try {
       const data = await post("/api/brands", {
         name: form.get("name"),
-        currency: form.get("currency") || "USD",
+        currency: form.get("currency") || "CAD",
         defaultYasRateBps: Math.round(Number(form.get("rate")) * 100),
         masterDiscountCode: form.get("master"),
         contactName: form.get("contact"),
@@ -40,7 +40,7 @@ export function BrandForm() {
       <Field label="Brand name"><input name="name" required className={inputClass} /></Field>
       <Field label="Master discount code"><input name="master" required className={inputClass} /></Field>
       <Field label="YAS rate % of net sales"><input name="rate" required type="number" min="0" max="100" step="0.01" defaultValue="15" className={inputClass} /></Field>
-      <Field label="Currency"><input name="currency" defaultValue="USD" maxLength={3} className={inputClass} /></Field>
+      <Field label="Currency"><input name="currency" defaultValue="CAD" maxLength={3} className={inputClass} /></Field>
       <Field label="Contact name"><input name="contact" className={inputClass} /></Field>
       <Field label="Contact email"><input name="email" type="email" className={inputClass} /></Field>
       <Field label="Website"><input name="website" placeholder="https://" className={inputClass} /></Field>
@@ -92,6 +92,7 @@ export function CampaignForm({ brands }: { brands: { id: string; name: string; d
         customerDiscountPct: Number(form.get("discount")),
         destinationUrlTemplate: form.get("destination"),
         status: form.get("status"),
+        openEnrollment: form.get("enrollment") !== "invite",
       });
       router.push(`/admin/campaigns/${data.campaign.id}`);
     } catch (err) {
@@ -114,6 +115,9 @@ export function CampaignForm({ brands }: { brands: { id: string; name: string; d
       <Field label="Destination URL template"><input name="destination" required className={inputClass} placeholder="https://brand.example/discount/{code}" /></Field>
       <Field label="Status">
         <select name="status" className={inputClass} defaultValue="draft"><option>draft</option><option>active</option><option>paused</option><option>ended</option></select>
+      </Field>
+      <Field label="Who can join">
+        <select name="enrollment" className={inputClass} defaultValue="open"><option value="open">Open to any creator</option><option value="invite">Invite only</option></select>
       </Field>
       <Field label="Brief"><textarea className={textareaClass} rows={5} value={brief} onChange={(e) => setBrief(e.target.value)} required /></Field>
       <Button type="button" variant="ghost" onClick={refine}>Refine brief</Button>

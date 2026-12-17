@@ -69,12 +69,21 @@ export async function joinCampaign(campaignId: string, userId: string) {
       where: eq(influencerProfiles.userId, userId),
     });
     if (!profile) throw new ApiError(404, "not_found", "Campaign not found");
-    const assignment = await tx.query.campaignAssignments.findFirst({
-      where: and(eq(campaignAssignments.campaignId, campaignId), eq(campaignAssignments.influencerId, profile.id)),
-    });
-    if (!assignment) throw new ApiError(404, "not_found", "Campaign not found");
     const campaign = await tx.query.campaigns.findFirst({ where: eq(campaigns.id, campaignId) });
     if (!campaign || campaign.status !== "active") throw new ApiError(409, "conflict", "Campaign is not active");
+    let assignment = await tx.query.campaignAssignments.findFirst({
+      where: and(eq(campaignAssignments.campaignId, campaignId), eq(campaignAssignments.influencerId, profile.id)),
+    });
+    if (!assignment) {
+      if (!campaign.openEnrollment) throw new ApiError(404, "not_found", "Campaign not found");
+      const inserted = await tx.insert(campaignAssignments).values({
+        campaignId: campaign.id,
+        influencerId: profile.id,
+        status: "invited",
+      }).returning();
+      assignment = inserted[0];
+    }
+    if (!assignment) throw new ApiError(404, "not_found", "Campaign not found");
 
     const existing = await tx.query.influencerCodes.findFirst({
       where: eq(influencerCodes.assignmentId, assignment.id),

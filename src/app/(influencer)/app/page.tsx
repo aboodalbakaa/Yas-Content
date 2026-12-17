@@ -1,4 +1,4 @@
-import { and, eq, sql } from "drizzle-orm";
+import { and, eq, notInArray, sql } from "drizzle-orm";
 import Link from "next/link";
 import { Badge, Card, Empty, Stat } from "@/components/ui";
 import { db } from "@/db";
@@ -38,7 +38,7 @@ export default async function InfluencerHome() {
     ...sales.map((row) => row.currency.trim()),
     ...rows.map((row) => row.campaign.currency.trim()),
   ].filter(Boolean))).sort();
-  const shown = currencies.length > 0 ? currencies : ["USD"];
+  const shown = currencies.length > 0 ? currencies : ["CAD"];
   return (
     <div className="space-y-5">
       <div>
@@ -66,7 +66,7 @@ export default async function InfluencerHome() {
       </div>
       <h2 className="text-lg font-medium">Active campaigns</h2>
       {rows.filter((row) => row.assignment.status === "joined" || row.assignment.status === "invited").length === 0 ? (
-        <Empty title="No campaigns yet" body="When YAS pushes a campaign, it will show up here." />
+        <OpenCampaigns exclude={rows.map((row) => row.campaign.id)} />
       ) : rows.map((row) => (
         <Link key={row.assignment.id} href={`/app/campaigns/${row.campaign.id}`}>
           <Card className="hover:border-accent/50">
@@ -77,6 +77,28 @@ export default async function InfluencerHome() {
               </div>
               <Badge tone={row.assignment.status === "joined" ? "green" : "amber"}>{row.assignment.status}</Badge>
             </div>
+          </Card>
+        </Link>
+      ))}
+    </div>
+  );
+}
+
+async function OpenCampaigns({ exclude }: { exclude: string[] }) {
+  const open = await db.select().from(campaigns).where(and(
+    eq(campaigns.status, "active"),
+    eq(campaigns.openEnrollment, true),
+    ...(exclude.length ? [notInArray(campaigns.id, exclude)] : []),
+  ));
+  if (open.length === 0) return <Empty title="No campaigns yet" body="Open YAS campaigns you can join will show up here." />;
+  return (
+    <div className="space-y-3">
+      {open.map((campaign) => (
+        <Link key={campaign.id} href={`/app/campaigns/${campaign.id}`}>
+          <Card>
+            <p className="font-medium">{campaign.title}</p>
+            <p className="text-sm text-muted">{campaign.productName} · {campaign.currency.trim()}</p>
+            <Badge>Open</Badge>
           </Card>
         </Link>
       ))}

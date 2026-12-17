@@ -42,7 +42,7 @@ export default async function AdminHome() {
     ...yasNet.map((row) => row.currency.trim()),
     ...pending.map((row) => row.currency.trim()),
   ].filter(Boolean))).sort();
-  const shown = currencies.length > 0 ? currencies : ["USD"];
+  const shown = currencies.length > 0 ? currencies : ["CAD"];
   const amount = (rows: { currency: string; total?: string; net?: string }[], currency: string, key: "total" | "net") => {
     const row = rows.find((item) => item.currency.trim() === currency);
     return formatMoney(Number(row?.[key] ?? 0), currency);

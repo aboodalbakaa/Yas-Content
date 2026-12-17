@@ -35,7 +35,7 @@ export default async function EarningsPage({ searchParams }: { searchParams: Pro
     to: query.to ? new Date(query.to) : undefined,
   });
   const currencies = [...new Set(totals.map((row) => row.currency))];
-  const shown = currencies.length ? currencies : ["USD"];
+  const shown = currencies.length ? currencies : ["CAD"];
   return (
     <div className="space-y-4">
       <h1 className="h-app">Earnings</h1>

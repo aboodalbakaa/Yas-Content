@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm";
-import { char, check, index, integer, jsonb, pgTable, text, uuid } from "drizzle-orm/pg-core";
+import { boolean, char, check, index, integer, jsonb, pgTable, text, uuid } from "drizzle-orm/pg-core";
 import { users } from "./auth";
 import { brandPartners } from "./brands";
 import { campaignStatus, platform } from "./enums";
@@ -23,6 +23,7 @@ export const campaigns = pgTable(
     donts: jsonb("donts").$type<string[]>().notNull().default(sql`'[]'::jsonb`),
     platforms: platform("platforms").array().notNull(),
     status: campaignStatus("status").notNull().default("draft"),
+    openEnrollment: boolean("open_enrollment").notNull().default(true),
     currency: char("currency", { length: 3 }).notNull(),
     yasRateBps: integer("yas_rate_bps").notNull(),
     influencerSplitBps: integer("influencer_split_bps").notNull(),

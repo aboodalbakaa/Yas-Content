@@ -75,41 +75,54 @@ export function CopyBlock({ label, value }: { label: string; value: string }) {
   );
 }
 
+export type SocialDraft = {
+  platform: string;
+  handle: string;
+  url: string;
+  followers: string;
+  engagement: string;
+};
+
 export type ProfileFormValues = {
   displayName: string;
   handle: string;
   bio: string;
   country: string;
   city: string;
-  platform: string;
-  socialHandle: string;
-  socialUrl: string;
-  followers: string;
-  engagement: string;
+  socials: SocialDraft[];
   niches: string;
   languages: string;
   payoutEmail: string;
   avatarUrl: string;
 };
 
+const emptySocials: SocialDraft[] = [
+  { platform: "instagram", handle: "", url: "https://www.instagram.com/", followers: "", engagement: "" },
+  { platform: "tiktok", handle: "", url: "https://www.tiktok.com/@", followers: "", engagement: "" },
+];
+
 const emptyProfile: ProfileFormValues = {
   displayName: "",
   handle: "",
   bio: "",
-  country: "US",
+  country: "CA",
   city: "",
-  platform: "instagram",
-  socialHandle: "",
-  socialUrl: "https://instagram.com/",
-  followers: "10000",
-  engagement: "350",
-  niches: "beauty",
+  socials: emptySocials,
+  niches: "",
   languages: "en",
   payoutEmail: "",
   avatarUrl: "",
 };
 
-export function OnboardingForm({ initial }: { initial?: Partial<ProfileFormValues> }) {
+const countries = [
+  ["CA", "Canada"],
+  ["US", "United States"],
+  ["UK", "United Kingdom"],
+  ["AU", "Australia"],
+  ["FR", "France"],
+] as const;
+
+export function OnboardingForm({ initial, variant = "onboarding" }: { initial?: Partial<ProfileFormValues>; variant?: "onboarding" | "profile" }) {
   const router = useRouter();
   const [step, setStep] = useState(0);
   const [error, setError] = useState<string | null>(null);
@@ -132,16 +145,16 @@ export function OnboardingForm({ initial }: { initial?: Partial<ProfileFormValue
         city: form.city,
         languages: form.languages.split(",").map((item) => item.trim()).filter(Boolean),
         niches: form.niches.split(",").map((item) => item.trim()).filter(Boolean),
-        primaryPlatform: form.platform,
+        primaryPlatform: form.socials.find((item) => item.handle)?.platform ?? "instagram",
         payoutEmail: form.payoutEmail || undefined,
         avatarUrl: form.avatarUrl || undefined,
-        socials: [{
-          platform: form.platform,
-          handle: form.socialHandle || form.handle,
-          url: form.socialUrl,
-          followers: Number(form.followers),
-          engagementRateBps: Number(form.engagement),
-        }],
+        socials: form.socials.filter((item) => item.handle.trim()).map((item) => ({
+          platform: item.platform,
+          handle: item.handle,
+          url: item.url,
+          followers: Number(item.followers || 0),
+          engagementRateBps: Number(item.engagement || 0),
+        })),
       }),
     });
     const body = await res.json().catch(() => ({}));
@@ -153,33 +166,56 @@ export function OnboardingForm({ initial }: { initial?: Partial<ProfileFormValue
     router.refresh();
   }
 
+  function setSocial(index: number, key: keyof SocialDraft, value: string) {
+    setForm((current) => ({
+      ...current,
+      socials: current.socials.map((item, itemIndex) => itemIndex === index ? { ...item, [key]: value } : item),
+    }));
+  }
+
+  const identity = (
+    <div className="space-y-3">
+      <div className="flex items-center gap-3">
+        {form.avatarUrl ? (
+          <img src={form.avatarUrl} alt="" width={64} height={64} className="h-16 w-16 rounded-full border border-line object-cover" />
+        ) : (
+          <span className="flex h-16 w-16 items-center justify-center rounded-full border border-line text-sm text-faint">Photo</span>
+        )}
+        <Field label="Portrait URL"><input className={inputClass} value={form.avatarUrl} onChange={(e) => set("avatarUrl", e.target.value)} placeholder="/images/creators/name.webp or https://" /></Field>
+      </div>
+      <Field label="Display name"><input className={inputClass} value={form.displayName} onChange={(e) => set("displayName", e.target.value)} /></Field>
+      <Field label="Handle"><input className={inputClass} value={form.handle} onChange={(e) => set("handle", e.target.value.toLowerCase())} placeholder="maya.glows" /></Field>
+      <Field label="Bio"><textarea className={textareaClass} rows={3} value={form.bio} onChange={(e) => set("bio", e.target.value)} /></Field>
+      <Field label="Country">
+        <select className={inputClass} value={form.country} onChange={(e) => set("country", e.target.value)}>
+          {countries.map(([code, label]) => <option key={code} value={code}>{label}</option>)}
+        </select>
+      </Field>
+      <Field label="City"><input className={inputClass} value={form.city} onChange={(e) => set("city", e.target.value)} placeholder="Toronto, ON" /></Field>
+    </div>
+  );
+
+  const socialFields = (
+    <div className="space-y-4">
+      {form.socials.map((social, index) => (
+        <div key={social.platform} className="space-y-3 rounded-xl border border-line p-3">
+          <p className="text-sm font-medium capitalize">{social.platform}</p>
+          <Field label="Handle"><input className={inputClass} value={social.handle} onChange={(e) => setSocial(index, "handle", e.target.value)} /></Field>
+          <Field label="Profile URL"><input className={inputClass} value={social.url} onChange={(e) => setSocial(index, "url", e.target.value)} /></Field>
+          <Field label="Followers"><input className={inputClass} inputMode="numeric" value={social.followers} onChange={(e) => setSocial(index, "followers", e.target.value)} /></Field>
+          <Field label="Engagement basis points"><input className={inputClass} inputMode="numeric" value={social.engagement} onChange={(e) => setSocial(index, "engagement", e.target.value)} /></Field>
+        </div>
+      ))}
+    </div>
+  );
+
   return (
     <div className="space-y-4">
-      <p className="text-sm text-muted">Step {step + 1} of 3</p>
+      {variant === "onboarding" ? <p className="text-sm text-muted">Step {step + 1} of 3</p> : null}
       {error ? <p className="text-sm text-negative">{error}</p> : null}
-      {step === 0 ? (
-        <div className="space-y-3">
-          <Field label="Display name"><input className={inputClass} value={form.displayName} onChange={(e) => set("displayName", e.target.value)} /></Field>
-          <Field label="Handle"><input className={inputClass} value={form.handle} onChange={(e) => set("handle", e.target.value.toLowerCase())} placeholder="maya.makes" /></Field>
-          <Field label="Bio"><textarea className={textareaClass} rows={3} value={form.bio} onChange={(e) => set("bio", e.target.value)} /></Field>
-          <Field label="City"><input className={inputClass} value={form.city} onChange={(e) => set("city", e.target.value)} /></Field>
-          <Field label="Portrait URL"><input className={inputClass} value={form.avatarUrl} onChange={(e) => set("avatarUrl", e.target.value)} placeholder="/images/creators/name.webp" /></Field>
-        </div>
-      ) : null}
-      {step === 1 ? (
-        <div className="space-y-3">
-          <Field label="Primary platform">
-            <select className={inputClass} value={form.platform} onChange={(e) => set("platform", e.target.value)}>
-              {["tiktok", "instagram", "youtube", "snapchat", "x", "facebook"].map((platform) => <option key={platform}>{platform}</option>)}
-            </select>
-          </Field>
-          <Field label="Social handle"><input className={inputClass} value={form.socialHandle} onChange={(e) => set("socialHandle", e.target.value)} /></Field>
-          <Field label="Profile URL"><input className={inputClass} value={form.socialUrl} onChange={(e) => set("socialUrl", e.target.value)} /></Field>
-          <Field label="Followers"><input className={inputClass} inputMode="numeric" value={form.followers} onChange={(e) => set("followers", e.target.value)} /></Field>
-          <Field label="Engagement (basis points, 350 = 3.50%)"><input className={inputClass} inputMode="numeric" value={form.engagement} onChange={(e) => set("engagement", e.target.value)} /></Field>
-        </div>
-      ) : null}
-      {step === 2 ? (
+      {variant === "profile" || step === 0 ? identity : null}
+      {variant === "profile" || step === 1 ? socialFields : null}
+      {variant === "profile" || step === 2 ? (
         <div className="space-y-3">
           <Field label="Niches, comma separated"><input className={inputClass} value={form.niches} onChange={(e) => set("niches", e.target.value)} /></Field>
           <Field label="Languages"><input className={inputClass} value={form.languages} onChange={(e) => set("languages", e.target.value)} /></Field>
@@ -187,8 +223,12 @@ export function OnboardingForm({ initial }: { initial?: Partial<ProfileFormValue
         </div>
       ) : null}
       <div className="flex gap-2">
-        {step > 0 ? <Button variant="ghost" onClick={() => setStep((value) => value - 1)}>Back</Button> : null}
-        {step < 2 ? <Button onClick={() => setStep((value) => value + 1)}>Continue</Button> : <Button onClick={finish}>Finish profile</Button>}
+        {variant === "profile" ? <Button onClick={finish}>Save profile</Button> : (
+          <>
+            {step > 0 ? <Button variant="ghost" onClick={() => setStep((value) => value - 1)}>Back</Button> : null}
+            {step < 2 ? <Button onClick={() => setStep((value) => value + 1)}>Continue</Button> : <Button onClick={finish}>Finish profile</Button>}
+          </>
+        )}
       </div>
     </div>
   );

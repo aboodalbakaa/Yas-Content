@@ -15,7 +15,7 @@ export const brandPartners = pgTable(
     contactName: text("contact_name"),
     contactEmail: text("contact_email"),
     status: brandStatus("status").notNull().default("active"),
-    currency: char("currency", { length: 3 }).notNull().default("USD"),
+    currency: char("currency", { length: 3 }).notNull().default("CAD"),
     defaultYasRateBps: integer("default_yas_rate_bps").notNull(),
     masterDiscountCode: text("master_discount_code").notNull(),
     masterAffiliateUrl: text("master_affiliate_url"),
