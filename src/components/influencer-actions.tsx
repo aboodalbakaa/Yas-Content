@@ -143,6 +143,10 @@ export function OnboardingForm({ initial, variant = "onboarding" }: { initial?: 
   }
 
   async function finish() {
+    if (form.socials.some((item) => item.url.trim() && !isHttpUrl(item.url.trim()))) {
+      setError("Social links must start with http:// or https://");
+      return;
+    }
     setError(null);
     const res = await fetch("/api/me/profile", {
       method: "PUT",
@@ -178,6 +182,19 @@ export function OnboardingForm({ initial, variant = "onboarding" }: { initial?: 
     }
     router.push("/app");
     router.refresh();
+  }
+
+  const socialUrlError = form.socials.some((item) => item.url.trim() && !isHttpUrl(item.url.trim()))
+    ? "Social links must start with http:// or https://"
+    : null;
+
+  function continueStep() {
+    if (step === 1 && socialUrlError) {
+      setError(socialUrlError);
+      return;
+    }
+    setError(null);
+    setStep((value) => value + 1);
   }
 
   function setSocial(index: number, key: keyof SocialDraft, value: string) {
@@ -224,7 +241,8 @@ export function OnboardingForm({ initial, variant = "onboarding" }: { initial?: 
         <div key={social.platform} className="space-y-3 rounded-xl border border-line p-3">
           <p className="text-sm font-medium capitalize">{social.platform}</p>
           <Field label="Handle"><input className={inputClass} value={social.handle} onChange={(e) => setSocial(index, "handle", e.target.value)} /></Field>
-          <Field label="Profile URL"><input className={inputClass} value={social.url} onChange={(e) => setSocial(index, "url", e.target.value)} /></Field>
+          <Field label="Profile URL"><input className={inputClass} value={social.url} onChange={(e) => setSocial(index, "url", e.target.value)} aria-invalid={Boolean(social.url.trim() && !isHttpUrl(social.url.trim()))} /></Field>
+          {social.url.trim() && !isHttpUrl(social.url.trim()) ? <p className="text-sm text-negative" role="alert">Social links must start with http:// or https://</p> : null}
           <Field label="Followers"><input className={inputClass} inputMode="numeric" value={social.followers} onChange={(e) => setSocial(index, "followers", e.target.value)} /></Field>
           <Field label="Engagement basis points"><input className={inputClass} inputMode="numeric" value={social.engagement} onChange={(e) => setSocial(index, "engagement", e.target.value)} /></Field>
         </div>
@@ -268,7 +286,7 @@ export function OnboardingForm({ initial, variant = "onboarding" }: { initial?: 
         {variant === "profile" ? <Button onClick={finish}>Save profile</Button> : (
           <>
             {step > 0 ? <Button variant="ghost" onClick={() => setStep((value) => value - 1)}>Back</Button> : null}
-            {step < 2 ? <Button onClick={() => setStep((value) => value + 1)}>Continue</Button> : <Button onClick={finish}>Finish profile</Button>}
+            {step < 2 ? <Button onClick={continueStep} disabled={step === 1 && Boolean(socialUrlError)}>Continue</Button> : <Button onClick={finish}>Finish profile</Button>}
           </>
         )}
       </div>

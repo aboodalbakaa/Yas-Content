@@ -81,17 +81,26 @@ button, a, input, select, textarea { font: inherit; }
   font-weight: 500;
 }
 
-h1, h2, h3, p, a, button, span {
-  word-spacing: 0.06em;
-  font-feature-settings: "liga" 0, "calt" 0;
+.h-app,
+.card-copy {
+  font-family: var(--font-sans);
+  letter-spacing: normal;
+  word-spacing: normal;
+  font-feature-settings: normal;
+  font-kerning: normal;
+  white-space: normal;
 }
 
 .h-app {
   font-size: 20px;
   font-weight: 600;
-  letter-spacing: 0;
-  word-spacing: 0.08em;
   line-height: 1.2;
+}
+
+.card-copy {
+  display: block;
+  font-weight: 500;
+  line-height: 1.4;
 }
 
 .h-display {

@@ -4,6 +4,7 @@ import { Badge, Card, Empty } from "@/components/ui";
 import { db } from "@/db";
 import { campaigns } from "@/db/schema";
 import { campaignAssignments, influencerProfiles } from "@/db/schema/influencers";
+import { kindBadge } from "@/lib/yas-ops";
 import { requireRole } from "@/server/auth/guards";
 
 export default async function CampaignsPage({ searchParams }: { searchParams: Promise<{ tab?: string }> }) {
@@ -39,10 +40,10 @@ export default async function CampaignsPage({ searchParams }: { searchParams: Pr
       </div>
       {tabKey === "open" ? (
         open.length === 0 ? <Empty title="No open campaigns" body="Active YAS campaigns you can join will show up here." /> : open.map((campaign) => (
-          <Link key={campaign.id} href={`/app/campaigns/${campaign.id}`}><Card><p className="font-medium">{campaign.title}</p><p className="text-sm text-muted">{campaign.productName} · {campaign.currency.trim()} · {campaign.customerDiscountPct}% off</p><Badge>Open</Badge></Card></Link>
+          <Link key={campaign.id} href={`/app/campaigns/${campaign.id}`} className="block"><Card><p className="card-copy">{campaign.title}</p><p className="card-copy text-sm text-muted">{campaign.productName} · {campaign.currency.trim()} · {campaign.customerDiscountPct}% off</p><div className="mt-2 flex flex-wrap gap-2"><Badge>{kindBadge(campaign.kind)}</Badge><Badge>Open</Badge></div></Card></Link>
         ))
       ) : groups[tabKey].length === 0 ? <Empty title="Nothing in this tab" body="Invites from YAS show up here. Open campaigns are under Discover." /> : groups[tabKey].map((row) => (
-        <Link key={row.assignment.id} href={`/app/campaigns/${row.campaign.id}`}><Card><p className="font-medium">{row.campaign.title}</p><Badge>{row.assignment.status}</Badge></Card></Link>
+        <Link key={row.assignment.id} href={`/app/campaigns/${row.campaign.id}`} className="block"><Card><p className="card-copy">{row.campaign.title}</p><div className="mt-2 flex flex-wrap gap-2"><Badge>{kindBadge(row.campaign.kind)}</Badge><Badge>{row.assignment.status}</Badge></div></Card></Link>
       ))}
     </div>
   );

@@ -7,6 +7,7 @@ import { campaignAssignments, influencerCodes, influencerProfiles } from "@/db/s
 import { payoutLedger } from "@/db/schema/ledger";
 import { salesEvents } from "@/db/schema/sales";
 import { formatMoney } from "@/lib/money";
+import { kindBadge } from "@/lib/yas-ops";
 import { requireRole } from "@/server/auth/guards";
 
 export default async function InfluencerHome() {
@@ -68,14 +69,17 @@ export default async function InfluencerHome() {
       {rows.filter((row) => row.assignment.status === "joined" || row.assignment.status === "invited").length === 0 ? (
         <OpenCampaigns exclude={rows.map((row) => row.campaign.id)} />
       ) : rows.map((row) => (
-        <Link key={row.assignment.id} href={`/app/campaigns/${row.campaign.id}`}>
+        <Link key={row.assignment.id} href={`/app/campaigns/${row.campaign.id}`} className="block">
           <Card className="hover:border-accent/50">
             <div className="flex items-center justify-between gap-3">
               <div>
-                <p className="font-medium">{row.campaign.title}</p>
-                <p className="num text-sm text-muted">{row.code?.code ?? row.campaign.productName}</p>
+                <p className="card-copy">{row.campaign.title}</p>
+                <p className="card-copy text-sm text-muted">{row.code?.code ?? row.campaign.productName}</p>
               </div>
-              <Badge tone={row.assignment.status === "joined" ? "green" : "amber"}>{row.assignment.status}</Badge>
+              <div className="flex flex-col items-end gap-1">
+                <Badge>{kindBadge(row.campaign.kind)}</Badge>
+                <Badge tone={row.assignment.status === "joined" ? "green" : "amber"}>{row.assignment.status}</Badge>
+              </div>
             </div>
           </Card>
         </Link>
@@ -94,11 +98,14 @@ async function OpenCampaigns({ exclude }: { exclude: string[] }) {
   return (
     <div className="space-y-3">
       {open.map((campaign) => (
-        <Link key={campaign.id} href={`/app/campaigns/${campaign.id}`}>
+        <Link key={campaign.id} href={`/app/campaigns/${campaign.id}`} className="block">
           <Card>
-            <p className="font-medium">{campaign.title}</p>
-            <p className="text-sm text-muted">{campaign.productName} · {campaign.currency.trim()}</p>
-            <Badge>Open</Badge>
+            <p className="card-copy">{campaign.title}</p>
+            <p className="card-copy text-sm text-muted">{campaign.productName} · {campaign.currency.trim()}</p>
+            <div className="mt-2 flex flex-wrap gap-2">
+              <Badge>{kindBadge(campaign.kind)}</Badge>
+              <Badge>Open</Badge>
+            </div>
           </Card>
         </Link>
       ))}

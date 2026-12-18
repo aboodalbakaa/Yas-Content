@@ -5,7 +5,7 @@ import { blankToUndefined } from "@/env";
 import { clickIpSalt } from "@/lib/ip-salt";
 import { resolveAuthSecret } from "@/lib/auth-secret";
 import { clientAddress, isHttpUrl, publicAppOrigin } from "@/lib/http-url";
-import { payoutCsv } from "@/lib/payout-csv";
+import { csvCell, payoutCsv } from "@/lib/payout-csv";
 import { socialSchema } from "@/server/schemas";
 import { buildDestination } from "@/lib/tracking";
 import { poolConfig } from "@/lib/pg-config";
@@ -148,6 +148,17 @@ describe("hardening", () => {
     expect(csv).toContain("HST/GST Registered");
     expect(csv).toContain("CAD");
     expect(csv).toContain("Maya Chen");
+  });
+
+  it("neutralizes spreadsheet formulas in CSV cells", () => {
+    for (const value of ["=CMD|'/c calc'", "+SUM(1,2)", "-1+1", "@foo", "  =hidden"]) {
+      expect(csvCell(value).startsWith(`"'`)).toBe(true);
+    }
+    const csv = payoutCsv([{ name: "=CMD|'/c calc'", email: "+SUM(1,2)", province: "-1+1", campaign: "@foo", amount: "$12.00", status: "approved", reference: "PAY-1" }]);
+    expect(csv).toContain(`"'=CMD|'/c calc'"`);
+    expect(csv).toContain(`"'+SUM(1,2)"`);
+    expect(csv).toContain(`"'-1+1"`);
+    expect(csv).toContain(`"'@foo"`);
   });
 });
 

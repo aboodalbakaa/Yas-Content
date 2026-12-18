@@ -10,13 +10,16 @@ export type PayoutCsvRow = {
   hstNumber?: string;
 };
 
-function cell(value: string) {
-  return `"${value.replaceAll("\"", "\"\"")}"`;
+const formulaPrefix = /^[\s]*[=+\-@\t\r]/;
+
+export function csvCell(value: string) {
+  const safe = formulaPrefix.test(value) ? `'${value}` : value;
+  return `"${safe.replaceAll("\"", "\"\"")}"`;
 }
 
 export function payoutCsv(rows: PayoutCsvRow[]) {
   const header = "Creator Name,Email,Province,Campaign,Currency (CAD),Amount,Status,Reference,HST/GST Registered,HST/GST Number";
-  const lines = rows.map((row) => [row.name, row.email, row.province, row.campaign, "CAD", row.amount, row.status, row.reference, row.hstRegistered ?? "no", row.hstNumber ?? ""].map(cell).join(","));
+  const lines = rows.map((row) => [row.name, row.email, row.province, row.campaign, "CAD", row.amount, row.status, row.reference, row.hstRegistered ?? "no", row.hstNumber ?? ""].map(csvCell).join(","));
   return [header, ...lines].join("\n");
 }
 

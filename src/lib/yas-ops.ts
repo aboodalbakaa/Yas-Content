@@ -41,6 +41,17 @@ export function kindLabel(kind: string) {
   return kind in CAMPAIGN_KIND_LABEL ? CAMPAIGN_KIND_LABEL[kind as CampaignKind] : kind;
 }
 
+const KIND_BADGE: Record<CampaignKind, string> = {
+  paid_ugc: "Paid Content / UGC",
+  seeding: "Product Seeding / Sampling",
+  event: "Event / Pop-up / Activation",
+  affiliate: "Promo Code / Affiliate",
+};
+
+export function kindBadge(kind: string) {
+  return kind in KIND_BADGE ? KIND_BADGE[kind as CampaignKind] : kindLabel(kind);
+}
+
 export function issuesReferralCode(kind: string) {
   return kind === "affiliate";
 }

@@ -109,7 +109,7 @@ export async function seedYasStarterDataIfEmpty() {
         kind: kindForSlug(campaign.slug) ?? "affiliate",
         recapToken: randomBytes(24).toString("hex"),
         eventCity: campaign.slug === "reitmans-holiday-layers" ? "Toronto / GTA" : campaign.slug === "naan-kabob-ramadan-iftar" ? "Montreal" : null,
-        eventStartsAt: campaign.slug === "reitmans-holiday-layers" ? new Date("2026-12-14T18:00:00Z") : null,
+        eventStartsAt: campaign.slug === "reitmans-holiday-layers" ? new Date("2027-01-18T18:00:00Z") : null,
         shippingNote: campaign.slug === "sahajan-radiance-ritual" ? "Ship the ritual kit to the creator after they join." : campaign.slug === "fuze-iced-tea-flavour-tour" ? "Send the flavour pack to the creator hub address." : null,
         currency: campaign.currency,
         yasRateBps: campaign.yasRateBps,

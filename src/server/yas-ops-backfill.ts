@@ -12,15 +12,18 @@ export async function applyYasOperatingDefaults() {
     slug: campaigns.slug,
     kind: campaigns.kind,
     recapToken: campaigns.recapToken,
+    eventStartsAt: campaigns.eventStartsAt,
   }).from(campaigns);
+  const reitmansAt = Date.parse("2027-01-18T18:00:00Z");
   for (const row of rows) {
     const kind = kindForSlug(row.slug);
     const token = row.recapToken || randomBytes(24).toString("hex");
-    if ((kind && kind !== row.kind) || !row.recapToken) {
+    const refreshDate = row.slug === "reitmans-holiday-layers" && row.eventStartsAt?.getTime() !== reitmansAt;
+    if ((kind && kind !== row.kind) || !row.recapToken || refreshDate) {
       await db.update(campaigns).set({
         kind: kind ?? row.kind,
         recapToken: token,
-        ...(row.slug === "reitmans-holiday-layers" ? { eventCity: "Toronto / GTA", eventStartsAt: new Date("2026-12-14T18:00:00Z") } : {}),
+        ...(row.slug === "reitmans-holiday-layers" ? { eventCity: "Toronto / GTA", eventStartsAt: new Date("2027-01-18T18:00:00Z") } : {}),
         ...(row.slug === "naan-kabob-ramadan-iftar" ? { eventCity: "Montreal" } : {}),
         ...(row.slug === "sahajan-radiance-ritual" ? { shippingNote: "Ship the ritual kit to the creator after they join." } : {}),
         ...(row.slug === "fuze-iced-tea-flavour-tour" ? { shippingNote: "Send the flavour pack to the creator hub address." } : {}),
