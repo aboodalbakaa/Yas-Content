@@ -25,6 +25,8 @@ export const POST = handle(async (req) => {
       where: eq(influencerProfiles.userId, session.user.id),
     });
     if (!profile) throw new ApiError(404, "not_found", "Campaign not found");
+    if (!profile.onboardingCompletedAt) throw new ApiError(403, "forbidden", "Finish your profile before using the studio");
+    await rateLimit(`ai-day:${session.user.id}`, 15, "1 h");
     const assignment = await db.query.campaignAssignments.findFirst({
       where: and(eq(campaignAssignments.campaignId, campaign.id), eq(campaignAssignments.influencerId, profile.id), eq(campaignAssignments.status, "joined")),
     });

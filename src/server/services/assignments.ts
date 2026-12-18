@@ -5,6 +5,7 @@ import { campaigns } from "@/db/schema";
 import { campaignAssignments, influencerCodes, influencerProfiles } from "@/db/schema/influencers";
 import { ApiError } from "@/lib/errors";
 import { buildInfluencerCode, isValidCode } from "@/lib/codes";
+import { publicAppOrigin } from "@/lib/http-url";
 import { trackingUrl } from "@/lib/tracking";
 import { notify, notifyAdmins } from "./notifications";
 
@@ -63,7 +64,7 @@ export async function assignInfluencers(args: {
 }
 
 export async function joinCampaign(campaignId: string, userId: string) {
-  const appUrl = process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000";
+  const appUrl = publicAppOrigin();
   return db.transaction(async (tx) => {
     const profile = await tx.query.influencerProfiles.findFirst({
       where: eq(influencerProfiles.userId, userId),

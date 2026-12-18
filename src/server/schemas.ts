@@ -1,10 +1,11 @@
 import { z } from "zod";
 import { platforms } from "@/lib/ai/schema";
+import { isHttpUrl } from "@/lib/http-url";
 
 export const socialSchema = z.object({
   platform: z.enum(["tiktok", "instagram", "youtube", "snapchat", "x", "facebook", "other"]),
   handle: z.string().min(1).max(80),
-  url: z.string().url(),
+  url: z.string().refine(isHttpUrl, "Social links must start with http:// or https://"),
   followers: z.number().int().nonnegative(),
   avgViews: z.number().int().nonnegative().optional(),
   engagementRateBps: z.number().int().min(0).max(10000).optional(),
@@ -21,7 +22,7 @@ export const profileSchema = z.object({
   primaryPlatform: socialSchema.shape.platform.optional(),
   socials: z.array(socialSchema).default([]),
   payoutEmail: z.string().email().optional(),
-  avatarUrl: z.string().max(500).refine((value) => value.startsWith("/") || URL.canParse(value), "Use a site path or a full URL").optional().or(z.literal("")),
+  avatarUrl: z.string().max(500).refine((value) => value.startsWith("/") || isHttpUrl(value), "Use a site path or an http(s) URL").optional().or(z.literal("")),
 });
 
 export const brandSchema = z.object({

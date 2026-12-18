@@ -65,6 +65,23 @@ export async function saveProfile(
   return row;
 }
 
+export async function detachCreatorRecords(userId: string) {
+  const profile = await db.query.influencerProfiles.findFirst({ where: eq(influencerProfiles.userId, userId) });
+  if (!profile) return;
+  const { salesEvents } = await import("@/db/schema/sales");
+  const { contentSubmissions } = await import("@/db/schema/content");
+  const { kpiSnapshots } = await import("@/db/schema/kpi");
+  const { and } = await import("drizzle-orm");
+  await db.delete(payoutLedger).where(eq(payoutLedger.influencerId, profile.id));
+  await db.delete(salesEvents).where(and(eq(salesEvents.influencerId, profile.id), eq(salesEvents.eventType, "refund")));
+  await db.delete(salesEvents).where(eq(salesEvents.influencerId, profile.id));
+  await db.delete(kpiSnapshots).where(eq(kpiSnapshots.influencerId, profile.id));
+  await db.delete(contentSubmissions).where(eq(contentSubmissions.influencerId, profile.id));
+  const { influencerCodes, campaignAssignments } = await import("@/db/schema/influencers");
+  await db.delete(influencerCodes).where(eq(influencerCodes.influencerId, profile.id));
+  await db.delete(campaignAssignments).where(eq(campaignAssignments.influencerId, profile.id));
+}
+
 export async function deleteOwnAccount(userId: string) {
   const profile = await db.query.influencerProfiles.findFirst({ where: eq(influencerProfiles.userId, userId) });
   const financial = profile
@@ -77,6 +94,7 @@ export async function deleteOwnAccount(userId: string) {
   const sales = profile
     ? await db.select({ id: salesEvents.id }).from(salesEvents).where(eq(salesEvents.influencerId, profile.id)).limit(1)
     : [];
+  await detachCreatorRecords(userId);
   await db.delete(sessions).where(eq(sessions.userId, userId));
   if (profile && (financial.length || sales.length)) {
     await db

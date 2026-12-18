@@ -2,6 +2,7 @@
 
 import { useState, useSyncExternalStore } from "react";
 import { useRouter } from "next/navigation";
+import { isHttpUrl } from "@/lib/http-url";
 import { Button, Field, inputClass, textareaClass } from "./ui";
 
 export function JoinActions({ campaignId, joined }: { campaignId: string; joined: boolean }) {
@@ -148,7 +149,7 @@ export function OnboardingForm({ initial, variant = "onboarding" }: { initial?: 
         primaryPlatform: form.socials.find((item) => item.handle)?.platform ?? "instagram",
         payoutEmail: form.payoutEmail || undefined,
         avatarUrl: form.avatarUrl || undefined,
-        socials: form.socials.filter((item) => item.handle.trim()).map((item) => ({
+        socials: form.socials.filter((item) => item.handle.trim() && isHttpUrl(item.url.trim())).map((item) => ({
           platform: item.platform,
           handle: item.handle,
           url: item.url,

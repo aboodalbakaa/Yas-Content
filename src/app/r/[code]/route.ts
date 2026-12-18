@@ -7,12 +7,13 @@ import { hashIp } from "@/lib/hmac";
 import { clickIpSalt } from "@/lib/ip-salt";
 import { normalizeCode } from "@/lib/codes";
 import { rateLimit } from "@/lib/rate-limit";
+import { clientAddress } from "@/lib/http-url";
 import { BOT_UA, buildDestination } from "@/lib/tracking";
 
 export async function GET(req: Request, ctx: { params: Promise<{ code: string }> }) {
   const { code: raw } = await ctx.params;
   const code = normalizeCode(decodeURIComponent(raw));
-  const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "0.0.0.0";
+  const ip = clientAddress(req.headers.get("x-forwarded-for"));
   try {
     await rateLimit(`click:${ip}`, 60, "1 m");
   } catch {
@@ -59,7 +60,12 @@ export async function GET(req: Request, ctx: { params: Promise<{ code: string }>
     }
   }
 
-  const destination = buildDestination(row.campaign.destinationUrlTemplate, row.code.code, row.campaign.slug);
+  let destination: string;
+  try {
+    destination = buildDestination(row.campaign.destinationUrlTemplate, row.code.code, row.campaign.slug);
+  } catch {
+    return new Response("Campaign link is not a valid https URL", { status: 400 });
+  }
   return new Response(null, {
     status: 302,
     headers: { location: destination, "cache-control": "no-store" },

@@ -1,9 +1,12 @@
 import { randomBytes } from "crypto";
 import { existsSync } from "fs";
 import path from "path";
-import { sql } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 import { migrate } from "drizzle-orm/node-postgres/migrator";
 import { db } from "@/db";
+import { users } from "@/db/schema";
+import { influencerCodes } from "@/db/schema/influencers";
+import { detachCreatorRecords } from "@/server/services/profiles";
 import { resolveAuthSecret } from "@/lib/auth-secret";
 import { adminEnvConfigured, ensureFirstAdmin } from "@/server/admin-bootstrap";
 import { backfillCreatorProfiles } from "@/server/creator-backfill";
@@ -17,14 +20,15 @@ const SECRET_ENV = [
 ] as const;
 
 async function ensureSecret(name: string, envName: string) {
-  if (process.env[envName]?.trim()) return;
+  const current = process.env[envName]?.trim();
+  if (envName === "BETTER_AUTH_SECRET" ? current && current.length >= 32 : current) return;
   const existing = await db.execute(sql`select value from app_runtime_secrets where name = ${name}`);
   const rows = existing.rows as { value: string }[];
   if (rows[0]?.value) {
     process.env[envName] = rows[0].value;
     return;
   }
-  const value = envName === "BETTER_AUTH_SECRET" ? resolveAuthSecret() : randomBytes(32).toString("base64url");
+  const value = randomBytes(32).toString("base64url");
   await db.execute(sql`
     insert into app_runtime_secrets (name, value)
     values (${name}, ${value})
@@ -76,12 +80,22 @@ async function ensureSchema() {
   await schemaPending;
 }
 
+async function cleanupQaFixtures() {
+  await db.delete(influencerCodes).where(eq(influencerCodes.code, "SOPHIELAUR-CRANBE15"));
+  const leftovers = await db.select({ id: users.id }).from(users).where(sql`${users.email} like 'qa.creator.%@creator.example'`);
+  for (const row of leftovers) {
+    await detachCreatorRecords(row.id);
+    await db.delete(users).where(eq(users.id, row.id));
+  }
+}
+
 export async function ensureDatabaseReady() {
   await ensureSchema();
   const result = await ensureFirstAdmin();
   lastAdminError = result.detail;
   await seedYasStarterDataIfEmpty();
   await backfillCreatorProfiles();
+  await cleanupQaFixtures();
   return result;
 }
 
@@ -117,7 +131,7 @@ export async function databaseStatus() {
   return {
     schemaReady,
     adminSeeded,
-    authReady: resolveAuthSecret().length >= 32,
+    authReady: (resolveAuthSecret()?.length ?? 0) >= 32,
     adminEnvConfigured: adminEnvConfigured(),
     adminSeedError,
   };

@@ -72,7 +72,7 @@ export function InfluencerDesk({ creators }: { creators: DeskCreator[] }) {
                 ) : null}
                 <div className="mt-3 flex flex-wrap gap-2">
                   {creator.socials.map((social) => (
-                    <a key={social.url} href={social.url} target="_blank" rel="noreferrer" onClick={(event) => event.stopPropagation()} className="rounded-[6px] border border-line px-2 py-1 text-xs">
+                    <a key={social.url} href={social.url} target="_blank" rel="noopener noreferrer" onClick={(event) => event.stopPropagation()} className="rounded-[6px] border border-line px-2 py-1 text-xs">
                       {social.platform} @{social.handle} · {social.followers.toLocaleString()}
                     </a>
                   ))}
@@ -94,7 +94,7 @@ export function InfluencerDesk({ creators }: { creators: DeskCreator[] }) {
           <p className="mt-4 text-sm leading-6">{open.bio}</p>
           <div className="mt-4 space-y-2">
             {open.socials.map((social) => (
-              <a key={social.url} href={social.url} target="_blank" rel="noreferrer" className="block text-sm text-accent">
+              <a key={social.url} href={social.url} target="_blank" rel="noopener noreferrer" className="block text-sm text-accent">
                 {social.platform} · @{social.handle} · {social.followers.toLocaleString()}
               </a>
             ))}

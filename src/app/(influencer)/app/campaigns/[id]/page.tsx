@@ -43,7 +43,7 @@ export default async function CampaignDetail({ params }: { params: Promise<{ id:
           {code.provisionedInStoreAt ? <Badge tone="green">Code active</Badge> : <Badge tone="amber">Code being activated</Badge>}
           <CopyBlock label="Your code" value={code.code} />
           <OriginLink path={`/r/${code.code}`} label="Tracking link" />
-          <p className="text-xs text-faint">Linked to master code {code.masterDiscountCode}. Clicks {code.clickCount}.</p>
+          <p className="text-xs text-faint">Linked to master code {code.masterDiscountCode}. Clicks {code.clickCount}. Orders are the attributed sales on this code.</p>
         </div>
       ) : null}
       <Card>

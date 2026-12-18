@@ -4,6 +4,10 @@ import { assertSalesCsvRowCount } from "@/lib/csv-limit";
 import { blankToUndefined } from "@/env";
 import { clickIpSalt } from "@/lib/ip-salt";
 import { resolveAuthSecret } from "@/lib/auth-secret";
+import { clientAddress, isHttpUrl, publicAppOrigin } from "@/lib/http-url";
+import { payoutCsv } from "@/lib/payout-csv";
+import { socialSchema } from "@/server/schemas";
+import { buildDestination } from "@/lib/tracking";
 import { poolConfig } from "@/lib/pg-config";
 import { adminCredentials, adminEnvConfigured, adminEnvProblem } from "@/server/admin-bootstrap";
 import { needsCreatorBackfill } from "@/server/creator-roster";
@@ -66,11 +70,7 @@ describe("auth secret", () => {
   it("keeps an explicit secret and otherwise derives a stable one", () => {
     const explicit = "a".repeat(40);
     expect(resolveAuthSecret({ BETTER_AUTH_SECRET: explicit })).toBe(explicit);
-    const first = resolveAuthSecret({ DATABASE_URL: "postgres://db/yas", ADMIN_PASSWORD: "long-enough" });
-    const second = resolveAuthSecret({ DATABASE_URL: "postgres://db/yas", ADMIN_PASSWORD: "long-enough" });
-    expect(first).toBe(second);
-    expect(first.length).toBeGreaterThanOrEqual(32);
-    expect(resolveAuthSecret({ DATABASE_URL: "postgres://db/yas", ADMIN_PASSWORD: "different-1" })).not.toBe(first);
+    expect(resolveAuthSecret({ DATABASE_URL: "postgres://db/yas", ADMIN_PASSWORD: "long-enough" })).toBeNull();
   });
 });
 
@@ -92,9 +92,9 @@ describe("postgres pool", () => {
     expect(poolConfig("postgres://user:secret@127.0.0.1:5432/yas")).toEqual({
       connectionString: "postgres://user:secret@127.0.0.1:5432/yas",
     });
-    expect(poolConfig("postgres://user:secret@db.internal:5432/yas?sslmode=require")).toEqual({
+    expect(poolConfig("postgres://user:secret@db.internal:5432/yas?sslmode=require", {})).toEqual({
       connectionString: "postgres://user:secret@db.internal:5432/yas",
-      ssl: { rejectUnauthorized: false },
+      ssl: { rejectUnauthorized: true },
     });
   });
 });
@@ -120,6 +120,34 @@ describe("rate limit without redis", () => {
     await rateLimit(key, 2, "1 m");
     await rateLimit(key, 2, "1 m");
     await expect(rateLimit(key, 2, "1 m")).rejects.toThrow(/Too many requests/);
+  });
+});
+
+describe("hardening", () => {
+  it("accepts only http and https social links", () => {
+    expect(isHttpUrl("https://instagram.com/maya")).toBe(true);
+    expect(isHttpUrl("javascript:alert(1)")).toBe(false);
+    expect(isHttpUrl("data:text/html,hi")).toBe(false);
+    expect(socialSchema.safeParse({
+      platform: "instagram",
+      handle: "maya",
+      url: "javascript:alert(1)",
+      followers: 1,
+    }).success).toBe(false);
+  });
+
+  it("never builds a localhost tracking origin in production", () => {
+    expect(publicAppOrigin({ NODE_ENV: "production" })).toBe("https://yas-influencer.apps.grok.bot");
+    expect(publicAppOrigin({ NODE_ENV: "production", NEXT_PUBLIC_APP_URL: "http://localhost:3000" })).toBe("https://yas-influencer.apps.grok.bot");
+    expect(clientAddress("1.1.1.1, 10.0.0.8")).toBe("10.0.0.8");
+    expect(() => buildDestination("javascript:alert(1)", "CODE", "slug")).toThrow(/https/);
+  });
+
+  it("formats the Canadian payout CSV", () => {
+    const csv = payoutCsv([{ name: "Maya Chen", email: "maya@creator.example", province: "ON", campaign: "Sahajan", amount: "$12.00", status: "approved", reference: "PAY-1" }]);
+    expect(csv).toContain("Creator Name,Email,Province,Campaign,Currency (CAD),Amount,Status,Reference");
+    expect(csv).toContain("CAD");
+    expect(csv).toContain("Maya Chen");
   });
 });
 

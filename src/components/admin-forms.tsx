@@ -172,6 +172,11 @@ export function SalesImport({ brands }: { brands: { id: string; name: string }[]
         </select>
       </Field>
       <Button type="submit">Upload</Button>
+      <a className="inline-flex h-11 items-center text-sm text-accent" href="/api/sales/sample">Download sample CSV</a>
+      <Button type="button" variant="ghost" onClick={async () => {
+        const res = await fetch("/api/sales/sample", { method: "POST" });
+        setResult(JSON.stringify(await res.json(), null, 2));
+      }}>Import sample month</Button>
       {result ? <pre className="overflow-auto rounded-xl bg-bg p-3 text-xs">{result}</pre> : null}
     </form>
   );
