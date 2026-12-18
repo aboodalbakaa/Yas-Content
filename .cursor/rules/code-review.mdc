@@ -1,0 +1,9 @@
+---
+description: Review checklist
+alwaysApply: true
+---
+# Review
+Every handler checks auth. Influencer queries are scoped to the session.
+Money invariants and migrations ship with the change.
+Check the mobile layout. No Supabase or Stripe code should return.
+Keep pull requests focused.

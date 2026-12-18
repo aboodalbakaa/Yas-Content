@@ -1,0 +1,10 @@
+---
+description: Drizzle and Postgres rules
+globs: "{src/db/**,src/server/**,drizzle/**}"
+alwaysApply: false
+---
+# Database
+Snake_case columns, uuid domain keys, text Better Auth ids, timestamptz, money in bigint minor units, rates in basis points.
+Change schema in `src/db/schema`, export it, update `relations.ts`, then `npm run db:generate`. Do not hand-edit `drizzle/*.sql`.
+Multi-row writes use `db.transaction`. Use the `sql` template, never string-built SQL.
+Influencer queries filter by the signed-in user's profile id.
