@@ -1,3 +1,4 @@
+import { randomBytes } from "crypto";
 import { desc, eq } from "drizzle-orm";
 import { db } from "@/db";
 import { brandPartners, campaigns } from "@/db/schema";
@@ -34,6 +35,10 @@ export const POST = handle(async (req) => {
       donts: body.donts,
       platforms: body.platforms,
       status: body.status ?? "draft",
+      kind: body.kind ?? "affiliate",
+      recapToken: randomBytes(24).toString("hex"),
+      eventCity: body.eventCity || null,
+      shippingNote: body.shippingNote || null,
       openEnrollment: body.openEnrollment ?? true,
       currency: brand.currency,
       yasRateBps: body.yasRateBps ?? brand.defaultYasRateBps,

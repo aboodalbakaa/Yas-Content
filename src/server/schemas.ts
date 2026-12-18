@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { platforms } from "@/lib/ai/schema";
 import { isHttpUrl } from "@/lib/http-url";
+import { CAMPAIGN_KINDS, YAS_HUBS, isCreatorPostUrl } from "@/lib/yas-ops";
 
 export const socialSchema = z.object({
   platform: z.enum(["tiktok", "instagram", "youtube", "snapchat", "x", "facebook", "other"]),
@@ -17,6 +18,10 @@ export const profileSchema = z.object({
   bio: z.string().max(500).optional(),
   country: z.string().length(2).optional(),
   city: z.string().max(80).optional(),
+  hub: z.enum(YAS_HUBS).optional(),
+  inPerson: z.boolean().optional(),
+  hstRegistered: z.boolean().optional(),
+  hstNumber: z.string().max(20).optional().or(z.literal("")),
   languages: z.array(z.string().min(2).max(16)).default([]),
   niches: z.array(z.string().min(1).max(40)).default([]),
   primaryPlatform: socialSchema.shape.platform.optional(),
@@ -54,6 +59,9 @@ export const campaignSchema = z.object({
   platforms: z.array(z.enum(platforms)).min(1),
   status: z.enum(["draft", "active", "paused", "ended"]).optional(),
   openEnrollment: z.boolean().optional(),
+  kind: z.enum(CAMPAIGN_KINDS).optional(),
+  eventCity: z.string().max(80).optional(),
+  shippingNote: z.string().max(500).optional(),
   yasRateBps: z.number().int().min(0).max(10000).optional(),
   influencerSplitBps: z.number().int().min(0).max(10000),
   customerDiscountPct: z.number().int().min(0).max(100),
@@ -62,6 +70,15 @@ export const campaignSchema = z.object({
   holdDays: z.number().int().min(0).max(180).optional(),
   startsAt: z.string().datetime().optional(),
   endsAt: z.string().datetime().optional(),
+});
+
+export const proofSchema = z.object({
+  postUrl: z.string().refine(isCreatorPostUrl, "Use an https Instagram or TikTok post URL"),
+  views: z.number().int().nonnegative().nullable().optional(),
+  saves: z.number().int().nonnegative().nullable().optional(),
+  shares: z.number().int().nonnegative().nullable().optional(),
+  likes: z.number().int().nonnegative().nullable().optional(),
+  usageRights: z.boolean().default(false),
 });
 
 export const submissionSchema = z.object({

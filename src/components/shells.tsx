@@ -10,7 +10,6 @@ import { Wordmark } from "./ui";
 const tabs = [
   { href: "/app", label: "Home" },
   { href: "/app/campaigns", label: "Campaigns" },
-  { href: "/app/studio", label: "Studio" },
   { href: "/app/earnings", label: "Earnings" },
   { href: "/app/profile", label: "Profile" },
   { href: "/app/settings", label: "Settings" },
@@ -56,7 +55,7 @@ export function InfluencerShell({ name, children }: { name: string; children: Re
       </header>
       <main className="mx-auto w-full max-w-7xl px-4 py-6 md:px-6">{children}</main>
       <nav className="no-print fixed inset-x-0 bottom-0 z-20 border-t border-line bg-bg md:hidden" style={{ paddingBottom: "var(--safe-bottom)" }}>
-        <ul className="grid grid-cols-6">
+        <ul className="grid grid-cols-5">
           {tabs.map((tab) => {
             const active = tab.href === "/app" ? path === "/app" : path.startsWith(tab.href);
             return (

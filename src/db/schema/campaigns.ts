@@ -2,7 +2,7 @@ import { sql } from "drizzle-orm";
 import { boolean, char, check, index, integer, jsonb, pgTable, text, uuid } from "drizzle-orm/pg-core";
 import { users } from "./auth";
 import { brandPartners } from "./brands";
-import { campaignStatus, platform } from "./enums";
+import { campaignKind, campaignStatus, platform } from "./enums";
 import { timestamps, ts } from "./_helpers";
 
 export const campaigns = pgTable(
@@ -23,6 +23,11 @@ export const campaigns = pgTable(
     donts: jsonb("donts").$type<string[]>().notNull().default(sql`'[]'::jsonb`),
     platforms: platform("platforms").array().notNull(),
     status: campaignStatus("status").notNull().default("draft"),
+    kind: campaignKind("kind").notNull().default("affiliate"),
+    recapToken: text("recap_token").notNull(),
+    eventCity: text("event_city"),
+    eventStartsAt: ts("event_starts_at"),
+    shippingNote: text("shipping_note"),
     openEnrollment: boolean("open_enrollment").notNull().default(true),
     currency: char("currency", { length: 3 }).notNull(),
     yasRateBps: integer("yas_rate_bps").notNull(),

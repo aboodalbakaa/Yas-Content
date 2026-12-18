@@ -21,6 +21,8 @@ export const GET = handle(async () => {
       currency: payoutLedger.currency,
       status: payoutLedger.status,
       reference: payoutLedger.payoutReference,
+      hstRegistered: influencerProfiles.hstRegistered,
+      hstNumber: influencerProfiles.hstNumber,
     })
     .from(payoutLedger)
     .leftJoin(influencerProfiles, eq(payoutLedger.influencerId, influencerProfiles.id))
@@ -35,6 +37,8 @@ export const GET = handle(async () => {
     amount: formatMoney(row.amountMinor, row.currency.trim() || "CAD"),
     status: row.status,
     reference: row.reference ?? "",
+    hstRegistered: row.hstRegistered ? "yes" : "no",
+    hstNumber: row.hstNumber ?? "",
   })));
   return new Response(csv, {
     headers: { "content-type": "text/csv; charset=utf-8", "content-disposition": "attachment; filename=yas-approved-payouts.csv" },

@@ -93,6 +93,9 @@ export function CampaignForm({ brands }: { brands: { id: string; name: string; d
         destinationUrlTemplate: form.get("destination"),
         status: form.get("status"),
         openEnrollment: form.get("enrollment") !== "invite",
+        kind: form.get("kind"),
+        eventCity: String(form.get("eventCity") ?? ""),
+        shippingNote: String(form.get("shippingNote") ?? ""),
       });
       router.push(`/admin/campaigns/${data.campaign.id}`);
     } catch (err) {
@@ -106,6 +109,16 @@ export function CampaignForm({ brands }: { brands: { id: string; name: string; d
       <Field label="Brand">
         <select name="brand" className={inputClass} required>{brands.map((brand) => <option key={brand.id} value={brand.id}>{brand.name}</option>)}</select>
       </Field>
+      <Field label="Campaign type">
+        <select name="kind" className={inputClass} defaultValue="affiliate">
+          <option value="paid_ugc">Paid Content / UGC</option>
+          <option value="seeding">Product Seeding / Sampling</option>
+          <option value="event">Event / Pop-up / Activation Attendance</option>
+          <option value="affiliate">Promo Code / Affiliate</option>
+        </select>
+      </Field>
+      <Field label="Event city"><input name="eventCity" className={inputClass} placeholder="Toronto / GTA" /></Field>
+      <Field label="Shipping note"><input name="shippingNote" className={inputClass} placeholder="Only for product seeding" /></Field>
       <Field label="Campaign title"><input name="title" required className={inputClass} /></Field>
       <Field label="Product name"><input required className={inputClass} value={productName} onChange={(e) => setProductName(e.target.value)} /></Field>
       <Field label="Product URL"><input name="url" required className={inputClass} placeholder="https://brand.example/product" /></Field>

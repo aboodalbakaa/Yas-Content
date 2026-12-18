@@ -7,6 +7,7 @@ import { ApiError } from "@/lib/errors";
 import { buildInfluencerCode, isValidCode } from "@/lib/codes";
 import { publicAppOrigin } from "@/lib/http-url";
 import { trackingUrl } from "@/lib/tracking";
+import { issuesReferralCode } from "@/lib/yas-ops";
 import { notify, notifyAdmins } from "./notifications";
 
 export async function assignInfluencers(args: {
@@ -89,17 +90,40 @@ export async function joinCampaign(campaignId: string, userId: string) {
     const existing = await tx.query.influencerCodes.findFirst({
       where: eq(influencerCodes.assignmentId, assignment.id),
     });
-    if (assignment.status === "joined" && existing) {
+    if (assignment.status === "joined" && (existing || !issuesReferralCode(campaign.kind))) {
       return {
         assignmentId: assignment.id,
-        code: existing.code,
-        trackingUrl: trackingUrl(appUrl, existing.code),
-        masterDiscountCode: existing.masterDiscountCode,
-        customerDiscountPct: existing.customerDiscountPct,
+        code: existing?.code ?? null,
+        trackingUrl: existing ? trackingUrl(appUrl, existing.code) : null,
+        masterDiscountCode: existing?.masterDiscountCode ?? null,
+        customerDiscountPct: existing?.customerDiscountPct ?? campaign.customerDiscountPct,
       };
     }
     if (assignment.status === "declined" || assignment.status === "removed") {
       throw new ApiError(409, "conflict", "This invitation is closed");
+    }
+
+    if (!issuesReferralCode(campaign.kind)) {
+      await tx
+        .update(campaignAssignments)
+        .set({ status: "joined", respondedAt: new Date(), updatedAt: new Date() })
+        .where(eq(campaignAssignments.id, assignment.id));
+      await notifyAdmins(
+        {
+          type: "campaign_update",
+          title: `${profile.displayName} joined ${campaign.title}`,
+          body: "No referral code is required for this campaign type.",
+          href: `/admin/campaigns/${campaign.id}`,
+        },
+        tx,
+      );
+      return {
+        assignmentId: assignment.id,
+        code: null,
+        trackingUrl: null,
+        masterDiscountCode: null,
+        customerDiscountPct: campaign.customerDiscountPct,
+      };
     }
 
     const split = assignment.influencerSplitBpsOverride ?? campaign.influencerSplitBps;

@@ -1,8 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
-import { Badge, Button } from "@/components/ui";
+import { Badge } from "@/components/ui";
+import { ReviewTaps } from "@/components/yas-desk";
 
 export type DeskSocial = { platform: string; handle: string; url: string; followers: number };
 export type DeskCreator = {
@@ -19,7 +19,11 @@ export type DeskCreator = {
   campaigns: number;
   salesLabel: string;
   commissionLabel: string;
-  status: "Approved" | "Pending";
+  status: string;
+  hub: string;
+  inPerson: boolean;
+  languages: string[];
+  hstRegistered: boolean;
   socials: DeskSocial[];
   enrollments: { campaign: string; status: string; code: string | null; link: string | null }[];
   proofs: { title: string; when: string; views: number; likes: number }[];
@@ -38,14 +42,8 @@ function Portrait({ name, src }: { name: string; src: string | null }) {
 }
 
 export function InfluencerDesk({ creators }: { creators: DeskCreator[] }) {
-  const router = useRouter();
   const [openId, setOpenId] = useState<string | null>(creators[0]?.id ?? null);
   const open = creators.find((creator) => creator.id === openId) ?? null;
-
-  async function approve(id: string) {
-    await fetch(`/api/admin/influencers/${id}/approve`, { method: "POST" });
-    router.refresh();
-  }
 
   return (
     <div className="grid gap-4 lg:grid-cols-[minmax(0,1.2fr)_minmax(280px,0.8fr)]">
@@ -58,18 +56,19 @@ export function InfluencerDesk({ creators }: { creators: DeskCreator[] }) {
                 <div className="flex items-start justify-between gap-2">
                   <div>
                     <p className="font-medium">{creator.name}</p>
-                    <p className="text-sm text-muted">{creator.email} · {creator.city}</p>
+                    <p className="text-sm text-muted">{creator.email} · {creator.hub}{creator.city ? ` · ${creator.city}` : ""}</p>
                   </div>
-                  <Badge tone={creator.status === "Approved" ? "positive" : "warning"}>{creator.status}</Badge>
+                  <Badge tone={creator.status === "approved" ? "positive" : "warning"}>{creator.status.replaceAll("_", " ")}</Badge>
                 </div>
                 <p className="mt-2 line-clamp-2 text-sm text-muted">{creator.bio}</p>
                 <p className="num mt-2 text-xs text-faint">{creator.followers.toLocaleString()} followers · {creator.engagementPct} engagement · {creator.campaigns} campaigns · {creator.salesLabel} sales · {creator.commissionLabel} commission</p>
                 <div className="mt-2 flex flex-wrap gap-1">
+                  {creator.inPerson ? <span className="rounded-[6px] border border-line px-2 py-0.5 text-xs">In-person</span> : null}
+                  {creator.languages.map((language) => <span key={language} className="rounded-[6px] border border-line px-2 py-0.5 text-xs text-muted">{language}</span>)}
                   {creator.niches.map((niche) => <span key={niche} className="rounded-[6px] border border-line px-2 py-0.5 text-xs text-muted">{niche}</span>)}
+                  {creator.hstRegistered ? <span className="rounded-[6px] border border-line px-2 py-0.5 text-xs">HST/GST</span> : null}
                 </div>
-                {creator.status === "Pending" ? (
-                  <Button className="mt-3" onClick={(event) => { event.stopPropagation(); approve(creator.id); }}>Approve creator</Button>
-                ) : null}
+                <div className="mt-3" onClick={(event) => event.stopPropagation()}><ReviewTaps id={creator.id} kind="creator" /></div>
                 <div className="mt-3 flex flex-wrap gap-2">
                   {creator.socials.map((social) => (
                     <a key={social.url} href={social.url} target="_blank" rel="noopener noreferrer" onClick={(event) => event.stopPropagation()} className="rounded-[6px] border border-line px-2 py-1 text-xs">
@@ -116,7 +115,7 @@ export function InfluencerDesk({ creators }: { creators: DeskCreator[] }) {
           <ul className="mt-2 space-y-1 text-sm text-muted">
             {open.payouts.map((row) => <li key={row.label}>{row.label} · {row.status}</li>)}
           </ul>
-          {open.status === "Pending" ? <Button className="mt-5" onClick={() => approve(open.id)}>Approve creator</Button> : null}
+          <div className="mt-5"><ReviewTaps id={open.id} kind="creator" /></div>
         </aside>
       ) : null}
     </div>

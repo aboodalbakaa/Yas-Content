@@ -31,6 +31,10 @@ export async function saveProfile(
     socials: SocialAccount[];
     payoutEmail?: string;
     avatarUrl?: string;
+    hub?: string;
+    inPerson?: boolean;
+    hstRegistered?: boolean;
+    hstNumber?: string;
   },
 ) {
   const handle = input.handle.trim().toLowerCase();
@@ -52,6 +56,10 @@ export async function saveProfile(
     socials: input.socials,
     payoutEmail: input.payoutEmail ?? null,
     avatarUrl: input.avatarUrl ?? existing?.avatarUrl ?? null,
+    hub: input.hub ?? existing?.hub ?? "Other",
+    inPerson: input.inPerson ?? existing?.inPerson ?? false,
+    hstRegistered: input.hstRegistered ?? existing?.hstRegistered ?? false,
+    hstNumber: input.hstRegistered ? input.hstNumber || existing?.hstNumber || null : null,
     totalFollowers: stats.totalFollowers,
     avgEngagementBps: stats.avgEngagementBps,
     onboardingCompletedAt: existing?.onboardingCompletedAt ?? (complete ? new Date() : null),

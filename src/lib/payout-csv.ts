@@ -6,6 +6,8 @@ export type PayoutCsvRow = {
   amount: string;
   status: string;
   reference: string;
+  hstRegistered?: string;
+  hstNumber?: string;
 };
 
 function cell(value: string) {
@@ -13,8 +15,8 @@ function cell(value: string) {
 }
 
 export function payoutCsv(rows: PayoutCsvRow[]) {
-  const header = "Creator Name,Email,Province,Campaign,Currency (CAD),Amount,Status,Reference";
-  const lines = rows.map((row) => [row.name, row.email, row.province, row.campaign, "CAD", row.amount, row.status, row.reference].map(cell).join(","));
+  const header = "Creator Name,Email,Province,Campaign,Currency (CAD),Amount,Status,Reference,HST/GST Registered,HST/GST Number";
+  const lines = rows.map((row) => [row.name, row.email, row.province, row.campaign, "CAD", row.amount, row.status, row.reference, row.hstRegistered ?? "no", row.hstNumber ?? ""].map(cell).join(","));
   return [header, ...lines].join("\n");
 }
 

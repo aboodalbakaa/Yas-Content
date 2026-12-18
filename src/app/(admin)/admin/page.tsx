@@ -1,10 +1,11 @@
-import { and, eq, sql } from "drizzle-orm";
+import { and, eq, inArray, sql } from "drizzle-orm";
 import Link from "next/link";
 import { TrendChart } from "@/components/trend-chart";
 import { Card, Stat } from "@/components/ui";
+import { ReviewTaps } from "@/components/yas-desk";
 import { db } from "@/db";
-import { campaigns, kpiSnapshots } from "@/db/schema";
-import { influencerCodes } from "@/db/schema/influencers";
+import { campaigns, deliverableProofs, kpiSnapshots } from "@/db/schema";
+import { influencerCodes, influencerProfiles } from "@/db/schema/influencers";
 import { payoutLedger } from "@/db/schema/ledger";
 import { salesEvents } from "@/db/schema/sales";
 import { formatMoney } from "@/lib/money";
@@ -47,10 +48,42 @@ export default async function AdminHome() {
     const row = rows.find((item) => item.currency.trim() === currency);
     return formatMoney(Number(row?.[key] ?? 0), currency);
   };
-  const top = await db.select({ id: campaigns.id, title: campaigns.title, status: campaigns.status, slug: campaigns.slug }).from(campaigns).limit(8);
+  const top = await db.select({ id: campaigns.id, title: campaigns.title, status: campaigns.status, slug: campaigns.slug, kind: campaigns.kind }).from(campaigns).limit(8);
+  const proofQueue = await db.select({
+    id: deliverableProofs.id,
+    status: deliverableProofs.status,
+    name: influencerProfiles.displayName,
+    title: campaigns.title,
+  }).from(deliverableProofs)
+    .innerJoin(influencerProfiles, eq(deliverableProofs.influencerId, influencerProfiles.id))
+    .innerJoin(campaigns, eq(deliverableProofs.campaignId, campaigns.id))
+    .where(inArray(deliverableProofs.status, ["submitted", "coordinator_ok", "needs_revision"]))
+    .limit(12);
+  const creatorQueue = await db.select({ id: influencerProfiles.id, name: influencerProfiles.displayName, status: influencerProfiles.deskStatus })
+    .from(influencerProfiles)
+    .where(inArray(influencerProfiles.deskStatus, ["pending", "coordinator_ok", "needs_revision"]))
+    .limit(12);
   return (
     <div className="space-y-6">
       <h1 className="h-app">Overview</h1>
+      <div className="space-y-3">
+        <h2 className="font-medium">Needs a tap</h2>
+        {proofQueue.length === 0 && creatorQueue.length === 0 ? <p className="text-sm text-muted">Nothing waiting.</p> : null}
+        {creatorQueue.map((creator) => (
+          <Card key={creator.id}>
+            <p className="font-medium">{creator.name}</p>
+            <p className="mb-3 text-sm text-muted">Creator · {creator.status.replaceAll("_", " ")}</p>
+            <ReviewTaps id={creator.id} kind="creator" />
+          </Card>
+        ))}
+        {proofQueue.map((proof) => (
+          <Card key={proof.id}>
+            <p className="font-medium">{proof.name}</p>
+            <p className="mb-3 text-sm text-muted">{proof.title} · {proof.status.replaceAll("_", " ")}</p>
+            <ReviewTaps id={proof.id} kind="proof" />
+          </Card>
+        ))}
+      </div>
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         {shown.map((currency) => (
           <Stat key={`gmv-${currency}`} label={`GMV ${currency}`} value={amount(sales, currency, "net")} hint={`${Number(kpis?.views ?? 0).toLocaleString()} views · ${Number(clicks?.clicks ?? 0).toLocaleString()} clicks`} />

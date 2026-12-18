@@ -1,4 +1,5 @@
-import { randomUUID } from "crypto";
+import { randomBytes, randomUUID } from "crypto";
+import { kindForSlug, hubFromCity } from "@/lib/yas-ops";
 import { sql } from "drizzle-orm";
 import { db } from "@/db";
 import { users } from "@/db/schema";
@@ -105,6 +106,11 @@ export async function seedYasStarterDataIfEmpty() {
         donts: campaign.donts,
         platforms: campaign.platforms.map(platformOf),
         status: campaign.status === "draft" || campaign.status === "paused" || campaign.status === "ended" ? campaign.status : "active",
+        kind: kindForSlug(campaign.slug) ?? "affiliate",
+        recapToken: randomBytes(24).toString("hex"),
+        eventCity: campaign.slug === "reitmans-holiday-layers" ? "Toronto / GTA" : campaign.slug === "naan-kabob-ramadan-iftar" ? "Montreal" : null,
+        eventStartsAt: campaign.slug === "reitmans-holiday-layers" ? new Date("2026-12-14T18:00:00Z") : null,
+        shippingNote: campaign.slug === "sahajan-radiance-ritual" ? "Ship the ritual kit to the creator after they join." : campaign.slug === "fuze-iced-tea-flavour-tour" ? "Send the flavour pack to the creator hub address." : null,
         currency: campaign.currency,
         yasRateBps: campaign.yasRateBps,
         influencerSplitBps: campaign.influencerSplitBps,
@@ -138,6 +144,8 @@ export async function seedYasStarterDataIfEmpty() {
         bio: person.bio,
         country: person.country,
         city: person.city,
+        hub: hubFromCity(person.city),
+        inPerson: person.city.includes("Montreal") || person.city.includes("Toronto"),
         languages: person.languages,
         niches: person.niches,
         primaryPlatform: platformOf(person.primaryPlatform),

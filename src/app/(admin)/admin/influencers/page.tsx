@@ -1,5 +1,7 @@
 import { and, eq, inArray, sql } from "drizzle-orm";
 import { InfluencerDesk, type DeskCreator } from "@/components/influencer-desk";
+import { HubFilters } from "@/components/yas-desk";
+import { normalizeLanguages } from "@/lib/yas-ops";
 import { db } from "@/db";
 import { users } from "@/db/schema";
 import { campaigns } from "@/db/schema/campaigns";
@@ -64,7 +66,11 @@ export default async function InfluencersPage() {
       campaigns: active,
       salesLabel: formatMoney(net, currency),
       commissionLabel: formatMoney(commission, currency),
-      status: profile.onboardingCompletedAt ? "Approved" : "Pending",
+      status: profile.deskStatus,
+      hub: profile.hub,
+      inPerson: profile.inPerson,
+      languages: normalizeLanguages(profile.languages).length ? normalizeLanguages(profile.languages) : profile.languages,
+      hstRegistered: profile.hstRegistered,
       socials: profile.socials.map((social) => ({
         platform: social.platform,
         handle: social.handle,
@@ -90,7 +96,9 @@ export default async function InfluencersPage() {
   return (
     <div className="space-y-4">
       <h1 className="h-app">Influencers</h1>
-      <InfluencerDesk creators={creators} />
+      <HubFilters creators={creators}>
+        {(ids) => <InfluencerDesk creators={creators.filter((creator) => ids.includes(creator.id))} />}
+      </HubFilters>
     </div>
   );
 }

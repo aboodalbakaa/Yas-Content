@@ -16,7 +16,7 @@ import {
 import { users } from "./auth";
 import { brandPartners } from "./brands";
 import { campaigns } from "./campaigns";
-import { assignmentStatus, platform } from "./enums";
+import { assignmentStatus, deskStatus, platform } from "./enums";
 import { timestamps, ts } from "./_helpers";
 
 export type SocialAccount = {
@@ -42,6 +42,11 @@ export const influencerProfiles = pgTable(
     avatarUrl: text("avatar_url"),
     country: char("country", { length: 2 }),
     city: text("city"),
+    hub: text("hub").notNull().default("Other"),
+    inPerson: boolean("in_person").notNull().default(false),
+    hstRegistered: boolean("hst_registered").notNull().default(false),
+    hstNumber: text("hst_number"),
+    deskStatus: deskStatus("desk_status").notNull().default("pending"),
     languages: text("languages").array().notNull().default(sql`'{}'::text[]`),
     niches: text("niches").array().notNull().default(sql`'{}'::text[]`),
     primaryPlatform: platform("primary_platform"),
@@ -74,6 +79,8 @@ export const campaignAssignments = pgTable(
     invitedAt: ts("invited_at").notNull().defaultNow(),
     respondedAt: ts("responded_at"),
     note: text("note"),
+    shippingStatus: text("shipping_status"),
+    checkedIn: boolean("checked_in").notNull().default(false),
     ...timestamps,
   },
   (t) => [

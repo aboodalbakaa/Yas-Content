@@ -12,6 +12,9 @@ export const platform = pgEnum("platform", [
 ]);
 export const brandStatus = pgEnum("brand_status", ["prospect", "active", "paused", "ended"]);
 export const campaignStatus = pgEnum("campaign_status", ["draft", "active", "paused", "ended"]);
+export const campaignKind = pgEnum("campaign_kind", ["paid_ugc", "seeding", "event", "affiliate"]);
+export const proofStatus = pgEnum("proof_status", ["submitted", "coordinator_ok", "approved", "needs_revision"]);
+export const deskStatus = pgEnum("desk_status", ["pending", "coordinator_ok", "approved", "needs_revision"]);
 export const assignmentStatus = pgEnum("assignment_status", [
   "invited",
   "joined",

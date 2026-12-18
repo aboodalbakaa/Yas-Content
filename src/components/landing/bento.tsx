@@ -80,12 +80,12 @@ export function PlatformBento() {
         </GlowCard>
         <GlowCard className="lg:col-span-2">
           <p className="num text-xs text-[#9FA1A3]">03</p>
-          <h3 className="mt-2 text-lg font-semibold tracking-[-0.025em]">AI Content Studio</h3>
-          <p className="mt-2 text-sm leading-6 text-[#C8CACC]">Hooks, reel scripts, and captions written from the brand brief.</p>
+          <h3 className="mt-2 text-lg font-semibold tracking-[-0.025em]">Client campaign recap</h3>
+          <p className="mt-2 text-sm leading-6 text-[#C8CACC]">Approved posts, usage rights, and a print-ready recap the brand can open without a login.</p>
           <ul className="num mt-4 space-y-1 text-xs text-[#C8CACC]">
-            <li>Hook</li>
-            <li>Script</li>
-            <li>Caption</li>
+            <li>Deliverable proof</li>
+            <li>Usage rights</li>
+            <li>Print / Save PDF</li>
           </ul>
         </GlowCard>
         <GlowCard className="lg:col-span-6">

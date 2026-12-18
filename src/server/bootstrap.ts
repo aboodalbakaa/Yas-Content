@@ -11,6 +11,7 @@ import { resolveAuthSecret } from "@/lib/auth-secret";
 import { adminEnvConfigured, ensureFirstAdmin } from "@/server/admin-bootstrap";
 import { backfillCreatorProfiles } from "@/server/creator-backfill";
 import { seedYasStarterDataIfEmpty } from "@/server/yas-seed";
+import { applyYasOperatingDefaults } from "@/server/yas-ops-backfill";
 
 const SECRET_ENV = [
   ["better_auth_secret", "BETTER_AUTH_SECRET"],
@@ -95,6 +96,7 @@ export async function ensureDatabaseReady() {
   lastAdminError = result.detail;
   await seedYasStarterDataIfEmpty();
   await backfillCreatorProfiles();
+  await applyYasOperatingDefaults();
   await cleanupQaFixtures();
   return result;
 }

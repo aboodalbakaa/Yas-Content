@@ -3,6 +3,7 @@ import { OnboardingForm, type ProfileFormValues, type SocialDraft } from "@/comp
 import { Card } from "@/components/ui";
 import { db } from "@/db";
 import { influencerProfiles } from "@/db/schema";
+import { normalizeLanguages } from "@/lib/yas-ops";
 import { requireRole } from "@/server/auth/guards";
 
 function profileValues(profile: {
@@ -19,6 +20,10 @@ function profileValues(profile: {
   languages: string[];
   payoutEmail: string | null;
   avatarUrl: string | null;
+  hub: string;
+  inPerson: boolean;
+  hstRegistered: boolean;
+  hstNumber: string | null;
 }): ProfileFormValues {
   return {
     displayName: profile.displayName,
@@ -37,9 +42,13 @@ function profileValues(profile: {
       };
     }),
     niches: profile.niches.join(", "),
-    languages: profile.languages.join(", "),
+    languages: (normalizeLanguages(profile.languages).length ? normalizeLanguages(profile.languages) : profile.languages).join(", "),
     payoutEmail: profile.payoutEmail ?? "",
     avatarUrl: profile.avatarUrl ?? "",
+    hub: profile.hub,
+    inPerson: profile.inPerson ? "yes" : "no",
+    hstRegistered: profile.hstRegistered ? "yes" : "no",
+    hstNumber: profile.hstNumber ?? "",
   };
 }
 

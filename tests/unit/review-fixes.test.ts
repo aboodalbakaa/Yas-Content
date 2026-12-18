@@ -145,7 +145,7 @@ describe("hardening", () => {
 
   it("formats the Canadian payout CSV", () => {
     const csv = payoutCsv([{ name: "Maya Chen", email: "maya@creator.example", province: "ON", campaign: "Sahajan", amount: "$12.00", status: "approved", reference: "PAY-1" }]);
-    expect(csv).toContain("Creator Name,Email,Province,Campaign,Currency (CAD),Amount,Status,Reference");
+    expect(csv).toContain("HST/GST Registered");
     expect(csv).toContain("CAD");
     expect(csv).toContain("Maya Chen");
   });

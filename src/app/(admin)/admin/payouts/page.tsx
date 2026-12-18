@@ -40,6 +40,7 @@ export default async function PayoutsPage() {
         <p className="text-xs uppercase tracking-[0.2em] text-accent">Waterfall</p>
         <h1 className="h-app">Payout ledger</h1>
         <a className="mt-2 inline-flex h-11 items-center text-sm text-accent" href="/api/payouts/export">Export approved payouts (CSV)</a>
+        <p className="text-sm text-muted">The file includes HST/GST registration and number when a Canadian creator has saved them.</p>
         <p className="text-sm text-muted">Brand owner → YAS Marketing → influencers. Amounts never change. Only status moves pending, approved, paid.</p>
       </div>
       <div className="grid gap-3 sm:grid-cols-3">

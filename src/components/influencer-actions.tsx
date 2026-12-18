@@ -3,9 +3,10 @@
 import { useState, useSyncExternalStore } from "react";
 import { useRouter } from "next/navigation";
 import { isHttpUrl } from "@/lib/http-url";
+import { YAS_HUBS, YAS_LANGUAGES } from "@/lib/yas-ops";
 import { Button, Field, inputClass, textareaClass } from "./ui";
 
-export function JoinActions({ campaignId, joined }: { campaignId: string; joined: boolean }) {
+export function JoinActions({ campaignId, joined, affiliate = true }: { campaignId: string; joined: boolean; affiliate?: boolean }) {
   const router = useRouter();
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
@@ -29,7 +30,7 @@ export function JoinActions({ campaignId, joined }: { campaignId: string; joined
     <div className="space-y-2">
       {error ? <p className="text-sm text-negative">{error}</p> : null}
       <div className="flex gap-2">
-        <Button data-testid="join-campaign" disabled={pending} onClick={() => act("join")}>Join & get my code</Button>
+        <Button data-testid="join-campaign" disabled={pending} onClick={() => act("join")}>{affiliate ? "Join & get my code" : "Join campaign"}</Button>
         <Button variant="ghost" disabled={pending} onClick={() => act("decline")}>Decline</Button>
       </div>
     </div>
@@ -95,6 +96,10 @@ export type ProfileFormValues = {
   languages: string;
   payoutEmail: string;
   avatarUrl: string;
+  hub: string;
+  inPerson: string;
+  hstRegistered: string;
+  hstNumber: string;
 };
 
 const emptySocials: SocialDraft[] = [
@@ -110,9 +115,13 @@ const emptyProfile: ProfileFormValues = {
   city: "",
   socials: emptySocials,
   niches: "",
-  languages: "en",
+  languages: "English",
   payoutEmail: "",
   avatarUrl: "",
+  hub: "Toronto / GTA",
+  inPerson: "no",
+  hstRegistered: "no",
+  hstNumber: "",
 };
 
 const countries = [
@@ -149,6 +158,10 @@ export function OnboardingForm({ initial, variant = "onboarding" }: { initial?: 
         primaryPlatform: form.socials.find((item) => item.handle)?.platform ?? "instagram",
         payoutEmail: form.payoutEmail || undefined,
         avatarUrl: form.avatarUrl || undefined,
+        hub: form.hub,
+        inPerson: form.inPerson === "yes",
+        hstRegistered: form.hstRegistered === "yes",
+        hstNumber: form.hstNumber,
         socials: form.socials.filter((item) => item.handle.trim() && isHttpUrl(item.url.trim())).map((item) => ({
           platform: item.platform,
           handle: item.handle,
@@ -192,6 +205,15 @@ export function OnboardingForm({ initial, variant = "onboarding" }: { initial?: 
           {countries.map(([code, label]) => <option key={code} value={code}>{label}</option>)}
         </select>
       </Field>
+      <Field label="Hub / City">
+        <select className={inputClass} value={form.hub} onChange={(e) => set("hub", e.target.value)}>
+          {YAS_HUBS.map((hub) => <option key={hub}>{hub}</option>)}
+        </select>
+      </Field>
+      <label className="flex min-h-12 items-center gap-2 text-sm">
+        <input type="checkbox" checked={form.inPerson === "yes"} onChange={(e) => set("inPerson", e.target.checked ? "yes" : "no")} />
+        Available for in-person events, pop-ups and sampling
+      </label>
       <Field label="City"><input className={inputClass} value={form.city} onChange={(e) => set("city", e.target.value)} placeholder="Toronto, ON" /></Field>
     </div>
   );
@@ -219,8 +241,27 @@ export function OnboardingForm({ initial, variant = "onboarding" }: { initial?: 
       {variant === "profile" || step === 2 ? (
         <div className="space-y-3">
           <Field label="Niches, comma separated"><input className={inputClass} value={form.niches} onChange={(e) => set("niches", e.target.value)} /></Field>
-          <Field label="Languages"><input className={inputClass} value={form.languages} onChange={(e) => set("languages", e.target.value)} /></Field>
+          <fieldset className="space-y-2">
+            <legend className="text-sm">Languages</legend>
+            {YAS_LANGUAGES.map((language) => {
+              const selected = form.languages.split(",").map((item) => item.trim());
+              return (
+                <label key={language} className="flex min-h-11 items-center gap-2 text-sm">
+                  <input type="checkbox" checked={selected.includes(language)} onChange={() => {
+                    const next = selected.includes(language) ? selected.filter((item) => item !== language) : [...selected, language];
+                    set("languages", next.filter(Boolean).join(", "));
+                  }} />
+                  {language}
+                </label>
+              );
+            })}
+          </fieldset>
           <Field label="Payout email"><input className={inputClass} type="email" value={form.payoutEmail} onChange={(e) => set("payoutEmail", e.target.value)} /></Field>
+          <label className="flex min-h-12 items-center gap-2 text-sm">
+            <input type="checkbox" checked={form.hstRegistered === "yes"} onChange={(e) => set("hstRegistered", e.target.checked ? "yes" : "no")} />
+            HST/GST registered
+          </label>
+          {form.hstRegistered === "yes" ? <Field label="GST/HST number"><input className={inputClass} value={form.hstNumber} onChange={(e) => set("hstNumber", e.target.value)} /></Field> : null}
         </div>
       ) : null}
       <div className="flex gap-2">
