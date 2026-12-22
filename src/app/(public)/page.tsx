@@ -5,10 +5,12 @@ import { CommissionFlow } from "@/components/landing/flow";
 import { EditorialHero } from "@/components/landing/hero";
 import { LandingNav } from "@/components/landing/nav";
 import { EditorialStrip } from "@/components/landing/strip";
+import { SmoothScroll } from "@/components/landing/smooth-scroll";
 
 export default function HomePage() {
   return (
-    <div className="min-h-screen bg-bg text-ink">
+    <div className="landing min-h-screen">
+      <SmoothScroll />
       <LandingNav />
       <main>
         <EditorialHero />

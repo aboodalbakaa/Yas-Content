@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 
-const tags = ["BRAND DEALS", "MASTER → CHILD CODES", "/r/[code] TRACKING", "KPI PROOF", "AI CONTENT STUDIO", "COMMISSION WATERFALL"];
+const tags = ["Brand deals", "Master and child codes", "/r/[code] tracking", "KPI proof", "Campaign recap", "Payout waterfall"];
 
 const photos = [
   { src: "/images/landing/creator-card-1.webp", w: 1328, h: 1760, alt: "Black perfume boxes tied with a magenta ribbon" },
@@ -24,7 +24,7 @@ export function EditorialStrip() {
       />
     )),
     ...tags.map((tag) => (
-      <span key={tag} className="num whitespace-nowrap text-sm tracking-[0.14em] text-muted">
+      <span key={tag} className="whitespace-nowrap text-sm tracking-[0.02em] text-muted">
         {tag}
       </span>
     )),
@@ -34,7 +34,7 @@ export function EditorialStrip() {
     <section aria-label="Campaign photography and workflow" className="border-b border-line py-8">
       <div className="relative w-full overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_8%,black_92%,transparent)]">
         <div
-          className="flex w-max items-center gap-8 motion-reduce:![animation:none]"
+          className="landing-marquee flex w-max items-center gap-8"
           style={{ animation: "wensity-marquee-x 42s linear infinite" }}
         >
           <div className="flex shrink-0 items-center gap-8">{items}</div>

@@ -56,8 +56,8 @@ function GlowCard({ className = "", children }: { className?: string; children: 
 export function PlatformBento() {
   return (
     <section id="workflow" className="mx-auto max-w-7xl px-4 py-16 md:px-6">
-      <p className="num text-xs tracking-[0.16em] text-faint">THE DESK</p>
-      <h2 className="mt-3 max-w-xl text-[32px] font-bold leading-[1.15] tracking-[-0.025em] sm:text-4xl">Four records. One campaign.</h2>
+      <p className="eyebrow">The desk</p>
+      <h2 className="mt-3 max-w-xl font-serif text-[32px] leading-[1.05] sm:text-4xl">Four records. One campaign.</h2>
       <div className="mt-8 grid gap-3 lg:grid-cols-6">
         <GlowCard className="min-h-[420px] lg:col-span-4 lg:row-span-2">
           <p className="num text-xs text-[#9FA1A3]">01</p>

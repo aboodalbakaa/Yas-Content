@@ -2,7 +2,6 @@
 
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
-import { Sparkles, Store, Users } from "lucide-react";
 
 function Beam({
   containerRef,
@@ -74,9 +73,9 @@ function Beam({
 }
 
 const nodes = [
-  { key: "brand", icon: Store, title: "Brand Partner", body: "Master code and the percent-of-sales deal." },
-  { key: "yas", icon: Sparkles, title: "YAS Marketing Hub", body: "Campaign, attribution, and the ledger split." },
-  { key: "creator", icon: Users, title: "Creator Network", body: "Child code, /r/[code] link, and payout." },
+  { key: "brand", title: "Brand Partner", body: "Master code and the percent-of-sales deal." },
+  { key: "yas", title: "YAS Marketing Hub", body: "Campaign, attribution, and the ledger split." },
+  { key: "creator", title: "Creator Network", body: "Child code, /r/[code] link, and payout." },
 ];
 
 export function CommissionFlow() {
@@ -88,17 +87,15 @@ export function CommissionFlow() {
   return (
     <section className="border-y border-line">
       <div className="mx-auto max-w-7xl px-4 py-16 md:px-6">
-        <h2 className="max-w-xl text-[32px] font-bold tracking-[-0.025em] sm:text-4xl">Brand, then YAS, then the creator.</h2>
+        <h2 className="max-w-xl font-serif text-[32px] leading-[1.05] sm:text-4xl">Brand, then YAS, then the creator.</h2>
         <div ref={containerRef} className="relative mt-10 grid gap-6 md:grid-cols-3">
           <Beam containerRef={containerRef} fromRef={brandRef} toRef={yasRef} />
           <Beam containerRef={containerRef} fromRef={yasRef} toRef={creatorRef} />
           {nodes.map((node, index) => {
-            const Icon = node.icon;
             return (
               <div key={node.key} ref={refs[index]} className="relative z-10 rounded-xl border border-line bg-card p-5">
-                <Icon aria-hidden className="h-5 w-5 text-accent" />
-                <p className="num mt-4 text-xs text-faint">{String(index + 1).padStart(2, "0")}</p>
-                <h3 className="mt-1 text-lg font-semibold tracking-[-0.025em]">{node.title}</h3>
+                <p className="font-serif text-3xl leading-none text-ink">{String(index + 1).padStart(2, "0")}</p>
+                <h3 className="mt-3 text-lg font-semibold tracking-[-0.025em]">{node.title}</h3>
                 <p className="mt-2 text-sm text-muted">{node.body}</p>
               </div>
             );
