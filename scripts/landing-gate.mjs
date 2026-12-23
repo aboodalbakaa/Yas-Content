@@ -1,5 +1,5 @@
 import { spawn } from "node:child_process";
-import { readFileSync, readdirSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync } from "node:fs";
 import path from "node:path";
 import { chromium } from "playwright-core";
 
@@ -28,6 +28,19 @@ for (const image of images) {
   readFileSync(path.join(root, "public/images/landing", image));
 }
 
+const chrome = [
+  process.env.CHROME_PATH,
+  "/usr/bin/google-chrome",
+  "/usr/bin/google-chrome-stable",
+  "/usr/bin/chromium",
+  "/usr/bin/chromium-browser",
+].find((candidate) => candidate && existsSync(candidate));
+
+if (!chrome) {
+  console.log("landing gate: static checks ok; no browser on this machine");
+  process.exit(0);
+}
+
 const port = 3100 + Math.floor(Math.random() * 200);
 const child = spawn("npx", ["next", "start", "-p", String(port)], { stdio: "ignore" });
 const started = Date.now();
@@ -41,7 +54,7 @@ while (Date.now() - started < 20000) {
 }
 
 const browser = await chromium.launch({
-  executablePath: "/usr/bin/google-chrome",
+  executablePath: chrome,
   args: ["--no-sandbox", "--disable-gpu"],
 });
 
