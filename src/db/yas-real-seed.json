@@ -1,0 +1,2547 @@
+{
+  "meta": {
+    "title": "YAS Influencer Platform - real YAS client seed with fictional example creators",
+    "generatedOn": "2026-12-17",
+    "currency": "CAD",
+    "notice": "Brands, products and prices are real and sourced as cited. Influencers, enrollments, KPI proofs, sales, refunds and payouts are fictional examples. Influencer emails use the reserved .example domain and post URLs point to .example hosts.",
+    "commissionModel": "Matches src/lib/commission.ts: brandCommission = round(net * yasRateBps); influencerCommission = round(brandCommission * influencerSplitBps); yasNet = brandCommission - influencerCommission. Net = gross minus customer discount. Amounts in CAD minor units (cents).",
+    "schemaNotes": [
+      "campaign status enum is draft|active|paused|ended; the completed Naan Kabob campaign uses 'ended'.",
+      "influencer_profiles has no approval column; the pending creator is flagged with status 'pending' and onboardingCompleted=false. Approving creators needs an app feature or a mapping decision.",
+      "KPI review: kpi_snapshots has no review status; review state is carried on the linked content_submissions row (submitted = pending, approved/live = verified).",
+      "There is no payout batch table; payout batches are groupings of payout_ledger rows by status.",
+      "No budget column exists on campaigns; budget is informational."
+    ]
+  },
+  "sourceSummary": {
+    "clientsFound": {
+      "partnerLogoWall_https://yasmarketing.ca": [
+        [
+          1,
+          "Major League Baseball"
+        ],
+        [
+          2,
+          "Hasbro"
+        ],
+        [
+          3,
+          "Issey Miyake"
+        ],
+        [
+          4,
+          "Sahajan"
+        ],
+        [
+          5,
+          "Kraft Heinz"
+        ],
+        [
+          6,
+          "Calvin Klein"
+        ],
+        [
+          7,
+          "Bobbi Brown"
+        ],
+        [
+          8,
+          "GEOX"
+        ],
+        [
+          9,
+          "L'Oreal"
+        ],
+        [
+          10,
+          "Panasonic"
+        ],
+        [
+          11,
+          "TOM (Toronto Men's Fashion Week)"
+        ],
+        [
+          12,
+          "FUZE Iced Tea"
+        ],
+        [
+          13,
+          "Toronto Women's Fashion Week"
+        ],
+        [
+          14,
+          "3M"
+        ],
+        [
+          15,
+          "HP"
+        ],
+        [
+          16,
+          "poppi"
+        ],
+        [
+          17,
+          "Ebates"
+        ],
+        [
+          18,
+          "5 Gum"
+        ],
+        [
+          19,
+          "Air Canada"
+        ],
+        [
+          20,
+          "Smirnoff"
+        ],
+        [
+          21,
+          "Mercedes-Benz"
+        ],
+        [
+          22,
+          "Royal Ontario Museum"
+        ],
+        [
+          23,
+          "NARS"
+        ],
+        [
+          24,
+          "ALDO"
+        ],
+        [
+          25,
+          "Biore"
+        ],
+        [
+          26,
+          "Oasis"
+        ],
+        [
+          27,
+          "Nescafe"
+        ],
+        [
+          28,
+          "Hype Energy Drinks"
+        ],
+        [
+          29,
+          "Coca-Cola"
+        ],
+        [
+          30,
+          "bareMinerals"
+        ],
+        [
+          31,
+          "John Frieda"
+        ],
+        [
+          32,
+          "D&G (Dolce & Gabbana)"
+        ],
+        [
+          33,
+          "Sante Canada"
+        ],
+        [
+          34,
+          "Veet"
+        ]
+      ],
+      "featuredProjectsAndCaseStudies": [
+        [
+          "HP",
+          "https://yasmarketing.ca/projects/hp-back-to-school-toronto-2025 ; https://yasmarketing.ca/projects/hp-honda-indy"
+        ],
+        [
+          "poppi",
+          "https://yasmarketing.ca/projects/poppi-toronto-film-festival"
+        ],
+        [
+          "FUZE",
+          "https://yasmarketing.ca/projects/fuze-sampling-activation"
+        ],
+        [
+          "Sensei Farms",
+          "https://yasmarketing.ca/projects/sensei-farms-winter-campaign"
+        ],
+        [
+          "Alfa (Greek Food Products)",
+          "https://yasmarketing.ca/projects/alfa-greek-food-products"
+        ],
+        [
+          "Reitmans",
+          "https://yasmarketing.ca/projects/reitmans-mobile-display-campaign"
+        ],
+        [
+          "Sinai Health",
+          "https://yasmarketing.ca/projects/sinai-health"
+        ],
+        [
+          "Sahajan",
+          "https://yasmarketing.ca/projects/sahajan"
+        ],
+        [
+          "Issey Miyake",
+          "https://yasmarketing.ca/projects/issey-miyake"
+        ],
+        [
+          "Dolce & Gabbana",
+          "https://yasmarketing.ca/projects/dolce-gabbana-tiff"
+        ],
+        [
+          "Oasis",
+          "https://yasmarketing.ca/projects/oasis-mmvas"
+        ],
+        [
+          "bareMinerals",
+          "https://yasmarketing.ca/projects/bareminerals"
+        ]
+      ],
+      "localYasFiles": [
+        [
+          "Sharpie (Sharpie Canada)",
+          "/workspace/yas/brand/ig_assets/INDEX.md y01; /workspace/yas/site/BRIEF.md"
+        ],
+        [
+          "Mado Canada",
+          "/workspace/yas/brand/ig_assets/INDEX.md y14, y16; /workspace/yas/site/BRIEF.md"
+        ],
+        [
+          "Naan & Kabob",
+          "/workspace/yas/brand/ig_assets/INDEX.md y15; /workspace/yas/site/BRIEF.md; /workspace/yas/Deep_Dive_YAS_Maryaan.md line 101"
+        ],
+        [
+          "SWAT Restoration",
+          "/workspace/yas/brand/ig_assets/INDEX.md (reels); /workspace/yas/Deep_Dive_YAS_Maryaan.md line 96"
+        ],
+        [
+          "Prestige Restaurant & Lounge",
+          "/workspace/yas/brand/ig_assets/INDEX.md (reel DPOpvXUjSSm)"
+        ],
+        [
+          "Reformer Renovations",
+          "/workspace/yas/brand/ig_assets/INDEX.md (reel DOHa7D5DW7k)"
+        ],
+        [
+          "Hilm Venues",
+          "/workspace/yas/brand/ig_assets/INDEX.md (reel DATu_5qvt39)"
+        ],
+        [
+          "Crown Pastries, 6ixty Wings, RAOABE, Hillm Premium Cafe, Turquoise Grill House, Shisha Alwan, The Patio, Samad El Iraqi, Shishalicious, Alforat",
+          "/workspace/yas/Deep_Dive_YAS_Maryaan.md line 101 (Behance portfolio behance.net/yasmarketing1)"
+        ]
+      ]
+    },
+    "selectedBrands": {
+      "poppi": [
+        "https://yasmarketing.ca/ (Featured Projects: 'Poppi Toronto Film Festival')",
+        "https://yasmarketing.ca/projects/poppi-toronto-film-festival",
+        "https://yasmarketing.ca/assets/images/clients/client16.svg (partner logo wall)",
+        "/workspace/yas/site/BRIEF.md",
+        "/workspace/yas/Poppi_Holiday_2026_Campaign.pdf"
+      ],
+      "sahajan": [
+        "https://yasmarketing.ca/projects (case study 'Sahajan')",
+        "https://yasmarketing.ca/projects/sahajan",
+        "https://yasmarketing.ca/assets/images/clients/client4.svg (partner logo wall)"
+      ],
+      "bareminerals": [
+        "https://yasmarketing.ca/projects (case study 'BareMinerals' - event sponsorship, brand activation and influencer program at Lole White Tour)",
+        "https://yasmarketing.ca/projects/bareminerals",
+        "https://yasmarketing.ca/assets/images/clients/client30.svg (partner logo wall)"
+      ],
+      "reitmans": [
+        "https://yasmarketing.ca/ (Featured Projects: 'Reitmans Mobile Display Campaign')",
+        "https://yasmarketing.ca/projects/reitmans-mobile-display-campaign"
+      ],
+      "fuze": [
+        "https://yasmarketing.ca/ (Featured Projects: 'FUZE Sampling Activation')",
+        "https://yasmarketing.ca/projects/fuze-sampling-activation",
+        "https://yasmarketing.ca/assets/images/clients/client12.svg (partner logo wall)"
+      ],
+      "naan-kabob": [
+        "/workspace/yas/brand/ig_assets/INDEX.md (y15: 'Naan & Kabob Ramadan Iftar & Station event with influencers')",
+        "/workspace/yas/site/BRIEF.md ('y15 Naan & Kabob Ramadan Iftar')",
+        "/workspace/yas/Deep_Dive_YAS_Maryaan.md line 101 (Behance portfolio: Naan Kabob)"
+      ]
+    },
+    "productSources": {
+      "poppi-cranberry-fizz-holiday": [
+        "https://kelorix.ca/products/poppi-prebiotic-soda-cranberry-fizz-12-oz-12-pack-low-sugar-prebiotic-fiber-5g-sugar",
+        "https://www.drinkpoppi.com/products/major-mix"
+      ],
+      "sahajan-radiance-ritual": [
+        "https://ca.sahajan.com/products/radiance-face-serum (CAD 88.00)",
+        "https://ca.sahajan.com/products/sacred-flower-face-oil (CAD 78.00)"
+      ],
+      "bareminerals-original-foundation": [
+        "https://www.bareminerals.com/en-ca/products/original-loose-powder-foundation (CAD 47.00)"
+      ],
+      "reitmans-holiday-layers": [
+        "https://www.reitmans.com/products.json (CAD 99.90)",
+        "https://www.reitmans.com/products.json (CAD 69.90)"
+      ],
+      "fuze-iced-tea-flavour-tour": [
+        "https://www.coca-cola.com/ca/en/brands/fuze-iced-tea/products",
+        "https://www.coca-cola.com/ca/en/brands/fuze-iced-tea/products",
+        "https://www.coca-cola.com/ca/en/brands/fuze-iced-tea/products"
+      ],
+      "naan-kabob-ramadan-iftar": [
+        "https://naankabob.ca/menu/ (CAD 22.99)",
+        "https://naankabob.ca/menu/"
+      ]
+    }
+  },
+  "brands": [
+    {
+      "key": "poppi",
+      "name": "poppi",
+      "website": "https://www.drinkpoppi.com",
+      "industry": "Beverages - prebiotic soda",
+      "description": "Prebiotic soda brand. YAS Marketing ran poppi's TIFF Toronto mobile-digital and product sampling campaign, and prepared a Black Friday to Christmas 2026 campaign proposal.",
+      "defaultCommissionRate": 12,
+      "logoUrl": "https://yasmarketing.ca/assets/images/clients/client16.svg",
+      "slug": "poppi",
+      "currency": "CAD",
+      "status": "active",
+      "sources": [
+        "https://yasmarketing.ca/ (Featured Projects: 'Poppi Toronto Film Festival')",
+        "https://yasmarketing.ca/projects/poppi-toronto-film-festival",
+        "https://yasmarketing.ca/assets/images/clients/client16.svg (partner logo wall)",
+        "/workspace/yas/site/BRIEF.md",
+        "/workspace/yas/Poppi_Holiday_2026_Campaign.pdf"
+      ]
+    },
+    {
+      "key": "sahajan",
+      "name": "Sahajan",
+      "website": "https://ca.sahajan.com",
+      "industry": "Beauty - Ayurvedic skincare",
+      "description": "Clean, Ayurvedic skincare brand. YAS Marketing introduced Sahajan's Ayurvedic skincare line to urban audiences with mobile digital billboards on downtown routes.",
+      "defaultCommissionRate": 18,
+      "logoUrl": "https://yasmarketing.ca/assets/images/clients/client4.svg",
+      "slug": "sahajan",
+      "currency": "CAD",
+      "status": "active",
+      "sources": [
+        "https://yasmarketing.ca/projects (case study 'Sahajan')",
+        "https://yasmarketing.ca/projects/sahajan",
+        "https://yasmarketing.ca/assets/images/clients/client4.svg (partner logo wall)"
+      ]
+    },
+    {
+      "key": "bareminerals",
+      "name": "bareMinerals",
+      "website": "https://www.bareminerals.com/en-ca",
+      "industry": "Beauty - mineral makeup",
+      "description": "Mineral makeup brand. YAS Marketing delivered a combined event sponsorship, brand activation and influencer program for BareMinerals at Lole White Tour.",
+      "defaultCommissionRate": 15,
+      "logoUrl": "https://yasmarketing.ca/assets/images/clients/client30.svg",
+      "slug": "bareminerals",
+      "currency": "CAD",
+      "status": "active",
+      "sources": [
+        "https://yasmarketing.ca/projects (case study 'BareMinerals' - event sponsorship, brand activation and influencer program at Lole White Tour)",
+        "https://yasmarketing.ca/projects/bareminerals",
+        "https://yasmarketing.ca/assets/images/clients/client30.svg (partner logo wall)"
+      ]
+    },
+    {
+      "key": "reitmans",
+      "name": "Reitmans",
+      "website": "https://www.reitmans.com",
+      "industry": "Fashion - women's apparel",
+      "description": "Canadian women's fashion retailer. YAS Marketing ran a mobile display campaign placing Reitmans on high-traffic downtown routes.",
+      "defaultCommissionRate": 10,
+      "logoUrl": null,
+      "slug": "reitmans",
+      "currency": "CAD",
+      "status": "active",
+      "sources": [
+        "https://yasmarketing.ca/ (Featured Projects: 'Reitmans Mobile Display Campaign')",
+        "https://yasmarketing.ca/projects/reitmans-mobile-display-campaign"
+      ]
+    },
+    {
+      "key": "fuze",
+      "name": "FUZE Iced Tea",
+      "website": "https://www.coca-cola.com/ca/en/brands/fuze-iced-tea/products",
+      "industry": "Beverages - iced tea",
+      "description": "Coca-Cola Canada iced tea brand. YAS Marketing drove FUZE product discovery through large-scale sampling supported by mobile digital exposure.",
+      "defaultCommissionRate": 10,
+      "logoUrl": "https://yasmarketing.ca/assets/images/clients/client12.svg",
+      "slug": "fuze",
+      "currency": "CAD",
+      "status": "active",
+      "sources": [
+        "https://yasmarketing.ca/ (Featured Projects: 'FUZE Sampling Activation')",
+        "https://yasmarketing.ca/projects/fuze-sampling-activation",
+        "https://yasmarketing.ca/assets/images/clients/client12.svg (partner logo wall)"
+      ]
+    },
+    {
+      "key": "naan-kabob",
+      "name": "Naan Kabob",
+      "website": "https://naankabob.ca",
+      "industry": "Food & hospitality - Afghan restaurant",
+      "description": "Afghan restaurant brand (kabobs, mantu, bowls, wraps). YAS Marketing ran a Ramadan Iftar and Station event with influencers for Naan & Kabob and lists it in its Behance food and hospitality portfolio.",
+      "defaultCommissionRate": 12,
+      "logoUrl": null,
+      "slug": "naan-kabob",
+      "currency": "CAD",
+      "status": "active",
+      "sources": [
+        "/workspace/yas/brand/ig_assets/INDEX.md (y15: 'Naan & Kabob Ramadan Iftar & Station event with influencers')",
+        "/workspace/yas/site/BRIEF.md ('y15 Naan & Kabob Ramadan Iftar')",
+        "/workspace/yas/Deep_Dive_YAS_Maryaan.md line 101 (Behance portfolio: Naan Kabob)"
+      ]
+    }
+  ],
+  "campaigns": [
+    {
+      "key": "poppi-cranberry-fizz-holiday",
+      "brandKey": "poppi",
+      "brandName": "poppi",
+      "title": "poppi Cranberry Fizz Holiday Push",
+      "slug": "poppi-cranberry-fizz-holiday",
+      "status": "active",
+      "productName": "Cranberry Fizz",
+      "productUrl": "https://www.drinkpoppi.com/products/cranberry-fizz",
+      "products": [
+        {
+          "name": "Cranberry Fizz",
+          "pack": "12 x 12 oz cans",
+          "url": "https://www.drinkpoppi.com/products/cranberry-fizz",
+          "priceCAD": null,
+          "priceNote": "poppi's own site lists retailers rather than a price. A Canadian retailer (kelorix.ca) lists the Cranberry Fizz 12-pack at CAD 88.39, which looks like a reseller markup, so no price is used for order values.",
+          "priceSource": "https://kelorix.ca/products/poppi-prebiotic-soda-cranberry-fizz-12-oz-12-pack-low-sugar-prebiotic-fiber-5g-sugar"
+        },
+        {
+          "name": "Major Mix (variety pack)",
+          "url": "https://www.drinkpoppi.com/products/major-mix",
+          "priceCAD": null
+        }
+      ],
+      "brief": "Holiday 2026 creator push for poppi Cranberry Fizz, the returning seasonal flavour. Show Cranberry Fizz in a festive hosting or gifting moment, say it is a prebiotic soda with 5g sugar per can, and share your code for 15% off at participating online stockists.",
+      "keyMessages": [
+        "Cranberry Fizz is back for the holidays",
+        "Prebiotic soda, 5g sugar per can",
+        "Use your creator code for 15% off"
+      ],
+      "dos": [
+        "Show the can clearly",
+        "Use #ad / paid partnership label",
+        "Tag @drinkpoppi"
+      ],
+      "donts": [
+        "No health claims beyond 'prebiotic soda'",
+        "No competitor comparisons"
+      ],
+      "platforms": [
+        "instagram",
+        "tiktok"
+      ],
+      "masterDiscountCode": "YASPOPPI15",
+      "customerDiscountPct": 15,
+      "brandCommissionPct": 12,
+      "influencerSplitPct": 50,
+      "influencerCommissionPct": 6.0,
+      "yasMarginPct": 6.0,
+      "yasRateBps": 1200,
+      "influencerSplitBps": 5000,
+      "targetUrl": "https://www.drinkpoppi.com/products/cranberry-fizz",
+      "destinationUrlTemplate": "https://www.drinkpoppi.com/products/cranberry-fizz?yas_ref={code}",
+      "budget": 12000,
+      "currency": "CAD",
+      "holdDays": 30,
+      "startsAt": "2026-11-27",
+      "endsAt": "2026-12-25",
+      "redemption": "Online stockist checkout with creator code (code-to-stockist mapping to be confirmed with poppi)"
+    },
+    {
+      "key": "sahajan-radiance-ritual",
+      "brandKey": "sahajan",
+      "brandName": "Sahajan",
+      "title": "Sahajan Radiance Ritual",
+      "slug": "sahajan-radiance-ritual",
+      "status": "active",
+      "productName": "Radiance Face Serum",
+      "productUrl": "https://ca.sahajan.com/products/radiance-face-serum",
+      "products": [
+        {
+          "name": "Radiance Face Serum",
+          "size": "30 mL",
+          "url": "https://ca.sahajan.com/products/radiance-face-serum",
+          "priceCAD": 88.0,
+          "priceSource": "https://ca.sahajan.com/products/radiance-face-serum (CAD 88.00)",
+          "description": "Vitamin C-rich Ayurvedic serum with Triphala, Gotu Kola and Hyaluronic Acid."
+        },
+        {
+          "name": "Sacred Flower Face Oil",
+          "url": "https://ca.sahajan.com/products/sacred-flower-face-oil",
+          "priceCAD": 78.0,
+          "priceSource": "https://ca.sahajan.com/products/sacred-flower-face-oil (CAD 78.00)",
+          "description": "Modern take on Kumkumadi oil with Bakuchi, targeting dark spots and uneven tone."
+        }
+      ],
+      "brief": "Winter glow routine built around Sahajan Radiance Face Serum, with Sacred Flower Face Oil as the evening step. Film your real morning and night routine, explain the Ayurvedic ingredients in your own words, and share your 15% code.",
+      "keyMessages": [
+        "Ayurvedic skincare, made in Canada",
+        "Radiance Face Serum: vitamin C-rich daily serum",
+        "15% off with your creator code"
+      ],
+      "dos": [
+        "Show texture and application",
+        "Disclose partnership",
+        "Link your /r/ tracking link"
+      ],
+      "donts": [
+        "No medical claims",
+        "Do not promise clinical results as guaranteed"
+      ],
+      "platforms": [
+        "instagram",
+        "youtube"
+      ],
+      "masterDiscountCode": "YASSAHAJAN15",
+      "customerDiscountPct": 15,
+      "brandCommissionPct": 18,
+      "influencerSplitPct": 50,
+      "influencerCommissionPct": 9.0,
+      "yasMarginPct": 9.0,
+      "yasRateBps": 1800,
+      "influencerSplitBps": 5000,
+      "targetUrl": "https://ca.sahajan.com/products/radiance-face-serum",
+      "destinationUrlTemplate": "https://ca.sahajan.com/products/radiance-face-serum?yas_ref={code}",
+      "budget": 9000,
+      "currency": "CAD",
+      "holdDays": 30,
+      "startsAt": "2026-11-15",
+      "endsAt": "2027-01-15",
+      "redemption": "ca.sahajan.com checkout"
+    },
+    {
+      "key": "bareminerals-original-foundation",
+      "brandKey": "bareminerals",
+      "brandName": "bareMinerals",
+      "title": "bareMinerals Original Foundation Creator Edit",
+      "slug": "bareminerals-original-foundation",
+      "status": "active",
+      "productName": "ORIGINAL Loose Powder Foundation",
+      "productUrl": "https://www.bareminerals.com/en-ca/products/original-loose-powder-foundation",
+      "products": [
+        {
+          "name": "ORIGINAL Loose Powder Foundation",
+          "url": "https://www.bareminerals.com/en-ca/products/original-loose-powder-foundation",
+          "priceCAD": 47.0,
+          "priceSource": "https://www.bareminerals.com/en-ca/products/original-loose-powder-foundation (CAD 47.00)",
+          "description": "Lightweight, talc-free mineral powder foundation with buildable sheer-to-full coverage."
+        }
+      ],
+      "brief": "Shade-match and everyday makeup edit featuring bareMinerals ORIGINAL Loose Powder Foundation. Show your shade match, a before/after application and a full-day wear check, then share your 15% code.",
+      "keyMessages": [
+        "Mineral foundation, 5 clean vegan ingredients",
+        "Buildable sheer-to-full coverage",
+        "15% off with your creator code"
+      ],
+      "dos": [
+        "Show shade name",
+        "Disclose partnership"
+      ],
+      "donts": [
+        "No filters that alter skin texture",
+        "No skin-condition claims"
+      ],
+      "platforms": [
+        "tiktok",
+        "instagram",
+        "youtube"
+      ],
+      "masterDiscountCode": "YASBARE15",
+      "customerDiscountPct": 15,
+      "brandCommissionPct": 15,
+      "influencerSplitPct": 50,
+      "influencerCommissionPct": 7.5,
+      "yasMarginPct": 7.5,
+      "yasRateBps": 1500,
+      "influencerSplitBps": 5000,
+      "targetUrl": "https://www.bareminerals.com/en-ca/products/original-loose-powder-foundation",
+      "destinationUrlTemplate": "https://www.bareminerals.com/en-ca/products/original-loose-powder-foundation?yas_ref={code}",
+      "budget": 10000,
+      "currency": "CAD",
+      "holdDays": 30,
+      "startsAt": "2026-12-01",
+      "endsAt": "2027-01-31",
+      "redemption": "bareminerals.com/en-ca checkout"
+    },
+    {
+      "key": "reitmans-holiday-layers",
+      "brandKey": "reitmans",
+      "brandName": "Reitmans",
+      "title": "Reitmans Holiday Layers",
+      "slug": "reitmans-holiday-layers",
+      "status": "active",
+      "productName": "Loose Faux Leather Jacket",
+      "productUrl": "https://www.reitmans.com/products/knit-outerwear-jacket-with-pu-coating-bubble-hem-497780",
+      "products": [
+        {
+          "name": "Loose Faux Leather Jacket",
+          "url": "https://www.reitmans.com/products/knit-outerwear-jacket-with-pu-coating-bubble-hem-497780",
+          "priceCAD": 99.9,
+          "priceSource": "https://www.reitmans.com/products.json (CAD 99.90)"
+        },
+        {
+          "name": "Straight-Leg Mid-Rise Jean - The Classic",
+          "url": "https://www.reitmans.com/products/straight-leg-mid-rise-jean-the-classic-1-489500",
+          "priceCAD": 69.9,
+          "priceSource": "https://www.reitmans.com/products.json (CAD 69.90)"
+        }
+      ],
+      "brief": "Holiday outfit and gifting edit with Reitmans, styled around the Loose Faux Leather Jacket and Straight-Leg Mid-Rise Jean - The Classic. Post try-on and outfit videos and share your 20% code.",
+      "keyMessages": [
+        "Holiday outfits from Reitmans",
+        "Loose Faux Leather Jacket",
+        "20% off with your creator code"
+      ],
+      "dos": [
+        "Show full outfit",
+        "Disclose partnership"
+      ],
+      "donts": [
+        "No altered sizing claims"
+      ],
+      "platforms": [
+        "instagram",
+        "tiktok"
+      ],
+      "masterDiscountCode": "YASREITMANS20",
+      "customerDiscountPct": 20,
+      "brandCommissionPct": 10,
+      "influencerSplitPct": 40,
+      "influencerCommissionPct": 4.0,
+      "yasMarginPct": 6.0,
+      "yasRateBps": 1000,
+      "influencerSplitBps": 4000,
+      "targetUrl": "https://www.reitmans.com/products/knit-outerwear-jacket-with-pu-coating-bubble-hem-497780",
+      "destinationUrlTemplate": "https://www.reitmans.com/products/knit-outerwear-jacket-with-pu-coating-bubble-hem-497780?yas_ref={code}",
+      "budget": 8000,
+      "currency": "CAD",
+      "holdDays": 30,
+      "startsAt": "2026-12-05",
+      "endsAt": "2027-01-05",
+      "redemption": "reitmans.com checkout"
+    },
+    {
+      "key": "fuze-iced-tea-flavour-tour",
+      "brandKey": "fuze",
+      "brandName": "FUZE Iced Tea",
+      "title": "FUZE Iced Tea Flavour Tour",
+      "slug": "fuze-iced-tea-flavour-tour",
+      "status": "draft",
+      "productName": "FUZE Iced Tea Lemon",
+      "productUrl": "https://www.coca-cola.com/ca/en/brands/fuze-iced-tea/products",
+      "products": [
+        {
+          "name": "FUZE Iced Tea Lemon",
+          "url": "https://www.coca-cola.com/ca/en/brands/fuze-iced-tea/products",
+          "priceCAD": null,
+          "priceNote": "Sold through retailers; no online price published."
+        },
+        {
+          "name": "FUZE Iced Tea Raspberry",
+          "url": "https://www.coca-cola.com/ca/en/brands/fuze-iced-tea/products",
+          "priceCAD": null
+        },
+        {
+          "name": "FUZE Iced Tea Zero Sugar Lemon",
+          "url": "https://www.coca-cola.com/ca/en/brands/fuze-iced-tea/products",
+          "priceCAD": null
+        }
+      ],
+      "brief": "Draft creator extension of YAS Marketing's FUZE sampling activation. Creators taste-test FUZE Iced Tea Lemon, Raspberry and Zero Sugar Lemon on the go and point followers to the nearest stockist with their code.",
+      "keyMessages": [
+        "FUZE Iced Tea: it's the flavour",
+        "Lemon, Raspberry and Zero Sugar Lemon",
+        "Find it at your local store"
+      ],
+      "dos": [
+        "Show the bottle",
+        "Disclose partnership"
+      ],
+      "donts": [
+        "No claims about health benefits"
+      ],
+      "platforms": [
+        "tiktok",
+        "instagram"
+      ],
+      "masterDiscountCode": "YASFUZE10",
+      "customerDiscountPct": 10,
+      "brandCommissionPct": 10,
+      "influencerSplitPct": 50,
+      "influencerCommissionPct": 5.0,
+      "yasMarginPct": 5.0,
+      "yasRateBps": 1000,
+      "influencerSplitBps": 5000,
+      "targetUrl": "https://www.coca-cola.com/ca/en/brands/fuze-iced-tea/products",
+      "destinationUrlTemplate": "https://www.coca-cola.com/ca/en/brands/fuze-iced-tea/products?yas_ref={code}",
+      "budget": 6000,
+      "currency": "CAD",
+      "holdDays": 30,
+      "startsAt": "2027-01-10",
+      "endsAt": "2027-02-28",
+      "redemption": "Draft - retail redemption method to be agreed with FUZE"
+    },
+    {
+      "key": "naan-kabob-ramadan-iftar",
+      "brandKey": "naan-kabob",
+      "brandName": "Naan Kabob",
+      "title": "Naan Kabob Ramadan Iftar Creators",
+      "slug": "naan-kabob-ramadan-iftar",
+      "status": "ended",
+      "productName": "NK Grill",
+      "productUrl": "https://naankabob.ca/menu/",
+      "products": [
+        {
+          "name": "NK Grill",
+          "url": "https://naankabob.ca/menu/signature-grills/nk-grill/",
+          "priceCAD": 22.99,
+          "priceSource": "https://naankabob.ca/menu/ (CAD 22.99)"
+        },
+        {
+          "name": "NK Mix Platter",
+          "url": "https://naankabob.ca/menu/feast-platters/mix/",
+          "priceCAD": 119.99,
+          "priceNote": "Full platter for 4-5 people, CAD 119.99; Half CAD 72.99",
+          "priceSource": "https://naankabob.ca/menu/"
+        }
+      ],
+      "brief": "Creator recap campaign around the Naan Kabob Ramadan Iftar and Station event with influencers. Creators share their iftar table, hero the NK Grill and NK Mix Platter, and share a 10% dine-in or pickup code.",
+      "keyMessages": [
+        "Afghan flavours, crafted fresh every day",
+        "NK Grill and NK Mix Platter",
+        "10% off with your creator code"
+      ],
+      "dos": [
+        "Show the food fresh",
+        "Disclose partnership"
+      ],
+      "donts": [
+        "No claims about ingredients not on the menu"
+      ],
+      "platforms": [
+        "instagram",
+        "tiktok"
+      ],
+      "masterDiscountCode": "YASNAANKABOB10",
+      "customerDiscountPct": 10,
+      "brandCommissionPct": 12,
+      "influencerSplitPct": 50,
+      "influencerCommissionPct": 6.0,
+      "yasMarginPct": 6.0,
+      "yasRateBps": 1200,
+      "influencerSplitBps": 5000,
+      "targetUrl": "https://naankabob.ca/menu/",
+      "destinationUrlTemplate": "https://naankabob.ca/menu/?yas_ref={code}",
+      "budget": 5000,
+      "currency": "CAD",
+      "holdDays": 30,
+      "startsAt": "2026-02-20",
+      "endsAt": "2026-03-25",
+      "redemption": "In-restaurant / online ordering with creator code"
+    }
+  ],
+  "influencers": [
+    {
+      "key": "maya-chen",
+      "name": "Maya Chen",
+      "email": "maya.chen@creator.example",
+      "handle": "maya.chen.glows",
+      "platform": "instagram",
+      "niche": [
+        "beauty",
+        "skincare"
+      ],
+      "city": "Toronto",
+      "followers": 84500,
+      "er": 4.6,
+      "status": "approved",
+      "displayName": "Maya Chen (Example)",
+      "country": "CA",
+      "languages": [
+        "en"
+      ],
+      "niches": [
+        "beauty",
+        "skincare"
+      ],
+      "primaryPlatform": "instagram",
+      "totalFollowers": 84500,
+      "engagementRatePct": 4.6,
+      "avgEngagementBps": 460,
+      "payoutEmail": "maya.chen@creator.example",
+      "onboardingCompleted": true,
+      "fictional": true,
+      "socials": [
+        {
+          "platform": "instagram",
+          "handle": "maya.chen.glows",
+          "url": "https://instagram.example/maya.chen.glows",
+          "followers": 84500,
+          "engagementRateBps": 460
+        }
+      ],
+      "bio": "Example creator profile (Toronto). Fictional, for demonstration only."
+    },
+    {
+      "key": "liam-tremblay",
+      "name": "Liam Tremblay",
+      "email": "liam.tremblay@creator.example",
+      "handle": "liamtremblay.eats",
+      "platform": "tiktok",
+      "niche": [
+        "food",
+        "lifestyle"
+      ],
+      "city": "Montreal",
+      "followers": 132000,
+      "er": 5.8,
+      "status": "approved",
+      "displayName": "Liam Tremblay (Example)",
+      "country": "CA",
+      "languages": [
+        "en",
+        "fr"
+      ],
+      "niches": [
+        "food",
+        "lifestyle"
+      ],
+      "primaryPlatform": "tiktok",
+      "totalFollowers": 132000,
+      "engagementRatePct": 5.8,
+      "avgEngagementBps": 580,
+      "payoutEmail": "liam.tremblay@creator.example",
+      "onboardingCompleted": true,
+      "fictional": true,
+      "socials": [
+        {
+          "platform": "tiktok",
+          "handle": "liamtremblay.eats",
+          "url": "https://tiktok.example/liamtremblay.eats",
+          "followers": 132000,
+          "engagementRateBps": 580
+        }
+      ],
+      "bio": "Example creator profile (Montreal). Fictional, for demonstration only."
+    },
+    {
+      "key": "aisha-rahman",
+      "name": "Aisha Rahman",
+      "email": "aisha.rahman@creator.example",
+      "handle": "aisharahmanstyle",
+      "platform": "instagram",
+      "niche": [
+        "fashion",
+        "modest fashion"
+      ],
+      "city": "Toronto",
+      "followers": 56200,
+      "er": 3.9,
+      "status": "approved",
+      "displayName": "Aisha Rahman (Example)",
+      "country": "CA",
+      "languages": [
+        "en"
+      ],
+      "niches": [
+        "fashion",
+        "modest fashion"
+      ],
+      "primaryPlatform": "instagram",
+      "totalFollowers": 56200,
+      "engagementRatePct": 3.9,
+      "avgEngagementBps": 390,
+      "payoutEmail": "aisha.rahman@creator.example",
+      "onboardingCompleted": true,
+      "fictional": true,
+      "socials": [
+        {
+          "platform": "instagram",
+          "handle": "aisharahmanstyle",
+          "url": "https://instagram.example/aisharahmanstyle",
+          "followers": 56200,
+          "engagementRateBps": 390
+        }
+      ],
+      "bio": "Example creator profile (Toronto). Fictional, for demonstration only."
+    },
+    {
+      "key": "noah-fraser",
+      "name": "Noah Fraser",
+      "email": "noah.fraser@creator.example",
+      "handle": "noahfraser.fit",
+      "platform": "youtube",
+      "niche": [
+        "fitness",
+        "wellness drinks"
+      ],
+      "city": "Vancouver",
+      "followers": 41800,
+      "er": 3.2,
+      "status": "approved",
+      "displayName": "Noah Fraser (Example)",
+      "country": "CA",
+      "languages": [
+        "en"
+      ],
+      "niches": [
+        "fitness",
+        "wellness drinks"
+      ],
+      "primaryPlatform": "youtube",
+      "totalFollowers": 41800,
+      "engagementRatePct": 3.2,
+      "avgEngagementBps": 320,
+      "payoutEmail": "noah.fraser@creator.example",
+      "onboardingCompleted": true,
+      "fictional": true,
+      "socials": [
+        {
+          "platform": "youtube",
+          "handle": "noahfraser.fit",
+          "url": "https://youtube.example/noahfraser.fit",
+          "followers": 41800,
+          "engagementRateBps": 320
+        }
+      ],
+      "bio": "Example creator profile (Vancouver). Fictional, for demonstration only."
+    },
+    {
+      "key": "chloe-bouchard",
+      "name": "Chloe Bouchard",
+      "email": "chloe.bouchard@creator.example",
+      "handle": "chloebouchard.mtl",
+      "platform": "tiktok",
+      "niche": [
+        "beauty",
+        "makeup"
+      ],
+      "city": "Montreal",
+      "followers": 210000,
+      "er": 6.4,
+      "status": "approved",
+      "displayName": "Chloe Bouchard (Example)",
+      "country": "CA",
+      "languages": [
+        "en",
+        "fr"
+      ],
+      "niches": [
+        "beauty",
+        "makeup"
+      ],
+      "primaryPlatform": "tiktok",
+      "totalFollowers": 210000,
+      "engagementRatePct": 6.4,
+      "avgEngagementBps": 640,
+      "payoutEmail": "chloe.bouchard@creator.example",
+      "onboardingCompleted": true,
+      "fictional": true,
+      "socials": [
+        {
+          "platform": "tiktok",
+          "handle": "chloebouchard.mtl",
+          "url": "https://tiktok.example/chloebouchard.mtl",
+          "followers": 210000,
+          "engagementRateBps": 640
+        }
+      ],
+      "bio": "Example creator profile (Montreal). Fictional, for demonstration only."
+    },
+    {
+      "key": "priya-sandhu",
+      "name": "Priya Sandhu",
+      "email": "priya.sandhu@creator.example",
+      "handle": "priyasandhu.van",
+      "platform": "instagram",
+      "niche": [
+        "food",
+        "lifestyle"
+      ],
+      "city": "Vancouver",
+      "followers": 23700,
+      "er": 5.1,
+      "status": "pending",
+      "displayName": "Priya Sandhu (Example)",
+      "country": "CA",
+      "languages": [
+        "en"
+      ],
+      "niches": [
+        "food",
+        "lifestyle"
+      ],
+      "primaryPlatform": "instagram",
+      "totalFollowers": 23700,
+      "engagementRatePct": 5.1,
+      "avgEngagementBps": 510,
+      "payoutEmail": "priya.sandhu@creator.example",
+      "onboardingCompleted": false,
+      "fictional": true,
+      "socials": [
+        {
+          "platform": "instagram",
+          "handle": "priyasandhu.van",
+          "url": "https://instagram.example/priyasandhu.van",
+          "followers": 23700,
+          "engagementRateBps": 510
+        }
+      ],
+      "bio": "Example creator profile (Vancouver). Fictional, for demonstration only."
+    }
+  ],
+  "enrollments": [
+    {
+      "key": "maya-chen:sahajan-radiance-ritual",
+      "influencerKey": "maya-chen",
+      "campaignKey": "sahajan-radiance-ritual",
+      "brandKey": "sahajan",
+      "status": "joined",
+      "childDiscountCode": "MAYA-SAHAJAN15",
+      "masterDiscountCode": "YASSAHAJAN15",
+      "trackingSlug": "MAYA-SAHAJAN15",
+      "trackingLink": "/r/MAYA-SAHAJAN15",
+      "codeActive": true,
+      "customerDiscountPct": 15
+    },
+    {
+      "key": "maya-chen:bareminerals-original-foundation",
+      "influencerKey": "maya-chen",
+      "campaignKey": "bareminerals-original-foundation",
+      "brandKey": "bareminerals",
+      "status": "joined",
+      "childDiscountCode": "MAYA-BARE15",
+      "masterDiscountCode": "YASBARE15",
+      "trackingSlug": "MAYA-BARE15",
+      "trackingLink": "/r/MAYA-BARE15",
+      "codeActive": true,
+      "customerDiscountPct": 15
+    },
+    {
+      "key": "liam-tremblay:poppi-cranberry-fizz-holiday",
+      "influencerKey": "liam-tremblay",
+      "campaignKey": "poppi-cranberry-fizz-holiday",
+      "brandKey": "poppi",
+      "status": "joined",
+      "childDiscountCode": "LIAM-POPPI15",
+      "masterDiscountCode": "YASPOPPI15",
+      "trackingSlug": "LIAM-POPPI15",
+      "trackingLink": "/r/LIAM-POPPI15",
+      "codeActive": true,
+      "customerDiscountPct": 15
+    },
+    {
+      "key": "liam-tremblay:naan-kabob-ramadan-iftar",
+      "influencerKey": "liam-tremblay",
+      "campaignKey": "naan-kabob-ramadan-iftar",
+      "brandKey": "naan-kabob",
+      "status": "completed",
+      "childDiscountCode": "LIAM-NAANKABOB10",
+      "masterDiscountCode": "YASNAANKABOB10",
+      "trackingSlug": "LIAM-NAANKABOB10",
+      "trackingLink": "/r/LIAM-NAANKABOB10",
+      "codeActive": false,
+      "customerDiscountPct": 10
+    },
+    {
+      "key": "aisha-rahman:reitmans-holiday-layers",
+      "influencerKey": "aisha-rahman",
+      "campaignKey": "reitmans-holiday-layers",
+      "brandKey": "reitmans",
+      "status": "joined",
+      "childDiscountCode": "AISHA-REITMANS20",
+      "masterDiscountCode": "YASREITMANS20",
+      "trackingSlug": "AISHA-REITMANS20",
+      "trackingLink": "/r/AISHA-REITMANS20",
+      "codeActive": true,
+      "customerDiscountPct": 20
+    },
+    {
+      "key": "aisha-rahman:sahajan-radiance-ritual",
+      "influencerKey": "aisha-rahman",
+      "campaignKey": "sahajan-radiance-ritual",
+      "brandKey": "sahajan",
+      "status": "joined",
+      "childDiscountCode": "AISHA-SAHAJAN15",
+      "masterDiscountCode": "YASSAHAJAN15",
+      "trackingSlug": "AISHA-SAHAJAN15",
+      "trackingLink": "/r/AISHA-SAHAJAN15",
+      "codeActive": true,
+      "customerDiscountPct": 15
+    },
+    {
+      "key": "noah-fraser:poppi-cranberry-fizz-holiday",
+      "influencerKey": "noah-fraser",
+      "campaignKey": "poppi-cranberry-fizz-holiday",
+      "brandKey": "poppi",
+      "status": "joined",
+      "childDiscountCode": "NOAH-POPPI15",
+      "masterDiscountCode": "YASPOPPI15",
+      "trackingSlug": "NOAH-POPPI15",
+      "trackingLink": "/r/NOAH-POPPI15",
+      "codeActive": true,
+      "customerDiscountPct": 15
+    },
+    {
+      "key": "noah-fraser:fuze-iced-tea-flavour-tour",
+      "influencerKey": "noah-fraser",
+      "campaignKey": "fuze-iced-tea-flavour-tour",
+      "brandKey": "fuze",
+      "status": "invited",
+      "childDiscountCode": null,
+      "masterDiscountCode": "YASFUZE10",
+      "trackingSlug": null,
+      "trackingLink": null,
+      "codeActive": null,
+      "customerDiscountPct": 10
+    },
+    {
+      "key": "chloe-bouchard:bareminerals-original-foundation",
+      "influencerKey": "chloe-bouchard",
+      "campaignKey": "bareminerals-original-foundation",
+      "brandKey": "bareminerals",
+      "status": "joined",
+      "childDiscountCode": "CHLOE-BARE15",
+      "masterDiscountCode": "YASBARE15",
+      "trackingSlug": "CHLOE-BARE15",
+      "trackingLink": "/r/CHLOE-BARE15",
+      "codeActive": true,
+      "customerDiscountPct": 15
+    },
+    {
+      "key": "chloe-bouchard:poppi-cranberry-fizz-holiday",
+      "influencerKey": "chloe-bouchard",
+      "campaignKey": "poppi-cranberry-fizz-holiday",
+      "brandKey": "poppi",
+      "status": "joined",
+      "childDiscountCode": "CHLOE-POPPI15",
+      "masterDiscountCode": "YASPOPPI15",
+      "trackingSlug": "CHLOE-POPPI15",
+      "trackingLink": "/r/CHLOE-POPPI15",
+      "codeActive": true,
+      "customerDiscountPct": 15
+    },
+    {
+      "key": "chloe-bouchard:naan-kabob-ramadan-iftar",
+      "influencerKey": "chloe-bouchard",
+      "campaignKey": "naan-kabob-ramadan-iftar",
+      "brandKey": "naan-kabob",
+      "status": "completed",
+      "childDiscountCode": "CHLOE-NAANKABOB10",
+      "masterDiscountCode": "YASNAANKABOB10",
+      "trackingSlug": "CHLOE-NAANKABOB10",
+      "trackingLink": "/r/CHLOE-NAANKABOB10",
+      "codeActive": false,
+      "customerDiscountPct": 10
+    },
+    {
+      "key": "priya-sandhu:poppi-cranberry-fizz-holiday",
+      "influencerKey": "priya-sandhu",
+      "campaignKey": "poppi-cranberry-fizz-holiday",
+      "brandKey": "poppi",
+      "status": "invited",
+      "childDiscountCode": null,
+      "masterDiscountCode": "YASPOPPI15",
+      "trackingSlug": null,
+      "trackingLink": null,
+      "codeActive": null,
+      "customerDiscountPct": 15
+    }
+  ],
+  "kpiProofs": [
+    {
+      "key": "kpi-01",
+      "enrollmentKey": "maya-chen:sahajan-radiance-ritual",
+      "influencerKey": "maya-chen",
+      "campaignKey": "sahajan-radiance-ritual",
+      "platform": "instagram",
+      "title": "Morning glow routine with Sahajan Radiance Face Serum",
+      "postUrl": "https://instagram.example/p/example01",
+      "capturedOn": "2026-11-24",
+      "views": 18400,
+      "likes": 1120,
+      "comments": 64,
+      "shares": 38,
+      "saves": 168,
+      "clicks": 410,
+      "reviewStatus": "verified",
+      "submissionStatus": "live",
+      "childDiscountCode": "MAYA-SAHAJAN15",
+      "source": "seed",
+      "fictional": true
+    },
+    {
+      "key": "kpi-02",
+      "enrollmentKey": "maya-chen:bareminerals-original-foundation",
+      "influencerKey": "maya-chen",
+      "campaignKey": "bareminerals-original-foundation",
+      "platform": "instagram",
+      "title": "Shade match: bareMinerals ORIGINAL Loose Powder Foundation",
+      "postUrl": "https://instagram.example/p/example02",
+      "capturedOn": "2026-12-12",
+      "views": 6200,
+      "likes": 380,
+      "comments": 21,
+      "shares": 9,
+      "saves": 57,
+      "clicks": 95,
+      "reviewStatus": "pending",
+      "submissionStatus": "submitted",
+      "childDiscountCode": "MAYA-BARE15",
+      "source": "seed",
+      "fictional": true
+    },
+    {
+      "key": "kpi-03",
+      "enrollmentKey": "liam-tremblay:poppi-cranberry-fizz-holiday",
+      "influencerKey": "liam-tremblay",
+      "campaignKey": "poppi-cranberry-fizz-holiday",
+      "platform": "tiktok",
+      "title": "Holiday hosting hack: poppi Cranberry Fizz mocktail",
+      "postUrl": "https://tiktok.example/p/example03",
+      "capturedOn": "2026-12-03",
+      "views": 96500,
+      "likes": 7400,
+      "comments": 212,
+      "shares": 540,
+      "saves": 1110,
+      "clicks": 1830,
+      "reviewStatus": "verified",
+      "submissionStatus": "live",
+      "childDiscountCode": "LIAM-POPPI15",
+      "source": "seed",
+      "fictional": true
+    },
+    {
+      "key": "kpi-04",
+      "enrollmentKey": "liam-tremblay:naan-kabob-ramadan-iftar",
+      "influencerKey": "liam-tremblay",
+      "campaignKey": "naan-kabob-ramadan-iftar",
+      "platform": "tiktok",
+      "title": "Iftar table at Naan Kabob",
+      "postUrl": "https://tiktok.example/p/example04",
+      "capturedOn": "2026-03-08",
+      "views": 54200,
+      "likes": 3900,
+      "comments": 140,
+      "shares": 260,
+      "saves": 585,
+      "clicks": 720,
+      "reviewStatus": "verified",
+      "submissionStatus": "live",
+      "childDiscountCode": "LIAM-NAANKABOB10",
+      "source": "seed",
+      "fictional": true
+    },
+    {
+      "key": "kpi-05",
+      "enrollmentKey": "aisha-rahman:reitmans-holiday-layers",
+      "influencerKey": "aisha-rahman",
+      "campaignKey": "reitmans-holiday-layers",
+      "platform": "instagram",
+      "title": "Holiday layers try-on: Reitmans faux leather jacket",
+      "postUrl": "https://instagram.example/p/example05",
+      "capturedOn": "2026-12-14",
+      "views": 4100,
+      "likes": 290,
+      "comments": 17,
+      "shares": 6,
+      "saves": 43,
+      "clicks": 60,
+      "reviewStatus": "pending",
+      "submissionStatus": "submitted",
+      "childDiscountCode": "AISHA-REITMANS20",
+      "source": "seed",
+      "fictional": true
+    },
+    {
+      "key": "kpi-06",
+      "enrollmentKey": "aisha-rahman:sahajan-radiance-ritual",
+      "influencerKey": "aisha-rahman",
+      "campaignKey": "sahajan-radiance-ritual",
+      "platform": "youtube",
+      "title": "Sahajan winter skincare routine (evening oil step)",
+      "postUrl": "https://youtube.example/p/example06",
+      "capturedOn": "2026-12-01",
+      "views": 9800,
+      "likes": 510,
+      "comments": 44,
+      "shares": 22,
+      "saves": 76,
+      "clicks": 210,
+      "reviewStatus": "verified",
+      "submissionStatus": "approved",
+      "childDiscountCode": "AISHA-SAHAJAN15",
+      "source": "seed",
+      "fictional": true
+    },
+    {
+      "key": "kpi-07",
+      "enrollmentKey": "noah-fraser:poppi-cranberry-fizz-holiday",
+      "influencerKey": "noah-fraser",
+      "campaignKey": "poppi-cranberry-fizz-holiday",
+      "platform": "youtube",
+      "title": "Post-workout swap: poppi instead of sugary soda",
+      "postUrl": "https://youtube.example/p/example07",
+      "capturedOn": "2026-12-06",
+      "views": 14300,
+      "likes": 690,
+      "comments": 51,
+      "shares": 30,
+      "saves": 103,
+      "clicks": 330,
+      "reviewStatus": "verified",
+      "submissionStatus": "live",
+      "childDiscountCode": "NOAH-POPPI15",
+      "source": "seed",
+      "fictional": true
+    },
+    {
+      "key": "kpi-08",
+      "enrollmentKey": "chloe-bouchard:bareminerals-original-foundation",
+      "influencerKey": "chloe-bouchard",
+      "campaignKey": "bareminerals-original-foundation",
+      "platform": "tiktok",
+      "title": "5-minute mineral makeup with bareMinerals",
+      "postUrl": "https://tiktok.example/p/example08",
+      "capturedOn": "2026-12-09",
+      "views": 158000,
+      "likes": 12100,
+      "comments": 380,
+      "shares": 910,
+      "saves": 1815,
+      "clicks": 2640,
+      "reviewStatus": "verified",
+      "submissionStatus": "live",
+      "childDiscountCode": "CHLOE-BARE15",
+      "source": "seed",
+      "fictional": true
+    },
+    {
+      "key": "kpi-09",
+      "enrollmentKey": "chloe-bouchard:poppi-cranberry-fizz-holiday",
+      "influencerKey": "chloe-bouchard",
+      "campaignKey": "poppi-cranberry-fizz-holiday",
+      "platform": "tiktok",
+      "title": "Get ready with me + poppi Cranberry Fizz",
+      "postUrl": "https://tiktok.example/p/example09",
+      "capturedOn": "2026-12-15",
+      "views": 22100,
+      "likes": 1600,
+      "comments": 70,
+      "shares": 80,
+      "saves": 240,
+      "clicks": 240,
+      "reviewStatus": "pending",
+      "submissionStatus": "submitted",
+      "childDiscountCode": "CHLOE-POPPI15",
+      "source": "seed",
+      "fictional": true
+    }
+  ],
+  "conversions": [
+    {
+      "key": "sale-01",
+      "eventType": "sale",
+      "externalOrderId": "YAS-EX-0001",
+      "externalEventId": "YAS-EX-0001",
+      "enrollmentKey": "maya-chen:sahajan-radiance-ritual",
+      "influencerKey": "maya-chen",
+      "campaignKey": "sahajan-radiance-ritual",
+      "brandKey": "sahajan",
+      "childDiscountCode": "MAYA-SAHAJAN15",
+      "trackingLink": "/r/MAYA-SAHAJAN15",
+      "occurredAt": "2026-11-26T15:00:00Z",
+      "currency": "CAD",
+      "items": "Radiance Face Serum + Sacred Flower Face Oil",
+      "grossAmountMinor": 16600,
+      "discountAmountMinor": 2490,
+      "amountMinor": 14110,
+      "netAmountMinor": 14110,
+      "attributionStatus": "attributed",
+      "matchedCode": "MAYA-SAHAJAN15",
+      "source": "seed",
+      "split": {
+        "brandCommissionMinor": 2540,
+        "influencerCommissionMinor": 1270,
+        "yasNetMinor": 1270
+      },
+      "refunded": false
+    },
+    {
+      "key": "sale-02",
+      "eventType": "sale",
+      "externalOrderId": "YAS-EX-0002",
+      "externalEventId": "YAS-EX-0002",
+      "enrollmentKey": "maya-chen:sahajan-radiance-ritual",
+      "influencerKey": "maya-chen",
+      "campaignKey": "sahajan-radiance-ritual",
+      "brandKey": "sahajan",
+      "childDiscountCode": "MAYA-SAHAJAN15",
+      "trackingLink": "/r/MAYA-SAHAJAN15",
+      "occurredAt": "2026-12-02T15:00:00Z",
+      "currency": "CAD",
+      "items": "Radiance Face Serum",
+      "grossAmountMinor": 8800,
+      "discountAmountMinor": 1320,
+      "amountMinor": 7480,
+      "netAmountMinor": 7480,
+      "attributionStatus": "attributed",
+      "matchedCode": "MAYA-SAHAJAN15",
+      "source": "seed",
+      "split": {
+        "brandCommissionMinor": 1346,
+        "influencerCommissionMinor": 673,
+        "yasNetMinor": 673
+      },
+      "refunded": false
+    },
+    {
+      "key": "sale-03",
+      "eventType": "sale",
+      "externalOrderId": "YAS-EX-0003",
+      "externalEventId": "YAS-EX-0003",
+      "enrollmentKey": "maya-chen:bareminerals-original-foundation",
+      "influencerKey": "maya-chen",
+      "campaignKey": "bareminerals-original-foundation",
+      "brandKey": "bareminerals",
+      "childDiscountCode": "MAYA-BARE15",
+      "trackingLink": "/r/MAYA-BARE15",
+      "occurredAt": "2026-12-13T15:00:00Z",
+      "currency": "CAD",
+      "items": "ORIGINAL Loose Powder Foundation x2",
+      "grossAmountMinor": 9400,
+      "discountAmountMinor": 1410,
+      "amountMinor": 7990,
+      "netAmountMinor": 7990,
+      "attributionStatus": "attributed",
+      "matchedCode": "MAYA-BARE15",
+      "source": "seed",
+      "split": {
+        "brandCommissionMinor": 1199,
+        "influencerCommissionMinor": 600,
+        "yasNetMinor": 599
+      },
+      "refunded": false
+    },
+    {
+      "key": "sale-04",
+      "eventType": "sale",
+      "externalOrderId": "YAS-EX-0004",
+      "externalEventId": "YAS-EX-0004",
+      "enrollmentKey": "liam-tremblay:poppi-cranberry-fizz-holiday",
+      "influencerKey": "liam-tremblay",
+      "campaignKey": "poppi-cranberry-fizz-holiday",
+      "brandKey": "poppi",
+      "childDiscountCode": "LIAM-POPPI15",
+      "trackingLink": "/r/LIAM-POPPI15",
+      "occurredAt": "2026-12-04T15:00:00Z",
+      "currency": "CAD",
+      "items": "poppi 12-pack x2 (example basket)",
+      "grossAmountMinor": 6198,
+      "discountAmountMinor": 930,
+      "amountMinor": 5268,
+      "netAmountMinor": 5268,
+      "attributionStatus": "attributed",
+      "matchedCode": "LIAM-POPPI15",
+      "source": "seed",
+      "split": {
+        "brandCommissionMinor": 632,
+        "influencerCommissionMinor": 316,
+        "yasNetMinor": 316
+      },
+      "refunded": false,
+      "priceBasis": "Example basket value for a fictional order. poppi publishes no online price; mrwaterman.ca lists a poppi classic 12x355 ml at CAD 30.99."
+    },
+    {
+      "key": "sale-05",
+      "eventType": "sale",
+      "externalOrderId": "YAS-EX-0005",
+      "externalEventId": "YAS-EX-0005",
+      "enrollmentKey": "liam-tremblay:poppi-cranberry-fizz-holiday",
+      "influencerKey": "liam-tremblay",
+      "campaignKey": "poppi-cranberry-fizz-holiday",
+      "brandKey": "poppi",
+      "childDiscountCode": "LIAM-POPPI15",
+      "trackingLink": "/r/LIAM-POPPI15",
+      "occurredAt": "2026-12-08T15:00:00Z",
+      "currency": "CAD",
+      "items": "poppi 12-pack x3 (example basket)",
+      "grossAmountMinor": 9297,
+      "discountAmountMinor": 1395,
+      "amountMinor": 7902,
+      "netAmountMinor": 7902,
+      "attributionStatus": "attributed",
+      "matchedCode": "LIAM-POPPI15",
+      "source": "seed",
+      "split": {
+        "brandCommissionMinor": 948,
+        "influencerCommissionMinor": 474,
+        "yasNetMinor": 474
+      },
+      "refunded": false,
+      "priceBasis": "Example basket value for a fictional order. poppi publishes no online price; mrwaterman.ca lists a poppi classic 12x355 ml at CAD 30.99."
+    },
+    {
+      "key": "sale-06",
+      "eventType": "sale",
+      "externalOrderId": "YAS-EX-0006",
+      "externalEventId": "YAS-EX-0006",
+      "enrollmentKey": "liam-tremblay:naan-kabob-ramadan-iftar",
+      "influencerKey": "liam-tremblay",
+      "campaignKey": "naan-kabob-ramadan-iftar",
+      "brandKey": "naan-kabob",
+      "childDiscountCode": "LIAM-NAANKABOB10",
+      "trackingLink": "/r/LIAM-NAANKABOB10",
+      "occurredAt": "2026-03-10T15:00:00Z",
+      "currency": "CAD",
+      "items": "NK Mix Platter (Full)",
+      "grossAmountMinor": 11999,
+      "discountAmountMinor": 1200,
+      "amountMinor": 10799,
+      "netAmountMinor": 10799,
+      "attributionStatus": "attributed",
+      "matchedCode": "LIAM-NAANKABOB10",
+      "source": "seed",
+      "split": {
+        "brandCommissionMinor": 1296,
+        "influencerCommissionMinor": 648,
+        "yasNetMinor": 648
+      },
+      "refunded": false
+    },
+    {
+      "key": "sale-07",
+      "eventType": "sale",
+      "externalOrderId": "YAS-EX-0007",
+      "externalEventId": "YAS-EX-0007",
+      "enrollmentKey": "liam-tremblay:naan-kabob-ramadan-iftar",
+      "influencerKey": "liam-tremblay",
+      "campaignKey": "naan-kabob-ramadan-iftar",
+      "brandKey": "naan-kabob",
+      "childDiscountCode": "LIAM-NAANKABOB10",
+      "trackingLink": "/r/LIAM-NAANKABOB10",
+      "occurredAt": "2026-03-15T15:00:00Z",
+      "currency": "CAD",
+      "items": "NK Grill x2",
+      "grossAmountMinor": 4598,
+      "discountAmountMinor": 460,
+      "amountMinor": 4138,
+      "netAmountMinor": 4138,
+      "attributionStatus": "attributed",
+      "matchedCode": "LIAM-NAANKABOB10",
+      "source": "seed",
+      "split": {
+        "brandCommissionMinor": 497,
+        "influencerCommissionMinor": 249,
+        "yasNetMinor": 248
+      },
+      "refunded": false
+    },
+    {
+      "key": "sale-08",
+      "eventType": "sale",
+      "externalOrderId": "YAS-EX-0008",
+      "externalEventId": "YAS-EX-0008",
+      "enrollmentKey": "aisha-rahman:reitmans-holiday-layers",
+      "influencerKey": "aisha-rahman",
+      "campaignKey": "reitmans-holiday-layers",
+      "brandKey": "reitmans",
+      "childDiscountCode": "AISHA-REITMANS20",
+      "trackingLink": "/r/AISHA-REITMANS20",
+      "occurredAt": "2026-12-10T15:00:00Z",
+      "currency": "CAD",
+      "items": "Loose Faux Leather Jacket + Straight-Leg Mid-Rise Jean",
+      "grossAmountMinor": 16980,
+      "discountAmountMinor": 3396,
+      "amountMinor": 13584,
+      "netAmountMinor": 13584,
+      "attributionStatus": "attributed",
+      "matchedCode": "AISHA-REITMANS20",
+      "source": "seed",
+      "split": {
+        "brandCommissionMinor": 1358,
+        "influencerCommissionMinor": 543,
+        "yasNetMinor": 815
+      },
+      "refunded": false
+    },
+    {
+      "key": "sale-09",
+      "eventType": "sale",
+      "externalOrderId": "YAS-EX-0009",
+      "externalEventId": "YAS-EX-0009",
+      "enrollmentKey": "aisha-rahman:reitmans-holiday-layers",
+      "influencerKey": "aisha-rahman",
+      "campaignKey": "reitmans-holiday-layers",
+      "brandKey": "reitmans",
+      "childDiscountCode": "AISHA-REITMANS20",
+      "trackingLink": "/r/AISHA-REITMANS20",
+      "occurredAt": "2026-12-15T15:00:00Z",
+      "currency": "CAD",
+      "items": "Loose Faux Leather Jacket",
+      "grossAmountMinor": 9990,
+      "discountAmountMinor": 1998,
+      "amountMinor": 7992,
+      "netAmountMinor": 7992,
+      "attributionStatus": "attributed",
+      "matchedCode": "AISHA-REITMANS20",
+      "source": "seed",
+      "split": {
+        "brandCommissionMinor": 799,
+        "influencerCommissionMinor": 320,
+        "yasNetMinor": 479
+      },
+      "refunded": true
+    },
+    {
+      "key": "sale-10",
+      "eventType": "sale",
+      "externalOrderId": "YAS-EX-0010",
+      "externalEventId": "YAS-EX-0010",
+      "enrollmentKey": "aisha-rahman:sahajan-radiance-ritual",
+      "influencerKey": "aisha-rahman",
+      "campaignKey": "sahajan-radiance-ritual",
+      "brandKey": "sahajan",
+      "childDiscountCode": "AISHA-SAHAJAN15",
+      "trackingLink": "/r/AISHA-SAHAJAN15",
+      "occurredAt": "2026-12-05T15:00:00Z",
+      "currency": "CAD",
+      "items": "Sacred Flower Face Oil",
+      "grossAmountMinor": 7800,
+      "discountAmountMinor": 1170,
+      "amountMinor": 6630,
+      "netAmountMinor": 6630,
+      "attributionStatus": "attributed",
+      "matchedCode": "AISHA-SAHAJAN15",
+      "source": "seed",
+      "split": {
+        "brandCommissionMinor": 1193,
+        "influencerCommissionMinor": 597,
+        "yasNetMinor": 596
+      },
+      "refunded": false
+    },
+    {
+      "key": "sale-11",
+      "eventType": "sale",
+      "externalOrderId": "YAS-EX-0011",
+      "externalEventId": "YAS-EX-0011",
+      "enrollmentKey": "noah-fraser:poppi-cranberry-fizz-holiday",
+      "influencerKey": "noah-fraser",
+      "campaignKey": "poppi-cranberry-fizz-holiday",
+      "brandKey": "poppi",
+      "childDiscountCode": "NOAH-POPPI15",
+      "trackingLink": "/r/NOAH-POPPI15",
+      "occurredAt": "2026-12-07T15:00:00Z",
+      "currency": "CAD",
+      "items": "poppi 12-pack x1 (example basket)",
+      "grossAmountMinor": 3099,
+      "discountAmountMinor": 465,
+      "amountMinor": 2634,
+      "netAmountMinor": 2634,
+      "attributionStatus": "attributed",
+      "matchedCode": "NOAH-POPPI15",
+      "source": "seed",
+      "split": {
+        "brandCommissionMinor": 316,
+        "influencerCommissionMinor": 158,
+        "yasNetMinor": 158
+      },
+      "refunded": false,
+      "priceBasis": "Example basket value for a fictional order. poppi publishes no online price; mrwaterman.ca lists a poppi classic 12x355 ml at CAD 30.99."
+    },
+    {
+      "key": "sale-12",
+      "eventType": "sale",
+      "externalOrderId": "YAS-EX-0012",
+      "externalEventId": "YAS-EX-0012",
+      "enrollmentKey": "noah-fraser:poppi-cranberry-fizz-holiday",
+      "influencerKey": "noah-fraser",
+      "campaignKey": "poppi-cranberry-fizz-holiday",
+      "brandKey": "poppi",
+      "childDiscountCode": "NOAH-POPPI15",
+      "trackingLink": "/r/NOAH-POPPI15",
+      "occurredAt": "2026-12-11T15:00:00Z",
+      "currency": "CAD",
+      "items": "poppi 12-pack x2 (example basket)",
+      "grossAmountMinor": 6198,
+      "discountAmountMinor": 930,
+      "amountMinor": 5268,
+      "netAmountMinor": 5268,
+      "attributionStatus": "attributed",
+      "matchedCode": "NOAH-POPPI15",
+      "source": "seed",
+      "split": {
+        "brandCommissionMinor": 632,
+        "influencerCommissionMinor": 316,
+        "yasNetMinor": 316
+      },
+      "refunded": false,
+      "priceBasis": "Example basket value for a fictional order. poppi publishes no online price; mrwaterman.ca lists a poppi classic 12x355 ml at CAD 30.99."
+    },
+    {
+      "key": "sale-13",
+      "eventType": "sale",
+      "externalOrderId": "YAS-EX-0013",
+      "externalEventId": "YAS-EX-0013",
+      "enrollmentKey": "chloe-bouchard:bareminerals-original-foundation",
+      "influencerKey": "chloe-bouchard",
+      "campaignKey": "bareminerals-original-foundation",
+      "brandKey": "bareminerals",
+      "childDiscountCode": "CHLOE-BARE15",
+      "trackingLink": "/r/CHLOE-BARE15",
+      "occurredAt": "2026-12-10T15:00:00Z",
+      "currency": "CAD",
+      "items": "ORIGINAL Loose Powder Foundation",
+      "grossAmountMinor": 4700,
+      "discountAmountMinor": 705,
+      "amountMinor": 3995,
+      "netAmountMinor": 3995,
+      "attributionStatus": "attributed",
+      "matchedCode": "CHLOE-BARE15",
+      "source": "seed",
+      "split": {
+        "brandCommissionMinor": 599,
+        "influencerCommissionMinor": 300,
+        "yasNetMinor": 299
+      },
+      "refunded": false
+    },
+    {
+      "key": "sale-14",
+      "eventType": "sale",
+      "externalOrderId": "YAS-EX-0014",
+      "externalEventId": "YAS-EX-0014",
+      "enrollmentKey": "chloe-bouchard:bareminerals-original-foundation",
+      "influencerKey": "chloe-bouchard",
+      "campaignKey": "bareminerals-original-foundation",
+      "brandKey": "bareminerals",
+      "childDiscountCode": "CHLOE-BARE15",
+      "trackingLink": "/r/CHLOE-BARE15",
+      "occurredAt": "2026-12-14T15:00:00Z",
+      "currency": "CAD",
+      "items": "ORIGINAL Loose Powder Foundation x3",
+      "grossAmountMinor": 14100,
+      "discountAmountMinor": 2115,
+      "amountMinor": 11985,
+      "netAmountMinor": 11985,
+      "attributionStatus": "attributed",
+      "matchedCode": "CHLOE-BARE15",
+      "source": "seed",
+      "split": {
+        "brandCommissionMinor": 1798,
+        "influencerCommissionMinor": 899,
+        "yasNetMinor": 899
+      },
+      "refunded": false
+    },
+    {
+      "key": "sale-15",
+      "eventType": "sale",
+      "externalOrderId": "YAS-EX-0015",
+      "externalEventId": "YAS-EX-0015",
+      "enrollmentKey": "chloe-bouchard:poppi-cranberry-fizz-holiday",
+      "influencerKey": "chloe-bouchard",
+      "campaignKey": "poppi-cranberry-fizz-holiday",
+      "brandKey": "poppi",
+      "childDiscountCode": "CHLOE-POPPI15",
+      "trackingLink": "/r/CHLOE-POPPI15",
+      "occurredAt": "2026-12-12T15:00:00Z",
+      "currency": "CAD",
+      "items": "poppi 12-pack x2 (example basket)",
+      "grossAmountMinor": 6198,
+      "discountAmountMinor": 930,
+      "amountMinor": 5268,
+      "netAmountMinor": 5268,
+      "attributionStatus": "attributed",
+      "matchedCode": "CHLOE-POPPI15",
+      "source": "seed",
+      "split": {
+        "brandCommissionMinor": 632,
+        "influencerCommissionMinor": 316,
+        "yasNetMinor": 316
+      },
+      "refunded": false,
+      "priceBasis": "Example basket value for a fictional order. poppi publishes no online price; mrwaterman.ca lists a poppi classic 12x355 ml at CAD 30.99."
+    }
+  ],
+  "refunds": [
+    {
+      "key": "refund-01",
+      "eventType": "refund",
+      "externalOrderId": "YAS-EX-0009",
+      "externalEventId": "YAS-EX-0009-RF",
+      "parentSaleKey": "sale-09",
+      "enrollmentKey": "aisha-rahman:reitmans-holiday-layers",
+      "influencerKey": "aisha-rahman",
+      "campaignKey": "reitmans-holiday-layers",
+      "brandKey": "reitmans",
+      "childDiscountCode": "AISHA-REITMANS20",
+      "trackingLink": "/r/AISHA-REITMANS20",
+      "occurredAt": "2026-12-16T15:00:00Z",
+      "currency": "CAD",
+      "items": "Full refund: Loose Faux Leather Jacket",
+      "amountMinor": 7992,
+      "attributionStatus": "attributed",
+      "matchedCode": "AISHA-REITMANS20",
+      "source": "seed",
+      "splitReversal": {
+        "brandCommissionMinor": -799,
+        "influencerCommissionMinor": -320,
+        "yasNetMinor": -479
+      },
+      "note": "Full refund; reverses the commission on YAS-EX-0009 so net commission is zero for that order."
+    }
+  ],
+  "ledgerEntries": [
+    {
+      "saleKey": "sale-01",
+      "externalOrderId": "YAS-EX-0001",
+      "entryType": "brand_commission",
+      "fromParty": "brand",
+      "toParty": "yas",
+      "amountMinor": 2540,
+      "currency": "CAD",
+      "campaignKey": "sahajan-radiance-ritual",
+      "influencerKey": "maya-chen",
+      "brandKey": "sahajan",
+      "status": "approved",
+      "payoutBatchKey": "payout-batch-2026-12"
+    },
+    {
+      "saleKey": "sale-01",
+      "externalOrderId": "YAS-EX-0001",
+      "entryType": "influencer_commission",
+      "fromParty": "yas",
+      "toParty": "influencer",
+      "amountMinor": 1270,
+      "currency": "CAD",
+      "campaignKey": "sahajan-radiance-ritual",
+      "influencerKey": "maya-chen",
+      "brandKey": "sahajan",
+      "status": "approved",
+      "payoutBatchKey": "payout-batch-2026-12"
+    },
+    {
+      "saleKey": "sale-01",
+      "externalOrderId": "YAS-EX-0001",
+      "entryType": "yas_net",
+      "fromParty": "yas",
+      "toParty": "yas",
+      "amountMinor": 1270,
+      "currency": "CAD",
+      "campaignKey": "sahajan-radiance-ritual",
+      "influencerKey": "maya-chen",
+      "brandKey": "sahajan",
+      "status": "approved",
+      "payoutBatchKey": "payout-batch-2026-12"
+    },
+    {
+      "saleKey": "sale-02",
+      "externalOrderId": "YAS-EX-0002",
+      "entryType": "brand_commission",
+      "fromParty": "brand",
+      "toParty": "yas",
+      "amountMinor": 1346,
+      "currency": "CAD",
+      "campaignKey": "sahajan-radiance-ritual",
+      "influencerKey": "maya-chen",
+      "brandKey": "sahajan",
+      "status": "pending",
+      "payoutBatchKey": null
+    },
+    {
+      "saleKey": "sale-02",
+      "externalOrderId": "YAS-EX-0002",
+      "entryType": "influencer_commission",
+      "fromParty": "yas",
+      "toParty": "influencer",
+      "amountMinor": 673,
+      "currency": "CAD",
+      "campaignKey": "sahajan-radiance-ritual",
+      "influencerKey": "maya-chen",
+      "brandKey": "sahajan",
+      "status": "pending",
+      "payoutBatchKey": null
+    },
+    {
+      "saleKey": "sale-02",
+      "externalOrderId": "YAS-EX-0002",
+      "entryType": "yas_net",
+      "fromParty": "yas",
+      "toParty": "yas",
+      "amountMinor": 673,
+      "currency": "CAD",
+      "campaignKey": "sahajan-radiance-ritual",
+      "influencerKey": "maya-chen",
+      "brandKey": "sahajan",
+      "status": "pending",
+      "payoutBatchKey": null
+    },
+    {
+      "saleKey": "sale-03",
+      "externalOrderId": "YAS-EX-0003",
+      "entryType": "brand_commission",
+      "fromParty": "brand",
+      "toParty": "yas",
+      "amountMinor": 1199,
+      "currency": "CAD",
+      "campaignKey": "bareminerals-original-foundation",
+      "influencerKey": "maya-chen",
+      "brandKey": "bareminerals",
+      "status": "pending",
+      "payoutBatchKey": null
+    },
+    {
+      "saleKey": "sale-03",
+      "externalOrderId": "YAS-EX-0003",
+      "entryType": "influencer_commission",
+      "fromParty": "yas",
+      "toParty": "influencer",
+      "amountMinor": 600,
+      "currency": "CAD",
+      "campaignKey": "bareminerals-original-foundation",
+      "influencerKey": "maya-chen",
+      "brandKey": "bareminerals",
+      "status": "pending",
+      "payoutBatchKey": null
+    },
+    {
+      "saleKey": "sale-03",
+      "externalOrderId": "YAS-EX-0003",
+      "entryType": "yas_net",
+      "fromParty": "yas",
+      "toParty": "yas",
+      "amountMinor": 599,
+      "currency": "CAD",
+      "campaignKey": "bareminerals-original-foundation",
+      "influencerKey": "maya-chen",
+      "brandKey": "bareminerals",
+      "status": "pending",
+      "payoutBatchKey": null
+    },
+    {
+      "saleKey": "sale-04",
+      "externalOrderId": "YAS-EX-0004",
+      "entryType": "brand_commission",
+      "fromParty": "brand",
+      "toParty": "yas",
+      "amountMinor": 632,
+      "currency": "CAD",
+      "campaignKey": "poppi-cranberry-fizz-holiday",
+      "influencerKey": "liam-tremblay",
+      "brandKey": "poppi",
+      "status": "pending",
+      "payoutBatchKey": null
+    },
+    {
+      "saleKey": "sale-04",
+      "externalOrderId": "YAS-EX-0004",
+      "entryType": "influencer_commission",
+      "fromParty": "yas",
+      "toParty": "influencer",
+      "amountMinor": 316,
+      "currency": "CAD",
+      "campaignKey": "poppi-cranberry-fizz-holiday",
+      "influencerKey": "liam-tremblay",
+      "brandKey": "poppi",
+      "status": "pending",
+      "payoutBatchKey": null
+    },
+    {
+      "saleKey": "sale-04",
+      "externalOrderId": "YAS-EX-0004",
+      "entryType": "yas_net",
+      "fromParty": "yas",
+      "toParty": "yas",
+      "amountMinor": 316,
+      "currency": "CAD",
+      "campaignKey": "poppi-cranberry-fizz-holiday",
+      "influencerKey": "liam-tremblay",
+      "brandKey": "poppi",
+      "status": "pending",
+      "payoutBatchKey": null
+    },
+    {
+      "saleKey": "sale-05",
+      "externalOrderId": "YAS-EX-0005",
+      "entryType": "brand_commission",
+      "fromParty": "brand",
+      "toParty": "yas",
+      "amountMinor": 948,
+      "currency": "CAD",
+      "campaignKey": "poppi-cranberry-fizz-holiday",
+      "influencerKey": "liam-tremblay",
+      "brandKey": "poppi",
+      "status": "pending",
+      "payoutBatchKey": null
+    },
+    {
+      "saleKey": "sale-05",
+      "externalOrderId": "YAS-EX-0005",
+      "entryType": "influencer_commission",
+      "fromParty": "yas",
+      "toParty": "influencer",
+      "amountMinor": 474,
+      "currency": "CAD",
+      "campaignKey": "poppi-cranberry-fizz-holiday",
+      "influencerKey": "liam-tremblay",
+      "brandKey": "poppi",
+      "status": "pending",
+      "payoutBatchKey": null
+    },
+    {
+      "saleKey": "sale-05",
+      "externalOrderId": "YAS-EX-0005",
+      "entryType": "yas_net",
+      "fromParty": "yas",
+      "toParty": "yas",
+      "amountMinor": 474,
+      "currency": "CAD",
+      "campaignKey": "poppi-cranberry-fizz-holiday",
+      "influencerKey": "liam-tremblay",
+      "brandKey": "poppi",
+      "status": "pending",
+      "payoutBatchKey": null
+    },
+    {
+      "saleKey": "sale-06",
+      "externalOrderId": "YAS-EX-0006",
+      "entryType": "brand_commission",
+      "fromParty": "brand",
+      "toParty": "yas",
+      "amountMinor": 1296,
+      "currency": "CAD",
+      "campaignKey": "naan-kabob-ramadan-iftar",
+      "influencerKey": "liam-tremblay",
+      "brandKey": "naan-kabob",
+      "status": "paid",
+      "payoutBatchKey": "payout-batch-2026-04"
+    },
+    {
+      "saleKey": "sale-06",
+      "externalOrderId": "YAS-EX-0006",
+      "entryType": "influencer_commission",
+      "fromParty": "yas",
+      "toParty": "influencer",
+      "amountMinor": 648,
+      "currency": "CAD",
+      "campaignKey": "naan-kabob-ramadan-iftar",
+      "influencerKey": "liam-tremblay",
+      "brandKey": "naan-kabob",
+      "status": "paid",
+      "payoutBatchKey": "payout-batch-2026-04"
+    },
+    {
+      "saleKey": "sale-06",
+      "externalOrderId": "YAS-EX-0006",
+      "entryType": "yas_net",
+      "fromParty": "yas",
+      "toParty": "yas",
+      "amountMinor": 648,
+      "currency": "CAD",
+      "campaignKey": "naan-kabob-ramadan-iftar",
+      "influencerKey": "liam-tremblay",
+      "brandKey": "naan-kabob",
+      "status": "paid",
+      "payoutBatchKey": "payout-batch-2026-04"
+    },
+    {
+      "saleKey": "sale-07",
+      "externalOrderId": "YAS-EX-0007",
+      "entryType": "brand_commission",
+      "fromParty": "brand",
+      "toParty": "yas",
+      "amountMinor": 497,
+      "currency": "CAD",
+      "campaignKey": "naan-kabob-ramadan-iftar",
+      "influencerKey": "liam-tremblay",
+      "brandKey": "naan-kabob",
+      "status": "paid",
+      "payoutBatchKey": "payout-batch-2026-04"
+    },
+    {
+      "saleKey": "sale-07",
+      "externalOrderId": "YAS-EX-0007",
+      "entryType": "influencer_commission",
+      "fromParty": "yas",
+      "toParty": "influencer",
+      "amountMinor": 249,
+      "currency": "CAD",
+      "campaignKey": "naan-kabob-ramadan-iftar",
+      "influencerKey": "liam-tremblay",
+      "brandKey": "naan-kabob",
+      "status": "paid",
+      "payoutBatchKey": "payout-batch-2026-04"
+    },
+    {
+      "saleKey": "sale-07",
+      "externalOrderId": "YAS-EX-0007",
+      "entryType": "yas_net",
+      "fromParty": "yas",
+      "toParty": "yas",
+      "amountMinor": 248,
+      "currency": "CAD",
+      "campaignKey": "naan-kabob-ramadan-iftar",
+      "influencerKey": "liam-tremblay",
+      "brandKey": "naan-kabob",
+      "status": "paid",
+      "payoutBatchKey": "payout-batch-2026-04"
+    },
+    {
+      "saleKey": "sale-08",
+      "externalOrderId": "YAS-EX-0008",
+      "entryType": "brand_commission",
+      "fromParty": "brand",
+      "toParty": "yas",
+      "amountMinor": 1358,
+      "currency": "CAD",
+      "campaignKey": "reitmans-holiday-layers",
+      "influencerKey": "aisha-rahman",
+      "brandKey": "reitmans",
+      "status": "pending",
+      "payoutBatchKey": null
+    },
+    {
+      "saleKey": "sale-08",
+      "externalOrderId": "YAS-EX-0008",
+      "entryType": "influencer_commission",
+      "fromParty": "yas",
+      "toParty": "influencer",
+      "amountMinor": 543,
+      "currency": "CAD",
+      "campaignKey": "reitmans-holiday-layers",
+      "influencerKey": "aisha-rahman",
+      "brandKey": "reitmans",
+      "status": "pending",
+      "payoutBatchKey": null
+    },
+    {
+      "saleKey": "sale-08",
+      "externalOrderId": "YAS-EX-0008",
+      "entryType": "yas_net",
+      "fromParty": "yas",
+      "toParty": "yas",
+      "amountMinor": 815,
+      "currency": "CAD",
+      "campaignKey": "reitmans-holiday-layers",
+      "influencerKey": "aisha-rahman",
+      "brandKey": "reitmans",
+      "status": "pending",
+      "payoutBatchKey": null
+    },
+    {
+      "saleKey": "sale-09",
+      "externalOrderId": "YAS-EX-0009",
+      "entryType": "brand_commission",
+      "fromParty": "brand",
+      "toParty": "yas",
+      "amountMinor": 799,
+      "currency": "CAD",
+      "campaignKey": "reitmans-holiday-layers",
+      "influencerKey": "aisha-rahman",
+      "brandKey": "reitmans",
+      "status": "pending",
+      "payoutBatchKey": null
+    },
+    {
+      "saleKey": "sale-09",
+      "externalOrderId": "YAS-EX-0009",
+      "entryType": "influencer_commission",
+      "fromParty": "yas",
+      "toParty": "influencer",
+      "amountMinor": 320,
+      "currency": "CAD",
+      "campaignKey": "reitmans-holiday-layers",
+      "influencerKey": "aisha-rahman",
+      "brandKey": "reitmans",
+      "status": "pending",
+      "payoutBatchKey": null
+    },
+    {
+      "saleKey": "sale-09",
+      "externalOrderId": "YAS-EX-0009",
+      "entryType": "yas_net",
+      "fromParty": "yas",
+      "toParty": "yas",
+      "amountMinor": 479,
+      "currency": "CAD",
+      "campaignKey": "reitmans-holiday-layers",
+      "influencerKey": "aisha-rahman",
+      "brandKey": "reitmans",
+      "status": "pending",
+      "payoutBatchKey": null
+    },
+    {
+      "saleKey": "sale-10",
+      "externalOrderId": "YAS-EX-0010",
+      "entryType": "brand_commission",
+      "fromParty": "brand",
+      "toParty": "yas",
+      "amountMinor": 1193,
+      "currency": "CAD",
+      "campaignKey": "sahajan-radiance-ritual",
+      "influencerKey": "aisha-rahman",
+      "brandKey": "sahajan",
+      "status": "pending",
+      "payoutBatchKey": null
+    },
+    {
+      "saleKey": "sale-10",
+      "externalOrderId": "YAS-EX-0010",
+      "entryType": "influencer_commission",
+      "fromParty": "yas",
+      "toParty": "influencer",
+      "amountMinor": 597,
+      "currency": "CAD",
+      "campaignKey": "sahajan-radiance-ritual",
+      "influencerKey": "aisha-rahman",
+      "brandKey": "sahajan",
+      "status": "pending",
+      "payoutBatchKey": null
+    },
+    {
+      "saleKey": "sale-10",
+      "externalOrderId": "YAS-EX-0010",
+      "entryType": "yas_net",
+      "fromParty": "yas",
+      "toParty": "yas",
+      "amountMinor": 596,
+      "currency": "CAD",
+      "campaignKey": "sahajan-radiance-ritual",
+      "influencerKey": "aisha-rahman",
+      "brandKey": "sahajan",
+      "status": "pending",
+      "payoutBatchKey": null
+    },
+    {
+      "saleKey": "sale-11",
+      "externalOrderId": "YAS-EX-0011",
+      "entryType": "brand_commission",
+      "fromParty": "brand",
+      "toParty": "yas",
+      "amountMinor": 316,
+      "currency": "CAD",
+      "campaignKey": "poppi-cranberry-fizz-holiday",
+      "influencerKey": "noah-fraser",
+      "brandKey": "poppi",
+      "status": "pending",
+      "payoutBatchKey": null
+    },
+    {
+      "saleKey": "sale-11",
+      "externalOrderId": "YAS-EX-0011",
+      "entryType": "influencer_commission",
+      "fromParty": "yas",
+      "toParty": "influencer",
+      "amountMinor": 158,
+      "currency": "CAD",
+      "campaignKey": "poppi-cranberry-fizz-holiday",
+      "influencerKey": "noah-fraser",
+      "brandKey": "poppi",
+      "status": "pending",
+      "payoutBatchKey": null
+    },
+    {
+      "saleKey": "sale-11",
+      "externalOrderId": "YAS-EX-0011",
+      "entryType": "yas_net",
+      "fromParty": "yas",
+      "toParty": "yas",
+      "amountMinor": 158,
+      "currency": "CAD",
+      "campaignKey": "poppi-cranberry-fizz-holiday",
+      "influencerKey": "noah-fraser",
+      "brandKey": "poppi",
+      "status": "pending",
+      "payoutBatchKey": null
+    },
+    {
+      "saleKey": "sale-12",
+      "externalOrderId": "YAS-EX-0012",
+      "entryType": "brand_commission",
+      "fromParty": "brand",
+      "toParty": "yas",
+      "amountMinor": 632,
+      "currency": "CAD",
+      "campaignKey": "poppi-cranberry-fizz-holiday",
+      "influencerKey": "noah-fraser",
+      "brandKey": "poppi",
+      "status": "pending",
+      "payoutBatchKey": null
+    },
+    {
+      "saleKey": "sale-12",
+      "externalOrderId": "YAS-EX-0012",
+      "entryType": "influencer_commission",
+      "fromParty": "yas",
+      "toParty": "influencer",
+      "amountMinor": 316,
+      "currency": "CAD",
+      "campaignKey": "poppi-cranberry-fizz-holiday",
+      "influencerKey": "noah-fraser",
+      "brandKey": "poppi",
+      "status": "pending",
+      "payoutBatchKey": null
+    },
+    {
+      "saleKey": "sale-12",
+      "externalOrderId": "YAS-EX-0012",
+      "entryType": "yas_net",
+      "fromParty": "yas",
+      "toParty": "yas",
+      "amountMinor": 316,
+      "currency": "CAD",
+      "campaignKey": "poppi-cranberry-fizz-holiday",
+      "influencerKey": "noah-fraser",
+      "brandKey": "poppi",
+      "status": "pending",
+      "payoutBatchKey": null
+    },
+    {
+      "saleKey": "sale-13",
+      "externalOrderId": "YAS-EX-0013",
+      "entryType": "brand_commission",
+      "fromParty": "brand",
+      "toParty": "yas",
+      "amountMinor": 599,
+      "currency": "CAD",
+      "campaignKey": "bareminerals-original-foundation",
+      "influencerKey": "chloe-bouchard",
+      "brandKey": "bareminerals",
+      "status": "pending",
+      "payoutBatchKey": null
+    },
+    {
+      "saleKey": "sale-13",
+      "externalOrderId": "YAS-EX-0013",
+      "entryType": "influencer_commission",
+      "fromParty": "yas",
+      "toParty": "influencer",
+      "amountMinor": 300,
+      "currency": "CAD",
+      "campaignKey": "bareminerals-original-foundation",
+      "influencerKey": "chloe-bouchard",
+      "brandKey": "bareminerals",
+      "status": "pending",
+      "payoutBatchKey": null
+    },
+    {
+      "saleKey": "sale-13",
+      "externalOrderId": "YAS-EX-0013",
+      "entryType": "yas_net",
+      "fromParty": "yas",
+      "toParty": "yas",
+      "amountMinor": 299,
+      "currency": "CAD",
+      "campaignKey": "bareminerals-original-foundation",
+      "influencerKey": "chloe-bouchard",
+      "brandKey": "bareminerals",
+      "status": "pending",
+      "payoutBatchKey": null
+    },
+    {
+      "saleKey": "sale-14",
+      "externalOrderId": "YAS-EX-0014",
+      "entryType": "brand_commission",
+      "fromParty": "brand",
+      "toParty": "yas",
+      "amountMinor": 1798,
+      "currency": "CAD",
+      "campaignKey": "bareminerals-original-foundation",
+      "influencerKey": "chloe-bouchard",
+      "brandKey": "bareminerals",
+      "status": "pending",
+      "payoutBatchKey": null
+    },
+    {
+      "saleKey": "sale-14",
+      "externalOrderId": "YAS-EX-0014",
+      "entryType": "influencer_commission",
+      "fromParty": "yas",
+      "toParty": "influencer",
+      "amountMinor": 899,
+      "currency": "CAD",
+      "campaignKey": "bareminerals-original-foundation",
+      "influencerKey": "chloe-bouchard",
+      "brandKey": "bareminerals",
+      "status": "pending",
+      "payoutBatchKey": null
+    },
+    {
+      "saleKey": "sale-14",
+      "externalOrderId": "YAS-EX-0014",
+      "entryType": "yas_net",
+      "fromParty": "yas",
+      "toParty": "yas",
+      "amountMinor": 899,
+      "currency": "CAD",
+      "campaignKey": "bareminerals-original-foundation",
+      "influencerKey": "chloe-bouchard",
+      "brandKey": "bareminerals",
+      "status": "pending",
+      "payoutBatchKey": null
+    },
+    {
+      "saleKey": "sale-15",
+      "externalOrderId": "YAS-EX-0015",
+      "entryType": "brand_commission",
+      "fromParty": "brand",
+      "toParty": "yas",
+      "amountMinor": 632,
+      "currency": "CAD",
+      "campaignKey": "poppi-cranberry-fizz-holiday",
+      "influencerKey": "chloe-bouchard",
+      "brandKey": "poppi",
+      "status": "pending",
+      "payoutBatchKey": null
+    },
+    {
+      "saleKey": "sale-15",
+      "externalOrderId": "YAS-EX-0015",
+      "entryType": "influencer_commission",
+      "fromParty": "yas",
+      "toParty": "influencer",
+      "amountMinor": 316,
+      "currency": "CAD",
+      "campaignKey": "poppi-cranberry-fizz-holiday",
+      "influencerKey": "chloe-bouchard",
+      "brandKey": "poppi",
+      "status": "pending",
+      "payoutBatchKey": null
+    },
+    {
+      "saleKey": "sale-15",
+      "externalOrderId": "YAS-EX-0015",
+      "entryType": "yas_net",
+      "fromParty": "yas",
+      "toParty": "yas",
+      "amountMinor": 316,
+      "currency": "CAD",
+      "campaignKey": "poppi-cranberry-fizz-holiday",
+      "influencerKey": "chloe-bouchard",
+      "brandKey": "poppi",
+      "status": "pending",
+      "payoutBatchKey": null
+    },
+    {
+      "saleKey": "refund-01",
+      "externalOrderId": "YAS-EX-0009",
+      "entryType": "brand_commission",
+      "fromParty": "brand",
+      "toParty": "yas",
+      "amountMinor": -799,
+      "currency": "CAD",
+      "campaignKey": "reitmans-holiday-layers",
+      "influencerKey": "aisha-rahman",
+      "brandKey": "reitmans",
+      "status": "pending",
+      "payoutBatchKey": null
+    },
+    {
+      "saleKey": "refund-01",
+      "externalOrderId": "YAS-EX-0009",
+      "entryType": "influencer_commission",
+      "fromParty": "yas",
+      "toParty": "influencer",
+      "amountMinor": -320,
+      "currency": "CAD",
+      "campaignKey": "reitmans-holiday-layers",
+      "influencerKey": "aisha-rahman",
+      "brandKey": "reitmans",
+      "status": "pending",
+      "payoutBatchKey": null
+    },
+    {
+      "saleKey": "refund-01",
+      "externalOrderId": "YAS-EX-0009",
+      "entryType": "yas_net",
+      "fromParty": "yas",
+      "toParty": "yas",
+      "amountMinor": -479,
+      "currency": "CAD",
+      "campaignKey": "reitmans-holiday-layers",
+      "influencerKey": "aisha-rahman",
+      "brandKey": "reitmans",
+      "status": "pending",
+      "payoutBatchKey": null
+    }
+  ],
+  "payoutBatches": [
+    {
+      "key": "payout-batch-2026-04",
+      "status": "paid",
+      "currency": "CAD",
+      "saleKeys": [
+        "sale-06",
+        "sale-07"
+      ],
+      "orderIds": [
+        "YAS-EX-0006",
+        "YAS-EX-0007"
+      ],
+      "brandCommissionMinor": 1793,
+      "influencerCommissionMinor": 897,
+      "yasNetMinor": 896,
+      "influencerLines": [
+        {
+          "influencerKey": "liam-tremblay",
+          "amountMinor": 897
+        }
+      ],
+      "period": "2026-03-01 to 2026-03-31",
+      "campaignKeys": [
+        "naan-kabob-ramadan-iftar"
+      ],
+      "approvedAt": "2026-04-20",
+      "paidAt": "2026-04-24",
+      "payoutReference": "EXAMPLE-PAYOUT-2026-04"
+    },
+    {
+      "key": "payout-batch-2026-12",
+      "status": "pending",
+      "currency": "CAD",
+      "saleKeys": [
+        "sale-01"
+      ],
+      "orderIds": [
+        "YAS-EX-0001"
+      ],
+      "brandCommissionMinor": 2540,
+      "influencerCommissionMinor": 1270,
+      "yasNetMinor": 1270,
+      "influencerLines": [
+        {
+          "influencerKey": "maya-chen",
+          "amountMinor": 1270
+        }
+      ],
+      "period": "2026-11-01 to 2026-11-30",
+      "campaignKeys": [
+        "sahajan-radiance-ritual"
+      ],
+      "approvedAt": null,
+      "paidAt": null,
+      "payoutReference": null,
+      "note": "Awaiting admin approval"
+    }
+  ]
+}

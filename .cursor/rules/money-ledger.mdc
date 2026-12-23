@@ -1,0 +1,11 @@
+---
+description: Commission and ledger invariants
+globs: "{src/lib/commission.ts,src/lib/money.ts,src/server/services/sales.ts,src/server/services/ledger.ts}"
+alwaysApply: false
+---
+# Money
+Minor units and BigInt only. No floats. Round half up: `(x * bps + 5000) / 10000`.
+`I + Y = C`. Refunds recompute the cumulative commission and store the delta.
+The ledger is append-only. Updates may change status and payment metadata only.
+Idempotency: `(brand, order, event type, event id)` and `(sale event, entry type)`.
+Any math change needs a unit test, and the Glow Serum example must still pass.
