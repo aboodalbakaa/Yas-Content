@@ -1,4 +1,6 @@
-# YAS Content landing — iteration 1
+# YAS Content landing — iteration 2
+
+Iteration 2 keeps the hero and replaces the bento, role cards, and marquee with editorial chapters. Light theme covers the hero. EN / FR switches the landing copy. Mobile uses `hero-editorial-portrait.webp`, cropped from the existing set photograph. Section arrival uses the tokens in `src/lib/motion.ts`: 26px rise, 860ms, once.
 
 Decisions for the header and hero. Later sections should reuse these tokens rather than inventing a second system.
 
