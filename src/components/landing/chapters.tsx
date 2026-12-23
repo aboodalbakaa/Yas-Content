@@ -53,7 +53,7 @@ export function EditorialChapters() {
                 </li>
               ))}
             </ol>
-            <p className="mt-8 text-sm text-[var(--landing-muted)]">{t.codeLabel}</p>
+            <p className="code-label mt-8 text-sm">{t.codeLabel}</p>
             <p className="num mt-1 text-lg">MAYA-GLOW</p>
             <p className="num text-sm text-[var(--landing-muted)]">/r/MAYA-GLOW</p>
           </Reveal>

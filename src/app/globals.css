@@ -240,6 +240,16 @@ button, a, input, select, textarea { font: inherit; }
 
 [data-theme="light"] .hero-primary { background: #0b0a09; color: #f4f1ea; }
 
+.code-label { color: var(--landing-muted); }
+[data-theme="light"] .code-label { color: var(--landing-ink); }
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}
+
 .landing-chapter { background: var(--landing-bg); color: var(--landing-ink); }
 .landing-chapter-alt { background: color-mix(in srgb, var(--landing-ink) 5%, var(--landing-bg)); }
 
