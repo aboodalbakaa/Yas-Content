@@ -1,0 +1,2 @@
+ALTER TABLE "sales_events" ADD COLUMN "hold_days" integer;--> statement-breakpoint
+CREATE UNIQUE INDEX "sales_one_sale_per_order_uq" ON "sales_events" USING btree ("brand_partner_id","external_order_id") WHERE "sales_events"."event_type" = 'sale';

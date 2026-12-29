@@ -1,0 +1,11 @@
+---
+description: Better Auth session and role rules
+globs: "{src/lib/auth*,src/server/auth/**,src/app/api/**}"
+alwaysApply: false
+---
+# Auth
+Read sessions with `auth.api.getSession({ headers })`.
+Layouts and sensitive pages call `requireRole`. Handlers call `requireApiRole`.
+The proxy cookie check is not authorization.
+`user.role` has `input: false`. Never accept a role from the client.
+Admins are seeded or created by `POST /api/admin/users`.

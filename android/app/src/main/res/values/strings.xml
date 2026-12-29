@@ -1,7 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="app_name">Yas Content</string>
-    <string name="title_activity_main">Yas Content</string>
+    <string name="app_name">YAS Influencer</string>
+    <string name="title_activity_main">YAS Influencer</string>
     <string name="package_name">com.yascontent.platform</string>
     <string name="custom_url_scheme">com.yascontent.platform</string>
 </resources>

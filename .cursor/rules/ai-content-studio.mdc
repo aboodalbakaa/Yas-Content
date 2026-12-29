@@ -1,0 +1,10 @@
+---
+description: Gemini content studio and fallback
+globs: "{src/lib/ai/**,src/app/api/ai/**}"
+alwaysApply: false
+---
+# AI
+Use `@google/genai` and `GEMINI_MODEL` (default `gemini-2.5-flash`).
+Validate model JSON with the same zod schema as the response.
+On a missing key, SDK error, 15s timeout, or invalid JSON, return the deterministic fallback and set `x-ai-source: fallback`.
+Every draft includes an ad disclosure and `#ad`. Do not log prompts or keys.

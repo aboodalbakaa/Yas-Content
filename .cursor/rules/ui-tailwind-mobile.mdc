@@ -1,0 +1,10 @@
+---
+description: Tailwind 4 and mobile UI
+globs: "{src/components/**,src/app/**/*.tsx}"
+alwaysApply: false
+---
+# UI
+Tailwind 4 tokens live in `src/app/globals.css` (`@theme`). Dark palette, YAS blue `#3898ec` on `#0c0c0c`.
+Design at 375px first. Tap targets are at least 44px. Respect safe-area insets.
+The influencer app keeps the bottom tab bar: Home, Campaigns, Studio, Earnings, Profile.
+Use `tw-animate-css`. Label icon-only controls. Do not add `tailwind.config.ts`.

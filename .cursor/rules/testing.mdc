@@ -1,0 +1,9 @@
+---
+description: Unit and e2e test rules
+globs: "{tests/**,e2e/**}"
+alwaysApply: false
+---
+# Tests
+Vitest covers pure logic. Playwright covers seeded demo flows.
+Use stable `data-testid`s. Do not sleep for races.
+Tests must pass with `GOOGLE_API_KEY` unset.

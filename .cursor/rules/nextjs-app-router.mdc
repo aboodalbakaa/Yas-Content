@@ -1,0 +1,11 @@
+---
+description: App Router conventions
+globs: src/app/**/*
+alwaysApply: false
+---
+# App Router
+Server Components by default. Add `"use client"` only for interaction.
+`params` and `searchParams` are promises. Await them.
+Use `src/proxy.ts` for the optimistic session cookie check. Do not add `middleware.ts`.
+Client components never import `src/db` or call Drizzle.
+Pages that can be empty need an empty state. Route groups need `loading.tsx` and `error.tsx`.

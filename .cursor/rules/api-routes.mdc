@@ -1,0 +1,10 @@
+---
+description: Route handler conventions
+globs: src/app/api/**/*
+alwaysApply: false
+---
+# API
+Validate bodies with zod. Wrap handlers in `handle()`. Errors are `{ error: { code, message, details? } }`.
+Read webhook bodies with `req.text()` before JSON.parse. Compare signatures with `timingSafeEqual`.
+Call `rateLimit()` on AI, click, and webhook routes. It no-ops without Upstash.
+Do not log secrets, prompts, or raw IP addresses.
