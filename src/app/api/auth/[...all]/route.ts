@@ -15,8 +15,12 @@ function publicError(error: unknown) {
 async function handleAuth(request: Request) {
   try {
     const path = new URL(request.url).pathname;
+    const ip = clientAddress(request.headers.get("x-forwarded-for"));
     if (path.endsWith("/sign-up/email")) {
-      await rateLimit(`signup:${clientAddress(request.headers.get("x-forwarded-for"))}`, 8, "1 h");
+      await rateLimit(`signup:${ip}`, 8, "1 h");
+    }
+    if (path.endsWith("/sign-in/email")) {
+      await rateLimit(`signin:${ip}`, 20, "1 h");
     }
     await ensureDatabaseReady();
     const handler = toNextJsHandler(getAuth());

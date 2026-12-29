@@ -4,7 +4,9 @@ import { assertSalesCsvRowCount } from "@/lib/csv-limit";
 import { blankToUndefined } from "@/env";
 import { clickIpSalt } from "@/lib/ip-salt";
 import { resolveAuthSecret } from "@/lib/auth-secret";
-import { clientAddress, isHttpUrl, publicAppOrigin } from "@/lib/http-url";
+import { clientAddress, isHttpUrl, isHttpsUrl, isSiteImagePath, publicAppOrigin, safePortraitSrc } from "@/lib/http-url";
+import { profileSchema } from "@/server/schemas";
+import { isReservedAdminEmail } from "@/server/admin-bootstrap";
 import { csvCell, payoutCsv } from "@/lib/payout-csv";
 import { socialSchema } from "@/server/schemas";
 import { buildDestination } from "@/lib/tracking";
@@ -128,12 +130,38 @@ describe("hardening", () => {
     expect(isHttpUrl("https://instagram.com/maya")).toBe(true);
     expect(isHttpUrl("javascript:alert(1)")).toBe(false);
     expect(isHttpUrl("data:text/html,hi")).toBe(false);
+    expect(isHttpsUrl("https://instagram.com/maya")).toBe(true);
+    expect(isHttpsUrl("http://instagram.com/maya")).toBe(false);
     expect(socialSchema.safeParse({
       platform: "instagram",
       handle: "maya",
       url: "javascript:alert(1)",
       followers: 1,
     }).success).toBe(false);
+    expect(socialSchema.safeParse({
+      platform: "instagram",
+      handle: "maya",
+      url: "http://instagram.com/maya",
+      followers: 1,
+    }).success).toBe(false);
+  });
+
+  it("keeps portraits on this site and blocks the reserved admin email", () => {
+    expect(isSiteImagePath("/images/creators/maya-chen.webp")).toBe(true);
+    expect(isSiteImagePath("//evil.example/pixel.webp")).toBe(false);
+    expect(isSiteImagePath("https://evil.example/pixel.webp")).toBe(false);
+    expect(isSiteImagePath("/images/../secret.webp")).toBe(false);
+    expect(safePortraitSrc("https://tracker.example/p.gif")).toBeNull();
+    expect(profileSchema.safeParse({
+      displayName: "Maya",
+      handle: "maya.glows",
+      languages: [],
+      niches: ["beauty"],
+      socials: [],
+      avatarUrl: "https://tracker.example/p.gif",
+    }).success).toBe(false);
+    expect(isReservedAdminEmail("Ops@Yas.Example", { ADMIN_EMAIL: "ops@yas.example" })).toBe(true);
+    expect(isReservedAdminEmail("maya@creator.example", { ADMIN_EMAIL: "ops@yas.example" })).toBe(false);
   });
 
   it("never builds a localhost tracking origin in production", () => {

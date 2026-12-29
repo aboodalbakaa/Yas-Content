@@ -1,8 +1,7 @@
 "use client";
 
-import { useMemo, useState, type FormEvent, type ReactNode } from "react";
+import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
-import { YAS_HUBS, YAS_LANGUAGES } from "@/lib/yas-ops";
 import { Button, Field, inputClass } from "./ui";
 
 export function ReviewTaps({ id, kind }: { id: string; kind: "creator" | "proof" }) {
@@ -117,30 +116,3 @@ export function PrintRecapButton() {
   return <button type="button" className="no-print min-h-12 rounded-[6px] bg-accent px-4 text-sm text-accent-fg" onClick={() => window.print()}>Print / Save PDF</button>;
 }
 
-export function HubFilters({ creators, children }: { creators: { id: string; hub: string; inPerson: boolean; languages: string[] }[]; children: (ids: string[]) => ReactNode }) {
-  const [hub, setHub] = useState("all");
-  const [inPerson, setInPerson] = useState(false);
-  const [language, setLanguage] = useState("all");
-  const ids = useMemo(() => creators.filter((creator) => {
-    if (hub !== "all" && creator.hub !== hub) return false;
-    if (inPerson && !creator.inPerson) return false;
-    if (language !== "all" && !creator.languages.includes(language)) return false;
-    return true;
-  }).map((creator) => creator.id), [creators, hub, inPerson, language]);
-  return (
-    <div className="space-y-3">
-      <div className="grid gap-2 sm:grid-cols-3">
-        <select className={inputClass} value={hub} onChange={(event) => setHub(event.target.value)} aria-label="Hub">
-          <option value="all">All hubs</option>
-          {YAS_HUBS.map((item) => <option key={item}>{item}</option>)}
-        </select>
-        <select className={inputClass} value={language} onChange={(event) => setLanguage(event.target.value)} aria-label="Language">
-          <option value="all">All languages</option>
-          {YAS_LANGUAGES.map((item) => <option key={item}>{item}</option>)}
-        </select>
-        <label className="flex min-h-11 items-center gap-2 text-sm"><input type="checkbox" checked={inPerson} onChange={(event) => setInPerson(event.target.checked)} /> In-person only</label>
-      </div>
-      {children(ids)}
-    </div>
-  );
-}

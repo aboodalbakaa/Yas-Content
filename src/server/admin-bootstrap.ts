@@ -12,6 +12,16 @@ export function adminEnvConfigured(env: Record<string, string | undefined> = pro
   return clean(env.ADMIN_EMAIL).length > 0 && clean(env.ADMIN_PASSWORD).length > 0;
 }
 
+export function reservedAdminEmail(env: Record<string, string | undefined> = process.env) {
+  const email = clean(env.ADMIN_EMAIL).toLowerCase();
+  return email.includes("@") && !email.includes(" ") ? email : null;
+}
+
+export function isReservedAdminEmail(email: string, env: Record<string, string | undefined> = process.env) {
+  const reserved = reservedAdminEmail(env);
+  return Boolean(reserved && email.trim().toLowerCase() === reserved);
+}
+
 export function adminCredentials(env: Record<string, string | undefined> = process.env) {
   const email = clean(env.ADMIN_EMAIL).toLowerCase();
   const password = clean(env.ADMIN_PASSWORD);
@@ -74,9 +84,7 @@ export async function ensureFirstAdmin(env: Record<string, string | undefined> =
       return { created: true as const, reason: "created" as const, detail: null };
     }
     if (existing[0].role !== "admin") {
-      await db.update(users).set({ role: "admin", emailVerified: true, updatedAt: new Date() }).where(eq(users.id, existing[0].id));
-      await writeCredential(existing[0].id, creds.password);
-      return { created: false as const, reason: "promoted" as const, detail: null };
+      return { created: false as const, reason: "error" as const, detail: "admin_email_taken" };
     }
     const credential = await db
       .select({ id: accounts.id })
@@ -89,8 +97,10 @@ export async function ensureFirstAdmin(env: Record<string, string | undefined> =
     if (postgresCode(error) === "23505") {
       const again = await db.select({ id: users.id }).from(users).where(eq(users.email, creds.email)).limit(1);
       if (again[0]) {
-        await db.update(users).set({ role: "admin", emailVerified: true, updatedAt: new Date() }).where(eq(users.id, again[0].id));
-        await writeCredential(again[0].id, creds.password);
+        const row = await db.select({ id: users.id, role: users.role }).from(users).where(eq(users.id, again[0].id)).limit(1);
+        if (row[0]?.role !== "admin") {
+          return { created: false as const, reason: "error" as const, detail: "admin_email_taken" };
+        }
         return { created: false as const, reason: "exists" as const, detail: null };
       }
     }

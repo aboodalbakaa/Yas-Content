@@ -2,7 +2,7 @@
 
 import { useState, useSyncExternalStore } from "react";
 import { useRouter } from "next/navigation";
-import { isHttpUrl } from "@/lib/http-url";
+import { isHttpsUrl, isSiteImagePath, safePortraitSrc } from "@/lib/http-url";
 import { YAS_HUBS, YAS_LANGUAGES } from "@/lib/yas-ops";
 import { Button, Field, inputClass, textareaClass } from "./ui";
 
@@ -143,8 +143,12 @@ export function OnboardingForm({ initial, variant = "onboarding" }: { initial?: 
   }
 
   async function finish() {
-    if (form.socials.some((item) => item.url.trim() && !isHttpUrl(item.url.trim()))) {
-      setError("Social links must start with http:// or https://");
+    if (form.avatarUrl.trim() && !isSiteImagePath(form.avatarUrl.trim())) {
+      setError("Portrait must be a path under /images/");
+      return;
+    }
+    if (form.socials.some((item) => item.url.trim() && !isHttpsUrl(item.url.trim()))) {
+      setError("Social links must start with https://");
       return;
     }
     setError(null);
@@ -166,7 +170,7 @@ export function OnboardingForm({ initial, variant = "onboarding" }: { initial?: 
         inPerson: form.inPerson === "yes",
         hstRegistered: form.hstRegistered === "yes",
         hstNumber: form.hstNumber,
-        socials: form.socials.filter((item) => item.handle.trim() && isHttpUrl(item.url.trim())).map((item) => ({
+        socials: form.socials.filter((item) => item.handle.trim() && isHttpsUrl(item.url.trim())).map((item) => ({
           platform: item.platform,
           handle: item.handle,
           url: item.url,
@@ -184,8 +188,11 @@ export function OnboardingForm({ initial, variant = "onboarding" }: { initial?: 
     router.refresh();
   }
 
-  const socialUrlError = form.socials.some((item) => item.url.trim() && !isHttpUrl(item.url.trim()))
-    ? "Social links must start with http:// or https://"
+  const socialUrlError = form.socials.some((item) => item.url.trim() && !isHttpsUrl(item.url.trim()))
+    ? "Social links must start with https://"
+    : null;
+  const portraitError = form.avatarUrl.trim() && !isSiteImagePath(form.avatarUrl.trim())
+    ? "Portrait must be a path under /images/"
     : null;
 
   function continueStep() {
@@ -207,12 +214,13 @@ export function OnboardingForm({ initial, variant = "onboarding" }: { initial?: 
   const identity = (
     <div className="space-y-3">
       <div className="flex items-center gap-3">
-        {form.avatarUrl ? (
-          <img src={form.avatarUrl} alt="" width={64} height={64} className="h-16 w-16 rounded-full border border-line object-cover" />
+        {safePortraitSrc(form.avatarUrl) ? (
+          <img src={safePortraitSrc(form.avatarUrl) ?? ""} alt="" width={64} height={64} className="h-16 w-16 rounded-full border border-line object-cover" />
         ) : (
           <span className="flex h-16 w-16 items-center justify-center rounded-full border border-line text-sm text-faint">Photo</span>
         )}
-        <Field label="Portrait URL"><input className={inputClass} value={form.avatarUrl} onChange={(e) => set("avatarUrl", e.target.value)} placeholder="/images/creators/name.webp or https://" /></Field>
+        <Field label="Portrait URL"><input className={inputClass} value={form.avatarUrl} onChange={(e) => set("avatarUrl", e.target.value)} placeholder="/images/creators/name.webp" aria-invalid={Boolean(portraitError)} /></Field>
+        {portraitError ? <p className="text-sm text-negative" role="alert">{portraitError}</p> : null}
       </div>
       <Field label="Display name"><input className={inputClass} value={form.displayName} onChange={(e) => set("displayName", e.target.value)} /></Field>
       <Field label="Handle"><input className={inputClass} value={form.handle} onChange={(e) => set("handle", e.target.value.toLowerCase())} placeholder="maya.glows" /></Field>
@@ -241,8 +249,8 @@ export function OnboardingForm({ initial, variant = "onboarding" }: { initial?: 
         <div key={social.platform} className="space-y-3 rounded-xl border border-line p-3">
           <p className="text-sm font-medium capitalize">{social.platform}</p>
           <Field label="Handle"><input className={inputClass} value={social.handle} onChange={(e) => setSocial(index, "handle", e.target.value)} /></Field>
-          <Field label="Profile URL"><input className={inputClass} value={social.url} onChange={(e) => setSocial(index, "url", e.target.value)} aria-invalid={Boolean(social.url.trim() && !isHttpUrl(social.url.trim()))} /></Field>
-          {social.url.trim() && !isHttpUrl(social.url.trim()) ? <p className="text-sm text-negative" role="alert">Social links must start with http:// or https://</p> : null}
+          <Field label="Profile URL"><input className={inputClass} value={social.url} onChange={(e) => setSocial(index, "url", e.target.value)} aria-invalid={Boolean(social.url.trim() && !isHttpsUrl(social.url.trim()))} /></Field>
+          {social.url.trim() && !isHttpsUrl(social.url.trim()) ? <p className="text-sm text-negative" role="alert">Social links must start with https://</p> : null}
           <Field label="Followers"><input className={inputClass} inputMode="numeric" value={social.followers} onChange={(e) => setSocial(index, "followers", e.target.value)} /></Field>
           <Field label="Engagement basis points"><input className={inputClass} inputMode="numeric" value={social.engagement} onChange={(e) => setSocial(index, "engagement", e.target.value)} /></Field>
         </div>

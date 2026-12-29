@@ -7,7 +7,8 @@ import { handle, readJson } from "@/server/http";
 
 export const POST = handle(async (req) => {
   const session = await requireApiRole("admin");
-  await rateLimit(`ai:${session.user.id}`, 20, "1 m");
+  await rateLimit(`ai:${session.user.id}`, 8, "1 m");
+  await rateLimit(`ai-day:${session.user.id}`, 20, "1 h");
   const body = await readJson(req, refineRequestSchema);
   const result = await refineBrief(body.productName, body.roughBrief, body.platforms);
   return NextResponse.json(

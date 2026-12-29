@@ -1,8 +1,10 @@
 "use client";
 
-import { useState } from "react";
-import { Badge } from "@/components/ui";
+import { useMemo, useState } from "react";
+import { Badge, inputClass } from "@/components/ui";
 import { ReviewTaps } from "@/components/yas-desk";
+import { safePortraitSrc } from "@/lib/http-url";
+import { YAS_HUBS, YAS_LANGUAGES } from "@/lib/yas-ops";
 
 export type DeskSocial = { platform: string; handle: string; url: string; followers: number };
 export type DeskCreator = {
@@ -35,20 +37,42 @@ function initials(name: string) {
 }
 
 function Portrait({ name, src }: { name: string; src: string | null }) {
-  if (!src) {
+  const safe = safePortraitSrc(src);
+  if (!safe) {
     return <span className="flex h-14 w-14 items-center justify-center rounded-full border border-line bg-card text-sm font-semibold">{initials(name)}</span>;
   }
-  return <img src={src} alt="" width={56} height={56} className="h-14 w-14 rounded-full border border-line object-cover" />;
+  return <img src={safe} alt="" width={56} height={56} className="h-14 w-14 rounded-full border border-line object-cover" />;
 }
 
 export function InfluencerDesk({ creators }: { creators: DeskCreator[] }) {
+  const [hub, setHub] = useState("all");
+  const [inPerson, setInPerson] = useState(false);
+  const [language, setLanguage] = useState("all");
+  const visible = useMemo(() => creators.filter((creator) => {
+    if (hub !== "all" && creator.hub !== hub) return false;
+    if (inPerson && !creator.inPerson) return false;
+    if (language !== "all" && !creator.languages.includes(language)) return false;
+    return true;
+  }), [creators, hub, inPerson, language]);
   const [openId, setOpenId] = useState<string | null>(creators[0]?.id ?? null);
-  const open = creators.find((creator) => creator.id === openId) ?? null;
+  const open = visible.find((creator) => creator.id === openId) ?? visible[0] ?? null;
 
   return (
+    <div className="space-y-3">
+      <div className="grid gap-2 sm:grid-cols-3">
+        <select className={inputClass} value={hub} onChange={(event) => setHub(event.target.value)} aria-label="Hub">
+          <option value="all">All hubs</option>
+          {YAS_HUBS.map((item) => <option key={item}>{item}</option>)}
+        </select>
+        <select className={inputClass} value={language} onChange={(event) => setLanguage(event.target.value)} aria-label="Language">
+          <option value="all">All languages</option>
+          {YAS_LANGUAGES.map((item) => <option key={item}>{item}</option>)}
+        </select>
+        <label className="flex min-h-11 items-center gap-2 text-sm"><input type="checkbox" checked={inPerson} onChange={(event) => setInPerson(event.target.checked)} /> In-person only</label>
+      </div>
     <div className="grid gap-4 lg:grid-cols-[minmax(0,1.2fr)_minmax(280px,0.8fr)]">
       <div className="space-y-3">
-        {creators.map((creator) => (
+        {visible.map((creator) => (
           <div key={creator.id} role="button" tabIndex={0} onClick={() => setOpenId(creator.id)} onKeyDown={(event) => { if (event.key === "Enter") setOpenId(creator.id); }} className="w-full rounded-xl border border-line bg-card p-4 text-left">
             <div className="flex gap-3">
               <Portrait name={creator.name} src={creator.avatarUrl} />
@@ -118,6 +142,7 @@ export function InfluencerDesk({ creators }: { creators: DeskCreator[] }) {
           <div className="mt-5"><ReviewTaps id={open.id} kind="creator" /></div>
         </aside>
       ) : null}
+    </div>
     </div>
   );
 }

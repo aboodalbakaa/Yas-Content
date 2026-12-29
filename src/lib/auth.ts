@@ -4,7 +4,8 @@ import { nextCookies } from "better-auth/next-js";
 import { db } from "@/db";
 import * as schema from "@/db/schema";
 import { resolveAuthSecret } from "@/lib/auth-secret";
-import { detachCreatorRecords } from "@/server/services/profiles";
+import { isReservedAdminEmail } from "@/server/admin-bootstrap";
+import { creatorHasFinancialHistory, deleteOwnAccount, detachCreatorRecords } from "@/server/services/profiles";
 
 const LIVE_ORIGIN = "https://yas-influencer.apps.grok.bot";
 
@@ -34,7 +35,7 @@ function createAuth() {
       additionalFields: {
         role: { type: "string", required: false, defaultValue: "influencer", input: false },
       },
-      deleteUser: { enabled: true },
+      deleteUser: { enabled: false },
     },
     session: {
       expiresIn: 60 * 60 * 24 * 30,
@@ -47,8 +48,20 @@ function createAuth() {
     },
     databaseHooks: {
       user: {
+        create: {
+          before: async (user) => {
+            if (isReservedAdminEmail(String(user.email ?? ""))) {
+              throw new Error("This email cannot be used to create an account");
+            }
+            return { data: { ...user, role: "influencer" } };
+          },
+        },
         delete: {
           before: async (user) => {
+            if (await creatorHasFinancialHistory(user.id)) {
+              await deleteOwnAccount(user.id);
+              return false;
+            }
             await detachCreatorRecords(user.id);
           },
         },

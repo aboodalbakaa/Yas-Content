@@ -6,6 +6,7 @@ import { influencerProfiles, type SocialAccount } from "@/db/schema/influencers"
 import { payoutLedger } from "@/db/schema/ledger";
 import { salesEvents } from "@/db/schema/sales";
 import { ApiError } from "@/lib/errors";
+import { isSiteImagePath } from "@/lib/http-url";
 
 export function summarizeSocials(socials: SocialAccount[]) {
   const totalFollowers = socials.reduce((sum, social) => sum + (social.followers || 0), 0);
@@ -55,7 +56,7 @@ export async function saveProfile(
     primaryPlatform: input.primaryPlatform ?? input.socials[0]?.platform ?? null,
     socials: input.socials,
     payoutEmail: input.payoutEmail ?? null,
-    avatarUrl: input.avatarUrl ?? existing?.avatarUrl ?? null,
+    avatarUrl: input.avatarUrl ? (isSiteImagePath(input.avatarUrl) ? input.avatarUrl : null) : input.avatarUrl === "" ? null : existing?.avatarUrl ?? null,
     hub: input.hub ?? existing?.hub ?? "Other",
     inPerson: input.inPerson ?? existing?.inPerson ?? false,
     hstRegistered: input.hstRegistered ?? existing?.hstRegistered ?? false,
@@ -90,45 +91,57 @@ export async function detachCreatorRecords(userId: string) {
   await db.delete(campaignAssignments).where(eq(campaignAssignments.influencerId, profile.id));
 }
 
-export async function deleteOwnAccount(userId: string) {
+export async function creatorHasFinancialHistory(userId: string) {
   const profile = await db.query.influencerProfiles.findFirst({ where: eq(influencerProfiles.userId, userId) });
-  const financial = profile
-    ? await db
-        .select({ id: payoutLedger.id })
-        .from(payoutLedger)
-        .where(eq(payoutLedger.influencerId, profile.id))
-        .limit(1)
-    : [];
-  const sales = profile
-    ? await db.select({ id: salesEvents.id }).from(salesEvents).where(eq(salesEvents.influencerId, profile.id)).limit(1)
-    : [];
-  await detachCreatorRecords(userId);
+  if (!profile) return false;
+  const financial = await db
+    .select({ id: payoutLedger.id })
+    .from(payoutLedger)
+    .where(eq(payoutLedger.influencerId, profile.id))
+    .limit(1);
+  if (financial.length) return true;
+  const sales = await db.select({ id: salesEvents.id }).from(salesEvents).where(eq(salesEvents.influencerId, profile.id)).limit(1);
+  return sales.length > 0;
+}
+
+async function anonymizeCreatorAccount(userId: string) {
+  const profile = await db.query.influencerProfiles.findFirst({ where: eq(influencerProfiles.userId, userId) });
   await db.delete(sessions).where(eq(sessions.userId, userId));
-  if (profile && (financial.length || sales.length)) {
+  await db.delete(accounts).where(eq(accounts.userId, userId));
+  if (profile) {
     await db
       .update(influencerProfiles)
       .set({
         displayName: "Deleted creator",
-        handle: `deleted-${userId.slice(0, 8)}`,
+        handle: `deleted-${userId.replace(/[^a-z0-9]/gi, "").slice(0, 24) || "creator"}`,
         bio: null,
         avatarUrl: null,
         socials: [],
         payoutEmail: null,
         city: null,
+        hstNumber: null,
+        languages: [],
         updatedAt: new Date(),
       })
       .where(eq(influencerProfiles.id, profile.id));
-    await db
-      .update(users)
-      .set({
-        name: "Deleted user",
-        email: `deleted+${userId}@invalid.example`,
-        image: null,
-        updatedAt: new Date(),
-      })
-      .where(eq(users.id, userId));
-    await db.delete(accounts).where(eq(accounts.userId, userId));
+  }
+  await db
+    .update(users)
+    .set({
+      name: "Deleted user",
+      email: `deleted+${userId}@invalid.example`,
+      image: null,
+      updatedAt: new Date(),
+    })
+    .where(eq(users.id, userId));
+}
+
+export async function deleteOwnAccount(userId: string) {
+  if (await creatorHasFinancialHistory(userId)) {
+    await anonymizeCreatorAccount(userId);
     return;
   }
+  await detachCreatorRecords(userId);
+  await db.delete(sessions).where(eq(sessions.userId, userId));
   await db.delete(users).where(eq(users.id, userId));
 }

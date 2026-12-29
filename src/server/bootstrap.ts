@@ -45,6 +45,8 @@ function safeError(error: unknown) {
 }
 
 let schemaPending: Promise<void> | null = null;
+let readyPending: Promise<Awaited<ReturnType<typeof ensureFirstAdmin>>> | null = null;
+let readyResult: Awaited<ReturnType<typeof ensureFirstAdmin>> | null = null;
 let lastAdminError: string | null = null;
 
 function migrationsFolder() {
@@ -90,7 +92,7 @@ async function cleanupQaFixtures() {
   }
 }
 
-export async function ensureDatabaseReady() {
+async function runDatabaseReady() {
   await ensureSchema();
   const result = await ensureFirstAdmin();
   lastAdminError = result.detail;
@@ -99,6 +101,22 @@ export async function ensureDatabaseReady() {
   await applyYasOperatingDefaults();
   await cleanupQaFixtures();
   return result;
+}
+
+export async function ensureDatabaseReady() {
+  if (readyResult) return readyResult;
+  if (!readyPending) {
+    readyPending = runDatabaseReady()
+      .then((result) => {
+        readyResult = result;
+        return result;
+      })
+      .catch((error) => {
+        readyPending = null;
+        throw error;
+      });
+  }
+  return readyPending;
 }
 
 export function bootstrap() {

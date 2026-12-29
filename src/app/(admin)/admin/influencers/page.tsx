@@ -1,6 +1,5 @@
 import { and, eq, inArray, sql } from "drizzle-orm";
 import { InfluencerDesk, type DeskCreator } from "@/components/influencer-desk";
-import { HubFilters } from "@/components/yas-desk";
 import { normalizeLanguages } from "@/lib/yas-ops";
 import { db } from "@/db";
 import { users } from "@/db/schema";
@@ -96,9 +95,7 @@ export default async function InfluencersPage() {
   return (
     <div className="space-y-4">
       <h1 className="h-app">Influencers</h1>
-      <HubFilters creators={creators}>
-        {(ids) => <InfluencerDesk creators={creators.filter((creator) => ids.includes(creator.id))} />}
-      </HubFilters>
+      <InfluencerDesk creators={creators} />
     </div>
   );
 }

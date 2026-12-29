@@ -7,6 +7,23 @@ export function isHttpUrl(value: string) {
   }
 }
 
+export function isHttpsUrl(value: string) {
+  try {
+    const url = new URL(value);
+    return url.protocol === "https:" && !url.username && !url.password;
+  } catch {
+    return false;
+  }
+}
+
+export function isSiteImagePath(value: string) {
+  return /^\/images\/[A-Za-z0-9][A-Za-z0-9._/-]*\.(?:webp|png|jpe?g|gif|avif)$/i.test(value) && !value.includes("..");
+}
+
+export function safePortraitSrc(value: string | null | undefined) {
+  return value && isSiteImagePath(value) ? value : null;
+}
+
 export function clientAddress(forwardedFor: string | null) {
   const parts = (forwardedFor ?? "").split(",").map((part) => part.trim()).filter(Boolean);
   return parts.at(-1) || "0.0.0.0";

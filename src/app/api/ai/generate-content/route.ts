@@ -6,13 +6,16 @@ import { generateRequestSchema } from "@/lib/ai/schema";
 import { generateContent } from "@/lib/ai/gemini";
 import { ApiError } from "@/lib/errors";
 import { rateLimit } from "@/lib/rate-limit";
+import { clientAddress } from "@/lib/http-url";
 import { requireApiRole } from "@/server/auth/guards";
 import { handle, readJson } from "@/server/http";
 import { NextResponse } from "next/server";
 
 export const POST = handle(async (req) => {
   const session = await requireApiRole();
-  await rateLimit(`ai:${session.user.id}`, 20, "1 m");
+  const ip = clientAddress(req.headers.get("x-forwarded-for"));
+  await rateLimit(`ai:${session.user.id}`, 8, "1 m");
+  await rateLimit(`ai-ip:${ip}`, 20, "1 h");
   const body = await readJson(req, generateRequestSchema);
   const campaign = await db.query.campaigns.findFirst({ where: eq(campaigns.id, body.campaignId) });
   if (!campaign) throw new ApiError(404, "not_found", "Campaign not found");
@@ -26,7 +29,8 @@ export const POST = handle(async (req) => {
     });
     if (!profile) throw new ApiError(404, "not_found", "Campaign not found");
     if (!profile.onboardingCompletedAt) throw new ApiError(403, "forbidden", "Finish your profile before using the studio");
-    await rateLimit(`ai-day:${session.user.id}`, 15, "1 h");
+    if (profile.deskStatus !== "approved") throw new ApiError(403, "forbidden", "The studio opens after YAS approves your profile");
+    await rateLimit(`ai-day:${session.user.id}`, 8, "1 h");
     const assignment = await db.query.campaignAssignments.findFirst({
       where: and(eq(campaignAssignments.campaignId, campaign.id), eq(campaignAssignments.influencerId, profile.id), eq(campaignAssignments.status, "joined")),
     });
@@ -35,6 +39,8 @@ export const POST = handle(async (req) => {
     code = issued?.code ?? null;
     handle = profile.handle;
     niches = profile.niches;
+  } else {
+    await rateLimit(`ai-day:${session.user.id}`, 20, "1 h");
   }
 
   const result = await generateContent(
